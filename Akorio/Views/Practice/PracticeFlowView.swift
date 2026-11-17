@@ -7,41 +7,28 @@
 
 import SwiftUI
 
-private enum PracticeFlowScreen: Hashable {
-    case summary
-}
-
 struct PracticeFlowView: View {
     @Bindable var viewModel: AppViewModel
-    @State private var path: [PracticeFlowScreen] = []
 
     var body: some View {
-        NavigationStack(path: $path) {
+        NavigationStack {
             practiceScreen
                 .toolbar(.hidden, for: .navigationBar)
-                .navigationDestination(for: PracticeFlowScreen.self) { screen in
-                    switch screen {
-                    case .summary:
-                        if let summary = viewModel.session.currentSummary {
-                            ZStack {
-                                AkorioBackground()
+                // The summary page exists exactly while there is a summary:
+                // it is pushed when the session finishes and popped as soon as
+                // the summary is cleared. Tracking a separate path could fall
+                // out of step with the session and leave a blank page behind.
+                .navigationDestination(item: Bindable(viewModel.session).currentSummary) { summary in
+                    ZStack {
+                        AkorioBackground()
 
-                                PracticeSummaryView(
-                                    summary: summary,
-                                    onRepeat: repeatPractice,
-                                    onReturnHome: viewModel.returnHomeFromPracticeSummary
-                                )
-                            }
-                            .toolbar(.hidden, for: .navigationBar)
-                        }
+                        PracticeSummaryView(
+                            summary: summary,
+                            onRepeat: viewModel.session.repeatSession,
+                            onReturnHome: viewModel.returnHomeFromPracticeSummary
+                        )
                     }
-                }
-                .onChange(of: viewModel.session.currentSummary) { _, summary in
-                    guard summary != nil else { return }
-
-                    if path.last != .summary {
-                        path.append(.summary)
-                    }
+                    .toolbar(.hidden, for: .navigationBar)
                 }
         }
         .interactiveDismissDisabled()
@@ -53,10 +40,5 @@ struct PracticeFlowView: View {
             PracticeView(viewModel: viewModel)
         }
         .toolbar(.hidden, for: .navigationBar)
-    }
-
-    private func repeatPractice() {
-        viewModel.session.repeatSession()
-        path = []
     }
 }
