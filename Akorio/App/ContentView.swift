@@ -109,7 +109,7 @@ struct ContentView: View {
     private var libraryTab: some View {
         NavigationStack {
             ZStack {
-                AkorioBackground()
+                AppBackground()
                 LibraryView()
             }
             .toolbar(.hidden, for: .navigationBar)

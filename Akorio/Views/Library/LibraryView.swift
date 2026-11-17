@@ -44,14 +44,23 @@ struct LibraryView: View {
 
     // MARK: - Header
     private var header: some View {
-        VStack(alignment: .leading, spacing: 4) {
-            Text("Akor Kütüphanesi")
-                .font(.akorioSerif(28, .semibold))
-                .foregroundColor(.akorioText)
-            Text("Akorları keşfet, pozisyonlarını gör.")
-                .font(.akorio(14))
-                .foregroundColor(.akorioNeutral500)
+        HStack(alignment: .top, spacing: AppSpacing.xs) {
+            Capsule()
+                .fill(AppColor.accent)
+                .frame(width: 4)
+                .accessibilityHidden(true)
+
+            VStack(alignment: .leading, spacing: 4) {
+                Text("Akor Kütüphanesi")
+                    .font(.akorio(28, .bold))
+                    .foregroundColor(AppColor.textPrimary)
+                    .accessibilityAddTraits(.isHeader)
+                Text("Akorları keşfet, pozisyonlarını gör.")
+                    .font(.akorio(14))
+                    .foregroundColor(AppColor.textSecondary)
+            }
         }
+        .fixedSize(horizontal: false, vertical: true)
     }
 
     // MARK: - Chord selection
@@ -91,20 +100,21 @@ struct LibraryView: View {
     private func selectorButton(label: String, isSelected: Bool, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             Text(label)
-                .font(.akorio(14, .medium))
-                .foregroundColor(isSelected ? .white : .akorioText)
+                .font(.akorio(14, isSelected ? .bold : .medium))
+                .foregroundColor(isSelected ? AppColor.accentText : AppColor.textPrimary)
                 .frame(maxWidth: .infinity)
-                .frame(height: 42)
+                .frame(minHeight: 44)
                 .background(
-                    RoundedRectangle(cornerRadius: AkorioRadius.sm)
-                        .fill(isSelected ? Color.akorioAccent500 : Color.akorioSurface)
+                    RoundedRectangle(cornerRadius: AppRadius.small)
+                        .fill(isSelected ? AppColor.accentSoft : AppColor.surface)
                         .overlay(
-                            RoundedRectangle(cornerRadius: AkorioRadius.sm)
-                                .stroke(isSelected ? Color.clear : Color.akorioStroke, lineWidth: 1)
+                            RoundedRectangle(cornerRadius: AppRadius.small)
+                                .stroke(isSelected ? AppColor.accent : AppColor.stroke, lineWidth: isSelected ? 2 : 1)
                         )
                 )
         }
         .buttonStyle(AkorioPressableCardStyle())
+        .accessibilityAddTraits(isSelected ? .isSelected : [])
         .akorioAnimation(.spring(response: 0.25, dampingFraction: 0.75), value: isSelected)
     }
 
@@ -116,38 +126,24 @@ struct LibraryView: View {
 
             if let shape {
                 VStack(spacing: 12) {
-                    HStack {
-                        Text(identity.label)
-                            .font(.akorio(28, .bold))
-                            .foregroundColor(.black)
-                    }
-                    .padding(.horizontal, 18)
+                    Text(identity.label)
+                        .font(.akorio(28, .bold))
+                        .foregroundColor(AppColor.textPrimary)
 
                     ChordDiagramView(shape: shape, scale: 1.55)
-
                 }
                 .frame(maxWidth: .infinity)
                 .frame(height: chordCardHeight)
-                .background(
-                    RoundedRectangle(cornerRadius: AkorioRadius.lg)
-                        .fill(Color.white)
-                        .shadow(color: .black.opacity(0.2), radius: 10, y: 5)
-                )
+                .appCard(padding: 0)
             } else {
                 Text("Bu akor tipi için pozisyon henüz eklenmedi")
                     .font(.akorio(14))
-                    .foregroundColor(.akorioNeutral500)
+                    .foregroundColor(AppColor.textSecondary)
+                    .multilineTextAlignment(.center)
+                    .padding(.horizontal, 18)
                     .frame(maxWidth: .infinity)
                     .frame(height: chordCardHeight)
-                    .background(
-                        RoundedRectangle(cornerRadius: AkorioRadius.lg)
-                            .fill(Color.akorioSurface)
-                            .overlay(
-                                RoundedRectangle(cornerRadius: AkorioRadius.lg)
-                                    .stroke(Color.akorioStroke, lineWidth: 1)
-                            )
-                            .shadow(color: .black.opacity(0.2), radius: 10, y: 5)
-                    )
+                    .appCard(padding: 0)
             }
         }
         .frame(maxWidth: .infinity)
@@ -157,15 +153,15 @@ struct LibraryView: View {
 private extension Text {
     func sectionHeaderStyle() -> some View {
         self
-            .font(.akorio(11, .medium))
+            .font(.akorio(11, .semibold))
             .tracking(0.6)
-            .foregroundColor(.akorioNeutral500)
+            .foregroundColor(AppColor.textSecondary)
     }
 }
 
 #Preview {
     ZStack {
-        AkorioBackground()
+        AppBackground()
         LibraryView()
     }
 }
