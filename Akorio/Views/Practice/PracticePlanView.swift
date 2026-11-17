@@ -16,7 +16,7 @@ struct PracticePlanView: View {
                 header
                 selectedChords
                 tempoControls
-                PracticePlanControls(viewModel: viewModel, showsExplanations: false)
+                PracticePlanControls(viewModel: viewModel, showsExplanations: false, usesAppTheme: true)
             }
             .padding(20)
             .akorioContentWidth()
@@ -25,26 +25,17 @@ struct PracticePlanView: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .safeAreaInset(edge: .bottom) {
             Button("Pratiğe Başla", action: onStart)
-                .buttonStyle(AkorioPrimaryButtonStyle())
+                .buttonStyle(AppPrimaryButtonStyle())
                 .padding(.horizontal, 20)
                 .padding(.top, 10)
                 .padding(.bottom, 8)
                 .akorioContentWidth()
-                .background(Color.akorioBg.opacity(0.96))
+                .background(AppColor.background.opacity(0.96))
         }
     }
 
     private var header: some View {
-        HStack(spacing: 12) {
-            Button(action: onBack) {
-                Image(systemName: "chevron.left")
-            }
-            .buttonStyle(AkorioIconButtonStyle())
-
-            Text("Pratik planı")
-                .font(.akorioSerif(24, .semibold))
-                .foregroundColor(.akorioText)
-        }
+        AppNavHeader(title: String(localized: "Pratik planı"), onBack: onBack)
     }
 
     private var selectedChords: some View {
@@ -54,23 +45,20 @@ struct PracticePlanView: View {
 
                 Text(selectedChordSummary)
                     .font(.akorio(16, .semibold))
-                    .foregroundColor(.akorioText)
+                    .foregroundColor(AppColor.textPrimary)
                     .lineLimit(1)
             }
 
             Spacer(minLength: 8)
 
             Text(String(format: String(localized: "%@ akor"), "\(viewModel.chords.count)"))
-                .font(.akorio(12, .medium))
-                .foregroundColor(.akorioNeutral500)
+                .font(.akorio(12, .semibold))
+                .foregroundColor(AppColor.accentText)
+                .padding(.horizontal, 10)
+                .padding(.vertical, 4)
+                .background(Capsule().fill(AppColor.accentSoft))
         }
-        .padding(14)
-        .background(Color.akorioSurface)
-        .clipShape(RoundedRectangle(cornerRadius: AkorioRadius.md))
-        .overlay(
-            RoundedRectangle(cornerRadius: AkorioRadius.md)
-                .stroke(Color.akorioStroke, lineWidth: 1)
-        )
+        .appCard(padding: AppSpacing.sm, radius: AppRadius.medium)
     }
 
     private var tempoControls: some View {
@@ -78,30 +66,27 @@ struct PracticePlanView: View {
             sectionTitle("Tempo")
 
             VStack(spacing: 0) {
-                PracticePlanStepperRow(
+                PracticePlanWheelRow(
                     title: String(localized: "BPM"),
                     value: viewModel.practice.bpm,
-                    onDecrement: { viewModel.updatePractice { $0.bpm -= 1 } },
-                    onIncrement: { viewModel.updatePractice { $0.bpm += 1 } }
+                    range: PracticeConfiguration.bpmRange,
+                    hapticEnabled: viewModel.settings.hapticEnabled,
+                    onChange: { newValue in viewModel.updatePractice { $0.bpm = newValue } }
                 )
 
-                Divider()
-                    .overlay(Color.akorioStroke)
+                Rectangle()
+                    .fill(AppColor.stroke)
+                    .frame(height: 1)
 
-                PracticePlanStepperRow(
+                PracticePlanWheelRow(
                     title: String(localized: "Vuruş/Akor"),
                     value: viewModel.practice.beatsPerChord,
-                    onDecrement: { viewModel.updatePractice { $0.beatsPerChord -= 1 } },
-                    onIncrement: { viewModel.updatePractice { $0.beatsPerChord += 1 } }
+                    range: PracticeConfiguration.beatsPerChordRange,
+                    hapticEnabled: viewModel.settings.hapticEnabled,
+                    onChange: { newValue in viewModel.updatePractice { $0.beatsPerChord = newValue } }
                 )
             }
-            .padding(.horizontal, 14)
-            .background(Color.akorioSurface)
-            .clipShape(RoundedRectangle(cornerRadius: AkorioRadius.md))
-            .overlay(
-                RoundedRectangle(cornerRadius: AkorioRadius.md)
-                    .stroke(Color.akorioStroke, lineWidth: 1)
-            )
+            .appCard(padding: 0, radius: AppRadius.medium)
         }
     }
 
@@ -119,47 +104,38 @@ struct PracticePlanView: View {
             .textCase(.uppercase)
             .font(.akorio(11, .bold))
             .tracking(0.6)
-            .foregroundColor(.akorioNeutral500)
+            .foregroundColor(AppColor.textSecondary)
     }
 }
 
-private struct PracticePlanStepperRow: View {
+/// A labelled value picked with a horizontal wheel. BPM and beats per chord
+/// share this, so the two rows line up.
+private struct PracticePlanWheelRow: View {
     let title: String
     let value: Int
-    let onDecrement: () -> Void
-    let onIncrement: () -> Void
+    let range: ClosedRange<Int>
+    let hapticEnabled: Bool
+    let onChange: (Int) -> Void
 
     var body: some View {
-        HStack(spacing: 12) {
+        HStack(spacing: AppSpacing.sm) {
             Text(title)
                 .font(.akorio(14, .medium))
-                .foregroundColor(.akorioText)
+                .foregroundColor(AppColor.textPrimary)
 
-            Spacer()
+            Spacer(minLength: 0)
 
-            stepperButton(systemName: "minus", action: onDecrement)
-
-            Text("\(value)")
-                .font(.akorio(18, .bold))
-                .foregroundColor(.akorioText)
-                .monospacedDigit()
-                .frame(minWidth: 42)
-
-            stepperButton(systemName: "plus", action: onIncrement)
+            AppWheelPicker(
+                value: value,
+                range: range,
+                title: title,
+                hapticEnabled: hapticEnabled,
+                onChange: onChange
+            )
+            .frame(maxWidth: 230)
         }
-        .frame(minHeight: 54)
-    }
-
-    private func stepperButton(systemName: String, action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            Image(systemName: systemName)
-                .font(.system(size: 14, weight: .semibold))
-                .foregroundColor(.akorioText)
-                .frame(width: 34, height: 34)
-                .background(Circle().fill(Color.akorioSurfaceHigh))
-                .overlay(Circle().stroke(Color.akorioStroke, lineWidth: 1))
-        }
-        .buttonStyle(.plain)
+        .padding(.horizontal, AppSpacing.sm)
+        .frame(minHeight: 64)
     }
 }
 
@@ -168,7 +144,7 @@ private struct PracticePlanStepperRow: View {
     viewModel.chords = ["Am", "Em", "G"].map(ChordItem.init(label:))
 
     return ZStack {
-        AkorioBackground()
+        AppBackground()
         PracticePlanView(viewModel: viewModel, onBack: {}, onStart: {})
     }
 }
