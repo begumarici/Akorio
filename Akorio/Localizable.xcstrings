@@ -1,22 +1,6 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
-    "Yeniden Başla" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Start Over"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Yeniden Başla"
-          }
-        }
-      }
-    },
     "\"%@\" silinsin mi?" : {
       "localizations" : {
         "en" : {
@@ -160,12 +144,6 @@
           }
         }
       }
-    },
-    "+" : {
-      "shouldTranslate" : false
-    },
-    "−" : {
-      "shouldTranslate" : false
     },
     "5" : {
       "localizations" : {
@@ -2333,6 +2311,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Yeniden adlandır"
+          }
+        }
+      }
+    },
+    "Yeniden Başla" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Start Over"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yeniden Başla"
           }
         }
       }

@@ -113,7 +113,7 @@ struct LibraryView: View {
                         )
                 )
         }
-        .buttonStyle(AkorioPressableCardStyle())
+        .buttonStyle(AppPressableCardStyle())
         .accessibilityAddTraits(isSelected ? .isSelected : [])
         .akorioAnimation(.spring(response: 0.25, dampingFraction: 0.75), value: isSelected)
     }

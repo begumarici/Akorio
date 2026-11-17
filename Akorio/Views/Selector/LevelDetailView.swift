@@ -231,7 +231,7 @@ private struct ChordCard: View {
                 }
             }
         }
-        .buttonStyle(AkorioPressableCardStyle())
+        .buttonStyle(AppPressableCardStyle())
         .akorioAnimation(.spring(response: 0.3, dampingFraction: 0.75), value: isSelected)
     }
 }

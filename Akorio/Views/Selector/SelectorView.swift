@@ -106,7 +106,7 @@ struct SelectorView: View {
                     )
                 }
             }
-            .buttonStyle(AkorioPressableCardStyle())
+            .buttonStyle(AppPressableCardStyle())
         }
     }
 
@@ -212,7 +212,7 @@ struct SelectorView: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             .appCard(padding: AppSpacing.lg)
         }
-        .buttonStyle(AkorioPressableCardStyle())
+        .buttonStyle(AppPressableCardStyle())
     }
 
     // MARK: - Level picker
@@ -276,7 +276,7 @@ private struct LevelRow: View {
             }
             .appCard()
         }
-        .buttonStyle(AkorioPressableCardStyle())
+        .buttonStyle(AppPressableCardStyle())
     }
 
     private var iconTile: some View {

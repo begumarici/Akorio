@@ -85,3 +85,14 @@ struct AppAccentPill: View {
         .shadow(color: AppColor.accent.opacity(0.30), radius: 8, y: 4)
     }
 }
+
+/// For card-shaped tappable rows (level rows, saved sets, chord cards):
+/// a gentle press-down scale instead of the default opacity flash.
+struct AppPressableCardStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .scaleEffect(configuration.isPressed ? 0.98 : 1)
+            .opacity(configuration.isPressed ? 0.9 : 1)
+            .animation(.spring(response: 0.25, dampingFraction: 0.7), value: configuration.isPressed)
+    }
+}

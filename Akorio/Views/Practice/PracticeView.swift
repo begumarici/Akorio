@@ -144,7 +144,7 @@ struct PracticeView: View {
                 .frame(maxHeight: .infinity)
                 .appCard(padding: 0, radius: AppRadius.medium)
         }
-        .buttonStyle(AkorioPressableCardStyle())
+        .buttonStyle(AppPressableCardStyle())
         .accessibilityLabel("Kaydet")
     }
 
@@ -359,7 +359,7 @@ struct PracticeView: View {
             .frame(minHeight: 36)
             .appCard(padding: AppSpacing.sm, radius: AppRadius.medium)
         }
-        .buttonStyle(AkorioPressableCardStyle())
+        .buttonStyle(AppPressableCardStyle())
     }
 
     // MARK: - Controls
@@ -406,7 +406,7 @@ struct PracticeView: View {
                 .background(Circle().fill(AppGradient.accent))
                 .shadow(color: AppColor.accent.opacity(0.35), radius: 12, y: 6)
         }
-        .buttonStyle(AkorioPressableCardStyle())
+        .buttonStyle(AppPressableCardStyle())
         .accessibilityLabel(
             session.isPlaying ? "Durdur" : (session.isPaused ? "Devam Et" : "Başlat")
         )
@@ -443,7 +443,7 @@ struct PracticeView: View {
                     }
                 }
         }
-        .buttonStyle(AkorioPressableCardStyle())
+        .buttonStyle(AppPressableCardStyle())
         .accessibilityLabel(label)
         .accessibilityAddTraits(showsDot ? .isSelected : [])
     }
