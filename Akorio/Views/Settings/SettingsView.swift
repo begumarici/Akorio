@@ -12,7 +12,6 @@ struct SettingsView: View {
     let viewModel: AppViewModel
 
     @State private var showMailCompose = false
-    @State private var isSoundPickerOpen = false
 
     private var settings: SettingsStore { viewModel.settings }
 
@@ -21,7 +20,6 @@ struct SettingsView: View {
             VStack(alignment: .leading, spacing: 24) {
                 header
                 metronomeSection
-                    .zIndex(1)
                 defaultPracticeSection
                 aboutSection
             }
@@ -41,17 +39,8 @@ struct SettingsView: View {
 
     // MARK: - Header
     private var header: some View {
-        HStack(spacing: 12) {
-            Button {
-                viewModel.router.goBack()
-            } label: {
-                Image(systemName: "chevron.left")
-            }
-            .buttonStyle(AkorioIconButtonStyle())
-
-            Text("Ayarlar")
-                .font(.akorioSerif(24, .semibold))
-                .foregroundColor(.akorioText)
+        AppNavHeader(title: String(localized: "Ayarlar")) {
+            viewModel.router.goBack()
         }
     }
 
@@ -60,69 +49,56 @@ struct SettingsView: View {
         VStack(alignment: .leading, spacing: 10) {
             Text("METRONOM").sectionHeaderStyle()
 
-            soundPicker
+            VStack(spacing: 0) {
+                soundPicker
 
-            HStack {
-                Text("Haptik geri bildirim").foregroundColor(.akorioText)
-                Spacer()
-                AkorioToggle(isOn: settings.hapticEnabled) { settings.toggleHaptic() }
+                divider
+
+                Toggle(isOn: Binding(get: { settings.hapticEnabled }, set: { _ in settings.toggleHaptic() })) {
+                    Text("Haptik geri bildirim")
+                        .font(.akorio(14))
+                        .foregroundColor(AppColor.textPrimary)
+                }
+                .tint(AppColor.accent)
+                .padding(.horizontal, 14)
+                .padding(.vertical, 8)
+                .frame(minHeight: 52)
             }
-            .font(.akorio(14))
-            .padding(14)
-            .background(Color.akorioSurface)
-            .cornerRadius(AkorioRadius.md)
+            .appCard(padding: 0, radius: AppRadius.medium)
         }
     }
 
+    /// The system menu replaces the hand-built drop-down: it positions itself,
+    /// closes on outside taps and works with VoiceOver.
     private var soundPicker: some View {
-        Button {
-            isSoundPickerOpen.toggle()
+        Menu {
+            Picker(
+                "Metronom sesi",
+                selection: Binding(
+                    get: { settings.metronomeSound },
+                    set: { settings.selectMetronomeSound($0) }
+                )
+            ) {
+                ForEach(MetronomeSound.allCases, id: \.self) { sound in
+                    Text(sound.label).tag(sound)
+                }
+            }
         } label: {
             HStack {
                 Text("Metronom sesi")
-                    .foregroundColor(.akorioText)
+                    .foregroundColor(AppColor.textPrimary)
                 Spacer()
                 Text(settings.metronomeSound.label)
-                    .foregroundColor(.akorioAccent300)
-                Image(systemName: "chevron.down")
-                    .font(.akorio(10))
-                    .foregroundColor(.akorioNeutral500)
+                    .foregroundColor(AppColor.accentText)
+                Image(systemName: "chevron.up.chevron.down")
+                    .font(.akorio(10, .semibold))
+                    .foregroundColor(AppColor.textTertiary)
             }
             .font(.akorio(14))
-            .padding(14)
+            .padding(.horizontal, 14)
+            .frame(minHeight: 52)
+            .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
-        .background(Color.akorioSurface)
-        .cornerRadius(AkorioRadius.md)
-        .overlay(alignment: .top) {
-            if isSoundPickerOpen {
-                VStack(spacing: 0) {
-                    ForEach(MetronomeSound.allCases, id: \.self) { sound in
-                        Button {
-                            settings.selectMetronomeSound(sound)
-                            isSoundPickerOpen = false
-                        } label: {
-                            HStack {
-                                Text(sound.label)
-                                    .foregroundColor(sound == settings.metronomeSound ? .akorioAccent100 : .akorioText)
-                                Spacer()
-                            }
-                            .font(.akorio(14))
-                            .padding(14)
-                            .background(sound == settings.metronomeSound ? Color.akorioAccent800 : Color.akorioSurface)
-                        }
-                        .buttonStyle(.plain)
-                    }
-                }
-                .background(.ultraThinMaterial)
-                .cornerRadius(AkorioRadius.md)
-                .shadow(color: .black.opacity(0.35), radius: 12, y: 4)
-                .offset(y: 48)
-                .transition(.opacity.combined(with: .scale(scale: 0.96, anchor: .top)))
-            }
-        }
-        .zIndex(1)
-        .akorioAnimation(.spring(response: 0.3, dampingFraction: 1.0), value: isSoundPickerOpen)
     }
 
     // MARK: - Default practice settings
@@ -130,24 +106,30 @@ struct SettingsView: View {
         VStack(alignment: .leading, spacing: 10) {
             Text("VARSAYILAN PRATİK AYARLARI").sectionHeaderStyle()
 
-            HStack(spacing: 10) {
-                AkorioStatBox(
+            VStack(spacing: 0) {
+                PracticePlanWheelRow(
                     title: String(localized: "BPM"),
                     value: settings.defaultBpm,
-                    onDecrement: { settings.changeDefaultBpm(by: -1) },
-                    onIncrement: { settings.changeDefaultBpm(by: 1) }
+                    range: PracticeConfiguration.bpmRange,
+                    hapticEnabled: settings.hapticEnabled,
+                    onChange: { settings.changeDefaultBpm(by: $0 - settings.defaultBpm) }
                 )
-                AkorioStatBox(
+
+                divider
+
+                PracticePlanWheelRow(
                     title: String(localized: "Vuruş/Akor"),
                     value: settings.defaultBeatsPerChord,
-                    onDecrement: { settings.changeDefaultBeatsPerChord(by: -1) },
-                    onIncrement: { settings.changeDefaultBeatsPerChord(by: 1) }
+                    range: PracticeConfiguration.beatsPerChordRange,
+                    hapticEnabled: settings.hapticEnabled,
+                    onChange: { settings.changeDefaultBeatsPerChord(by: $0 - settings.defaultBeatsPerChord) }
                 )
             }
+            .appCard(padding: 0, radius: AppRadius.medium)
 
             Text("Yeni bir pratik oturumu bu değerlerle başlar.")
                 .font(.akorio(12))
-                .foregroundColor(.akorioNeutral500)
+                .foregroundColor(AppColor.textSecondary)
         }
     }
 
@@ -156,33 +138,29 @@ struct SettingsView: View {
         VStack(alignment: .leading, spacing: 10) {
             Text("HAKKINDA").sectionHeaderStyle()
 
-            VStack(spacing: 1) {
-                HStack {
-                    Text("Versiyon").foregroundColor(.akorioText)
-                    Spacer()
-                    Text(appVersionDisplayString).foregroundColor(.akorioNeutral500)
+            VStack(spacing: 0) {
+                aboutRow("Versiyon") {
+                    Text(appVersionDisplayString).foregroundColor(AppColor.textSecondary)
                 }
-                .font(.akorio(14))
-                .padding(14)
-                .background(Color.akorioSurface)
+
+                divider
 
                 Button {
                     guard let url = URL(string: UIApplication.openSettingsURLString) else { return }
                     UIApplication.shared.open(url)
                 } label: {
-                    HStack {
-                        Text("Dil").foregroundColor(.akorioText)
-                        Spacer()
-                        Text(currentLanguageDisplayName).foregroundColor(.akorioNeutral500)
-                        Text("›").foregroundColor(.akorioNeutral500)
+                    aboutRow("Dil") {
+                        Text(currentLanguageDisplayName).foregroundColor(AppColor.textSecondary)
+                        chevron
                     }
-                    .font(.akorio(14))
-                    .padding(14)
-                    .background(Color.akorioSurface)
                 }
                 .buttonStyle(.plain)
 
+                divider
+
                 feedbackRow
+
+                divider
 
                 Button {
                     viewModel.session.reviewRequestWasHandled()
@@ -191,30 +169,49 @@ struct SettingsView: View {
                     ) else { return }
                     UIApplication.shared.open(url)
                 } label: {
-                    HStack {
-                        Text("Akorio'yu Değerlendir").foregroundColor(.akorioText)
-                        Spacer()
-                        Text("›").foregroundColor(.akorioNeutral500)
-                    }
-                    .font(.akorio(14))
-                    .padding(14)
-                    .background(Color.akorioSurface)
+                    aboutRow("Akorio'yu Değerlendir") { chevron }
                 }
                 .buttonStyle(.plain)
 
+                divider
+
                 Link(destination: URL(string: "https://begumarici.github.io/akorio-privacy-policy")!) {
-                    HStack {
-                        Text("Gizlilik Politikası").foregroundColor(.akorioText)
-                        Spacer()
-                        Text("›").foregroundColor(.akorioNeutral500)
-                    }
-                    .font(.akorio(14))
-                    .padding(14)
-                    .background(Color.akorioSurface)
+                    aboutRow("Gizlilik Politikası") { chevron }
                 }
             }
-            .cornerRadius(AkorioRadius.md)
+            .appCard(padding: 0, radius: AppRadius.medium)
         }
+    }
+
+    private var divider: some View {
+        Rectangle()
+            .fill(AppColor.stroke)
+            .frame(height: 1)
+    }
+
+    private var chevron: some View {
+        Image(systemName: "chevron.right")
+            .font(.akorio(11, .semibold))
+            .foregroundColor(AppColor.textTertiary)
+            .accessibilityHidden(true)
+    }
+
+    /// One row of the About list: a title on the left and whatever trailing
+    /// content (a value, a chevron) on the right.
+    private func aboutRow<Trailing: View>(
+        _ title: LocalizedStringKey,
+        @ViewBuilder trailing: () -> Trailing
+    ) -> some View {
+        HStack(spacing: 8) {
+            Text(title)
+                .foregroundColor(AppColor.textPrimary)
+            Spacer()
+            trailing()
+        }
+        .font(.akorio(14))
+        .padding(.horizontal, 14)
+        .frame(minHeight: 52)
+        .contentShape(Rectangle())
     }
 
     private var feedbackRow: some View {
@@ -223,29 +220,17 @@ struct SettingsView: View {
                 Button {
                     showMailCompose = true
                 } label: {
-                    feedbackRowLabel
+                    aboutRow("Geri bildirim gönder") { chevron }
                 }
                 .buttonStyle(.plain)
             } else {
                 let subject = String(localized: "Akorio Geri Bildirim")
                     .addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed) ?? "Akorio"
                 Link(destination: URL(string: "mailto:aricibegum@gmail.com?subject=\(subject)")!) {
-                    feedbackRowLabel
+                    aboutRow("Geri bildirim gönder") { chevron }
                 }
             }
         }
-    }
-
-    private var feedbackRowLabel: some View {
-        HStack {
-            Text("Geri bildirim gönder")
-                .foregroundColor(.akorioText)
-            Spacer()
-            Text("›").foregroundColor(.akorioNeutral500)
-        }
-        .font(.akorio(14))
-        .padding(14)
-        .background(Color.akorioSurface)
     }
 
     private var currentLanguageDisplayName: String {
@@ -261,15 +246,15 @@ struct SettingsView: View {
 private extension Text {
     func sectionHeaderStyle() -> some View {
         self
-            .font(.akorio(11, .medium))
+            .font(.akorio(11, .semibold))
             .tracking(0.6)
-            .foregroundColor(.akorioNeutral500)
+            .foregroundColor(AppColor.textSecondary)
     }
 }
 
 #Preview {
     ZStack {
-        AkorioBackground()
+        AppBackground()
         SettingsView(viewModel: AppViewModel())
     }
 }

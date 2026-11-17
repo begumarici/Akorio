@@ -75,17 +75,8 @@ struct PracticeHistoryView: View {
     }
 
     private var header: some View {
-        HStack(spacing: 12) {
-            Button {
-                viewModel.router.goBack()
-            } label: {
-                Image(systemName: "chevron.left")
-            }
-            .buttonStyle(AkorioIconButtonStyle())
-
-            Text("Pratik Geçmişi")
-                .font(.akorioSerif(24, .semibold))
-                .foregroundColor(.akorioText)
+        AppNavHeader(title: String(localized: "Pratik Geçmişi")) {
+            viewModel.router.goBack()
         }
     }
 
@@ -115,17 +106,18 @@ struct PracticeHistoryView: View {
         LazyVStack(alignment: .leading, spacing: 10) {
             HStack {
                 Text("TAMAMLANAN SEANSLAR")
-                    .font(.akorio(11, .medium))
+                    .font(.akorio(11, .semibold))
                     .tracking(0.6)
-                    .foregroundColor(.akorioNeutral500)
+                    .foregroundColor(AppColor.textSecondary)
 
                 Spacer()
 
                 Button("Tümünü Sil", role: .destructive) {
                     isClearHistoryConfirmationPresented = true
                 }
-                .font(.akorio(12, .medium))
-                .foregroundColor(.red)
+                .font(.akorio(12, .semibold))
+                .foregroundColor(AppColor.danger)
+                .frame(minHeight: 44)
             }
 
             ForEach(sessions) { session in
@@ -139,7 +131,7 @@ struct PracticeHistoryView: View {
             VStack(alignment: .leading, spacing: 6) {
                 Text(session.chordLabels.joined(separator: ", "))
                     .font(.akorio(16, .semibold))
-                    .foregroundColor(.akorioText)
+                    .foregroundColor(AppColor.textPrimary)
                     .lineLimit(2)
 
                 Text(
@@ -151,7 +143,7 @@ struct PracticeHistoryView: View {
                     )
                 )
                 .font(.akorio(12))
-                .foregroundColor(.akorioNeutral500)
+                .foregroundColor(AppColor.textSecondary)
 
                 if let targetMinutes = session.targetDurationMinutes {
                     Text(
@@ -160,12 +152,12 @@ struct PracticeHistoryView: View {
                             : String(format: String(localized: "Hedef: %lld dk"), targetMinutes)
                     )
                     .font(.akorio(11, .medium))
-                    .foregroundColor(session.goalCompleted ? .akorioAccent400 : .akorioNeutral500)
+                    .foregroundColor(session.goalCompleted ? AppColor.accentText : AppColor.textSecondary)
                 }
 
                 Text(session.completedAt.formatted(date: .abbreviated, time: .shortened))
                     .font(.akorio(11))
-                    .foregroundColor(.akorioNeutral600)
+                    .foregroundColor(AppColor.textSecondary)
             }
 
             Spacer()
@@ -174,10 +166,13 @@ struct PracticeHistoryView: View {
                 pendingDelete = session
             } label: {
                 Image(systemName: "trash")
+                    .foregroundColor(AppColor.danger)
             }
-            .buttonStyle(AkorioIconButtonStyle(size: 32))
+            .buttonStyle(AppIconButtonStyle())
+            .accessibilityLabel("Sil")
         }
-        .akorioCard()
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .appCard(padding: AppSpacing.md, radius: AppRadius.medium)
     }
 
     private func deleteAllSessions() {
@@ -191,11 +186,12 @@ struct PracticeHistoryView: View {
         VStack(spacing: 10) {
             Image(systemName: "chart.bar.xaxis")
                 .font(.akorio(34))
-                .foregroundColor(.akorioNeutral600)
+                .foregroundColor(AppColor.accent)
+                .accessibilityHidden(true)
 
             Text("Tamamladığın pratik seansları burada görüntülenir.")
-                .font(.akorio(13))
-                .foregroundColor(.akorioNeutral500)
+                .font(.akorio(AppTypography.Size.callout))
+                .foregroundColor(AppColor.textSecondary)
                 .multilineTextAlignment(.center)
         }
         .frame(maxWidth: .infinity)
@@ -228,28 +224,32 @@ private struct HistoryMetric: View {
         VStack(spacing: 6) {
             Image(systemName: icon)
                 .font(.akorio(15, .semibold))
-                .foregroundColor(.akorioAccent400)
+                .foregroundColor(AppColor.accent)
+                .frame(width: 32, height: 32)
+                .background(Circle().fill(AppColor.accentSoft))
+                .accessibilityHidden(true)
 
             Text(value)
-                .font(.akorio(17, .semibold))
-                .foregroundColor(.akorioText)
+                .font(.akorio(17, .bold))
+                .foregroundColor(AppColor.textPrimary)
                 .lineLimit(1)
                 .minimumScaleFactor(0.75)
 
             Text(title)
-                .font(.akorio(10))
-                .foregroundColor(.akorioNeutral500)
+                .font(.akorio(11))
+                .foregroundColor(AppColor.textSecondary)
                 .multilineTextAlignment(.center)
         }
         .frame(maxWidth: .infinity)
         .frame(minHeight: 82)
-        .akorioCard()
+        .appCard(padding: AppSpacing.sm, radius: AppRadius.medium)
+        .accessibilityElement(children: .combine)
     }
 }
 
 #Preview {
     ZStack {
-        AkorioBackground()
+        AppBackground()
         PracticeHistoryView(viewModel: AppViewModel())
     }
     .modelContainer(for: [SavedChordSet.self, AppSettings.self, PracticeSession.self], inMemory: true)

@@ -58,17 +58,8 @@ struct SavedSetsView: View {
 
     // MARK: - Header
     private var header: some View {
-        HStack(spacing: 12) {
-            Button {
-                viewModel.router.goBack()
-            } label: {
-                Image(systemName: "chevron.left")
-            }
-            .buttonStyle(AkorioIconButtonStyle())
-
-            Text("Kayıtlı Setler")
-                .font(.akorioSerif(24, .semibold))
-                .foregroundColor(.akorioText)
+        AppNavHeader(title: String(localized: "Kayıtlı Setler")) {
+            viewModel.router.goBack()
         }
     }
 
@@ -77,10 +68,11 @@ struct SavedSetsView: View {
         VStack(spacing: 10) {
             Image(systemName: "music.note.list")
                 .font(.akorio(34))
-                .foregroundColor(.akorioNeutral600)
+                .foregroundColor(AppColor.accent)
+                .accessibilityHidden(true)
             Text("Pratik ekranında akor seçip kaydettiğinde yeni setler burada listelenir.")
-                .font(.akorio(13))
-                .foregroundColor(.akorioNeutral500)
+                .font(.akorio(AppTypography.Size.callout))
+                .foregroundColor(AppColor.textSecondary)
                 .multilineTextAlignment(.center)
         }
         .frame(maxWidth: .infinity)
@@ -93,24 +85,33 @@ struct SavedSetsView: View {
             if editingSet === savedSet {
                 TextField("Set adı", text: $editingName)
                     .font(.akorio(15, .medium))
-                    .foregroundColor(.akorioText)
+                    .foregroundColor(AppColor.textPrimary)
                     .textFieldStyle(.plain)
+                    .padding(.horizontal, 12)
+                    .frame(minHeight: 44)
+                    .background(
+                        RoundedRectangle(cornerRadius: AppRadius.small)
+                            .fill(AppColor.background)
+                    )
+                    .overlay(
+                        RoundedRectangle(cornerRadius: AppRadius.small)
+                            .stroke(AppColor.accent, lineWidth: 2)
+                    )
                     .transition(.opacity)
             } else {
                 VStack(alignment: .leading, spacing: 4) {
                     Text(savedSet.name)
-                        .font(.akorio(16, .medium))
-                        .foregroundColor(.akorioText)
+                        .font(.akorio(16, .semibold))
+                        .foregroundColor(AppColor.textPrimary)
                     Text(savedSet.subtitle)
                         .font(.akorio(13))
-                        .foregroundColor(.akorioNeutral500)
+                        .foregroundColor(AppColor.textSecondary)
                 }
+                .frame(maxWidth: .infinity, alignment: .leading)
                 .transition(.opacity)
             }
 
-            Spacer()
-
-            HStack(spacing: 6) {
+            HStack(spacing: 8) {
                 if editingSet === savedSet {
                     Button {
                         viewModel.savedSets.rename(savedSet, to: editingName)
@@ -118,14 +119,17 @@ struct SavedSetsView: View {
                     } label: {
                         Image(systemName: "checkmark")
                     }
-                    .buttonStyle(AkorioIconButtonStyle(size: 32))
+                    .buttonStyle(AppIconButtonStyle())
+                    .accessibilityLabel("Kaydet")
 
                     Button {
                         editingSet = nil
                     } label: {
                         Image(systemName: "xmark")
+                            .foregroundColor(AppColor.textSecondary)
                     }
-                    .buttonStyle(AkorioIconButtonStyle(size: 32))
+                    .buttonStyle(AppIconButtonStyle())
+                    .accessibilityLabel("Vazgeç")
                 } else {
                     Button {
                         editingSet = savedSet
@@ -133,18 +137,21 @@ struct SavedSetsView: View {
                     } label: {
                         Image(systemName: "pencil")
                     }
-                    .buttonStyle(AkorioIconButtonStyle(size: 32))
+                    .buttonStyle(AppIconButtonStyle())
+                    .accessibilityLabel("Yeniden adlandır")
 
                     Button {
                         pendingDelete = savedSet
                     } label: {
                         Image(systemName: "trash")
+                            .foregroundColor(AppColor.danger)
                     }
-                    .buttonStyle(AkorioIconButtonStyle(size: 32))
+                    .buttonStyle(AppIconButtonStyle())
+                    .accessibilityLabel("Sil")
                 }
             }
         }
-        .akorioCard()
+        .appCard(padding: AppSpacing.md, radius: AppRadius.medium)
         .contentShape(Rectangle())
         .onTapGesture {
             guard editingSet == nil else { return }
@@ -156,7 +163,7 @@ struct SavedSetsView: View {
 
 #Preview {
     ZStack {
-        AkorioBackground()
+        AppBackground()
         SavedSetsView(viewModel: AppViewModel())
     }
     .modelContainer(for: [SavedChordSet.self, AppSettings.self, PracticeSession.self], inMemory: true)

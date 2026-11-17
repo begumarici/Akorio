@@ -83,11 +83,7 @@ struct ContentView: View {
             .enableSwipeBack()
             .navigationDestination(for: AppScreen.self) { screen in
                 ZStack {
-                    if screen.usesAppTheme {
-                        AppBackground()
-                    } else {
-                        AkorioBackground()
-                    }
+                    AppBackground()
                     switch screen {
                     case .saved:
                         SavedSetsView(viewModel: viewModel)
@@ -127,17 +123,6 @@ struct ContentView: View {
                 TunerView(viewModel: viewModel)
             }
             .toolbar(.hidden, for: .navigationBar)
-        }
-    }
-}
-
-private extension AppScreen {
-    /// Screens already moved to the v2 theme. The rest keep the old dark
-    /// background until they are migrated.
-    var usesAppTheme: Bool {
-        switch self {
-        case .levelDetail, .practicePlan: true
-        case .saved, .practiceHistory, .settings: false
         }
     }
 }
