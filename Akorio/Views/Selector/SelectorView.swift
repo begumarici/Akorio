@@ -22,6 +22,32 @@ struct SelectorView: View {
     }
 
     var body: some View {
+        ZStack(alignment: .top) {
+            heroImage
+            scrollContent
+        }
+    }
+
+    private var heroImage: some View {
+        Image("HomeHeroGuitar")
+            .resizable()
+            .scaledToFill()
+            .frame(maxWidth: .infinity)
+            .frame(height: 230, alignment: .top)
+            .clipped()
+            .mask(
+                LinearGradient(
+                    colors: [.black, .black, .clear],
+                    startPoint: .top,
+                    endPoint: .bottom
+                )
+            )
+            .ignoresSafeArea(edges: .top)
+            .allowsHitTesting(false)
+            .accessibilityHidden(true)
+    }
+
+    private var scrollContent: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 20) {
                 header
@@ -136,40 +162,25 @@ struct SelectorView: View {
 
     // MARK: - Greeting
     private var greetingSection: some View {
-        ZStack(alignment: .leading) {
-            AppGradient.accent
-
-            // Soft decorative circles for depth.
-            Circle()
-                .fill(Color.white.opacity(0.14))
-                .frame(width: 170, height: 170)
-                .offset(x: 230, y: -40)
-            Circle()
-                .fill(Color.white.opacity(0.10))
-                .frame(width: 110, height: 110)
-                .offset(x: 190, y: 60)
-
-            Image(systemName: "music.note")
-                .font(.system(size: 54, weight: .semibold))
-                .foregroundColor(.white.opacity(0.35))
-                .frame(maxWidth: .infinity, alignment: .trailing)
-                .padding(.trailing, 28)
+        HStack(alignment: .top, spacing: AppSpacing.xs) {
+            Capsule()
+                .fill(AppColor.accent)
+                .frame(width: 4)
                 .accessibilityHidden(true)
 
-            VStack(alignment: .leading, spacing: 6) {
+            VStack(alignment: .leading, spacing: 4) {
                 Text("Merhaba!")
-                    .font(.akorio(28, .bold))
-                    .foregroundColor(AppColor.textOnAccent)
+                    .font(.akorio(AppTypography.Size.title, .bold))
+                    .foregroundColor(AppColor.textPrimary)
                 Text("Düzenli pratik yap, gelişimini gör.")
-                    .font(.akorio(15, .semibold))
-                    .foregroundColor(AppColor.textOnAccent)
+                    .font(.akorio(AppTypography.Size.body, .medium))
+                    .foregroundColor(AppColor.textSecondary)
             }
-            .padding(.horizontal, 22)
         }
+        .fixedSize(horizontal: false, vertical: true)
+        // Keep the text on the light half of the photo.
+        .frame(maxWidth: 260, alignment: .leading)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .frame(height: 130)
-        .clipShape(RoundedRectangle(cornerRadius: AppRadius.large))
-        .shadow(color: AppColor.accent.opacity(0.28), radius: 16, y: 8)
     }
 
     // MARK: - Continue last practice

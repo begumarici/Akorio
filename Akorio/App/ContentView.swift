@@ -83,7 +83,11 @@ struct ContentView: View {
             .enableSwipeBack()
             .navigationDestination(for: AppScreen.self) { screen in
                 ZStack {
-                    AkorioBackground()
+                    if case .levelDetail = screen {
+                        AppBackground()
+                    } else {
+                        AkorioBackground()
+                    }
                     switch screen {
                     case .saved:
                         SavedSetsView(viewModel: viewModel)

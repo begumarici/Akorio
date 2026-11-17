@@ -27,16 +27,16 @@ struct LevelDetailView: View {
 
                 VStack(alignment: .leading, spacing: 4) {
                     Text(level.subtitle + ".")
-                        .font(.akorio(13))
-                        .foregroundColor(.akorioNeutral500)
+                        .font(.akorio(AppTypography.Size.callout))
+                        .foregroundColor(AppColor.textSecondary)
                     Text("Pratiğe başlamak için akorlarını seç.")
-                        .font(.akorio(13))
-                        .foregroundColor(.akorioNeutral500)
+                        .font(.akorio(AppTypography.Size.callout))
+                        .foregroundColor(AppColor.textSecondary)
 
                     HStack {
                         Text(String(format: String(localized: "%@ / %@ akor seçildi"), "\(selectedCount)", "\(level.chordLabels.count)"))
-                            .font(.akorio(13))
-                            .foregroundColor(.akorioNeutral500)
+                            .font(.akorio(AppTypography.Size.callout))
+                            .foregroundColor(AppColor.textSecondary)
 
                         Spacer()
 
@@ -50,7 +50,7 @@ struct LevelDetailView: View {
                         } label: {
                             Label(allSelected ? "Seçimi Kaldır" : "Hepsini Seç", systemImage: allSelected ? "checkmark.circle.fill" : "checkmark.circle")
                         }
-                        .buttonStyle(AkorioSecondaryButtonStyle())
+                        .buttonStyle(AppSecondaryButtonStyle())
                     }
                 }
 
@@ -68,7 +68,7 @@ struct LevelDetailView: View {
         .safeAreaInset(edge: .bottom) {
             if !viewModel.chords.isEmpty {
                 Button("Devam Et") { viewModel.goToPractice() }
-                    .buttonStyle(AkorioPrimaryButtonStyle())
+                    .buttonStyle(AppPrimaryButtonStyle())
                     .padding(.horizontal, 20)
                     .padding(.vertical, 12)
                     .akorioContentWidth()
@@ -81,8 +81,9 @@ struct LevelDetailView: View {
     private var advancedChordGroups: some View {
         VStack(alignment: .leading, spacing: 12) {
             Text(String(localized: "AKOR TÜRLERİ"))
-                .font(.akorio(12, .bold))
-                .foregroundColor(.akorioText)
+                .font(.akorio(AppTypography.Size.caption, .semibold))
+                .tracking(0.6)
+                .foregroundColor(AppColor.textSecondary)
 
             ForEach(ChordQuality.allCases) { quality in
                 let labels = labels(for: quality)
@@ -128,9 +129,9 @@ struct LevelDetailView: View {
 
                         Text("\(selectedCount) / \(allLabels.count)")
                             .font(.akorio(12))
-                            .foregroundColor(.akorioNeutral500)
+                            .foregroundColor(AppColor.textSecondary)
                     }
-                    .foregroundColor(.akorioText)
+                    .foregroundColor(AppColor.textPrimary)
                 }
                 .buttonStyle(.plain)
 
@@ -143,7 +144,9 @@ struct LevelDetailView: View {
                     }
                 } label: {
                     Image(systemName: allSelected ? "checkmark.circle.fill" : "checkmark.circle")
-                        .foregroundColor(allSelected ? .akorioAccent500 : .akorioNeutral500)
+                        .foregroundColor(allSelected ? AppColor.accent : AppColor.textTertiary)
+                        .frame(width: 44, height: 44)
+                        .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel(selectionAccessibilityLabel)
@@ -153,9 +156,10 @@ struct LevelDetailView: View {
                 chordGrid(labels: labels)
             }
         }
-        .padding(12)
+        .padding(.horizontal, 12)
+        .padding(.vertical, 4)
         .overlay(alignment: .bottom) {
-            Divider()
+            Rectangle().fill(AppColor.stroke).frame(height: 1)
         }
     }
 
@@ -179,17 +183,8 @@ struct LevelDetailView: View {
 
     // MARK: - Header
     private var header: some View {
-        HStack(spacing: 12) {
-            Button {
-                viewModel.router.goBack()
-            } label: {
-                Image(systemName: "chevron.left")
-            }
-            .buttonStyle(AkorioIconButtonStyle())
-
-            Text(level.title)
-                .font(.akorioSerif(24, .semibold))
-                .foregroundColor(.akorioText)
+        AppNavHeader(title: level.title) {
+            viewModel.router.goBack()
         }
     }
 }
@@ -205,27 +200,31 @@ private struct ChordCard: View {
             VStack(spacing: 10) {
                 Text(label)
                     .font(.akorio(18, .bold))
-                    .foregroundColor(.black)
+                    .foregroundColor(AppColor.textPrimary)
                 ChordDiagramView(shape: ChordShapeLibrary.shape(for: label))
             }
             .padding(.vertical, 14)
             .frame(maxWidth: .infinity)
             .background(
-                RoundedRectangle(cornerRadius: AkorioRadius.md)
-                    .fill(Color.white)
-                    .shadow(color: isSelected ? Color.akorioAccent500.opacity(0.35) : .black.opacity(0.2), radius: 10, y: 5)
+                RoundedRectangle(cornerRadius: AppRadius.medium)
+                    .fill(isSelected ? AppColor.accentSoft : AppColor.surface)
+                    .shadow(
+                        color: isSelected ? AppColor.accent.opacity(0.30) : AppColor.brown.opacity(0.10),
+                        radius: 10,
+                        y: 5
+                    )
             )
             .overlay(
-                RoundedRectangle(cornerRadius: AkorioRadius.md)
-                    .stroke(isSelected ? Color.akorioAccent500 : .clear, lineWidth: 2)
+                RoundedRectangle(cornerRadius: AppRadius.medium)
+                    .stroke(isSelected ? AppColor.accent : AppColor.stroke, lineWidth: isSelected ? 2 : 1)
             )
             .overlay(alignment: .topTrailing) {
                 if isSelected {
                     ZStack {
-                        Circle().fill(Color.akorioAccent500)
+                        Circle().fill(AppColor.accent)
                         Image(systemName: "checkmark")
                             .font(.akorio(10, .bold))
-                            .foregroundColor(.white)
+                            .foregroundColor(AppColor.textOnAccent)
                     }
                     .frame(width: 22, height: 22)
                     .offset(x: 7, y: -7)
@@ -239,7 +238,7 @@ private struct ChordCard: View {
 
 #Preview {
     ZStack {
-        AkorioBackground()
+        AppBackground()
         LevelDetailView(viewModel: AppViewModel(), level: .beginner)
     }
 }

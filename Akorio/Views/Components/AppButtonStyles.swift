@@ -27,6 +27,43 @@ struct AppIconButtonStyle: ButtonStyle {
     }
 }
 
+/// Full-width orange call to action ("Devam Et", "Başlat").
+struct AppPrimaryButtonStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .font(.akorio(AppTypography.Size.headline, .semibold))
+            .foregroundColor(AppColor.textOnAccent)
+            .frame(maxWidth: .infinity)
+            .frame(height: 52)
+            .background(
+                Capsule()
+                    .fill(AppGradient.accent)
+                    .opacity(configuration.isPressed ? 0.85 : 1)
+            )
+            .shadow(color: AppColor.accent.opacity(0.30), radius: 10, y: 5)
+            .scaleEffect(configuration.isPressed ? 0.97 : 1)
+            .animation(.spring(response: 0.25, dampingFraction: 0.7), value: configuration.isPressed)
+    }
+}
+
+/// Light capsule for secondary actions ("Hepsini Seç", "Kaydet").
+struct AppSecondaryButtonStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .font(.akorio(AppTypography.Size.callout, .semibold))
+            .foregroundColor(AppColor.accentText)
+            .padding(.horizontal, AppSpacing.md)
+            .frame(minHeight: 44)
+            .background(
+                Capsule()
+                    .fill(configuration.isPressed ? AppColor.accentSoft : AppColor.surface)
+                    .overlay(Capsule().stroke(AppColor.stroke, lineWidth: 1))
+            )
+            .scaleEffect(configuration.isPressed ? 0.97 : 1)
+            .animation(.spring(response: 0.25, dampingFraction: 0.7), value: configuration.isPressed)
+    }
+}
+
 /// Small orange call to action inside a card, e.g. "Devam Et".
 struct AppAccentPill: View {
     let title: LocalizedStringKey

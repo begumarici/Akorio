@@ -211,22 +211,6 @@
         }
       }
     },
-    "Aynı akoru art arda getirme" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Avoid consecutive repeats"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Aynı akoru art arda getirme"
-          }
-        }
-      }
-    },
     "Akor geçişi" : {
       "localizations" : {
         "en" : {
@@ -600,6 +584,22 @@
         }
       }
     },
+    "Aynı akoru art arda getirme" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avoid consecutive repeats"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aynı akoru art arda getirme"
+          }
+        }
+      }
+    },
     "Başlangıç için en temel akorlar" : {
       "localizations" : {
         "en" : {
@@ -951,6 +951,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Geçmişi Gör"
+          }
+        }
+      }
+    },
+    "Geri" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Back"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geri"
           }
         }
       }
