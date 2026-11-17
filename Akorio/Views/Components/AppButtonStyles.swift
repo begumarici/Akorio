@@ -1,0 +1,50 @@
+//
+//  AppButtonStyles.swift
+//  Akorio
+//
+
+import SwiftUI
+
+/// Fixed-size round icon button on a light surface: header actions such as
+/// saved sets and settings.
+struct AppIconButtonStyle: ButtonStyle {
+    /// 44 pt is Apple's minimum comfortable touch target.
+    var size: CGFloat = 44
+
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .font(.akorio(16, .medium))
+            .foregroundColor(AppColor.accent)
+            .frame(width: size, height: size)
+            .background(
+                Circle()
+                    .fill(AppColor.surface)
+                    .overlay(Circle().stroke(AppColor.stroke, lineWidth: 1))
+                    .shadow(color: AppColor.brown.opacity(0.08), radius: 8, y: 3)
+            )
+            .scaleEffect(configuration.isPressed ? 0.94 : 1)
+            .animation(.spring(response: 0.25, dampingFraction: 0.7), value: configuration.isPressed)
+    }
+}
+
+/// Small orange call to action inside a card, e.g. "Devam Et".
+struct AppAccentPill: View {
+    let title: LocalizedStringKey
+    var systemImage: String?
+
+    var body: some View {
+        HStack(spacing: 6) {
+            if let systemImage {
+                Image(systemName: systemImage)
+                    .font(.akorio(12, .bold))
+            }
+            Text(title)
+                .font(.akorio(14, .semibold))
+        }
+        .foregroundColor(AppColor.textOnAccent)
+        .padding(.horizontal, 18)
+        .padding(.vertical, 10)
+        .background(Capsule().fill(AppGradient.accent))
+        .shadow(color: AppColor.accent.opacity(0.30), radius: 8, y: 4)
+    }
+}

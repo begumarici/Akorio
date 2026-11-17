@@ -31,7 +31,9 @@ struct ContentView: View {
                     .tabItem { Label("Akort Aleti", systemImage: "tuningfork") }
                     .tag(AppTab.tuner)
             }
-            .tint(.akorioAccent400)
+            .tint(AppColor.accent)
+            .toolbarBackground(AppColor.surface, for: .tabBar)
+            .toolbarBackground(.visible, for: .tabBar)
 
             if viewModel.session.isPresented {
                 PracticeFlowView(viewModel: viewModel)
@@ -48,7 +50,8 @@ struct ContentView: View {
             .easeInOut(duration: 0.28),
             value: viewModel.session.isPresented
         )
-        .preferredColorScheme(.dark)
+        // Light only for now; dark mode returns once its palette is defined.
+        .preferredColorScheme(.light)
         .onAppear {
             viewModel.configure(context: modelContext)
         }
@@ -73,7 +76,7 @@ struct ContentView: View {
         @Bindable var router = viewModel.router
         return NavigationStack(path: $router.path) {
             ZStack {
-                AkorioBackground()
+                AppBackground()
                 SelectorView(viewModel: viewModel)
             }
             .toolbar(.hidden, for: .navigationBar)

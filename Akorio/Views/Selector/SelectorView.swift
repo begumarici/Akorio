@@ -53,14 +53,14 @@ struct SelectorView: View {
                 Button("Geçmişi Gör") {
                     viewModel.router.goToPracticeHistory()
                 }
-                .font(.akorio(12, .medium))
-                .foregroundColor(.akorioAccent300)
+                .font(.akorio(13, .semibold))
+                .foregroundColor(AppColor.accentText)
             }
 
             Button {
                 viewModel.router.goToPracticeHistory()
             } label: {
-                HStack(spacing: 8) {
+                HStack(spacing: 10) {
                     ProgressMetric(
                         icon: "flame.fill",
                         value: "\(practiceStatistics.currentStreak)",
@@ -79,7 +79,6 @@ struct SelectorView: View {
                         title: String(localized: "Seans")
                     )
                 }
-                .akorioCard()
             }
             .buttonStyle(AkorioPressableCardStyle())
         }
@@ -101,8 +100,8 @@ struct SelectorView: View {
     private var header: some View {
         HStack(spacing: 12) {
             Text("Akorio")
-                .font(.akorioSerif(36, .semibold))
-                .foregroundColor(.akorioText)
+                .font(.akorio(30, .bold))
+                .foregroundColor(AppColor.textPrimary)
 
             Spacer()
 
@@ -111,14 +110,15 @@ struct SelectorView: View {
             } label: {
                 Image(systemName: "music.note.list")
             }
-            .buttonStyle(AkorioIconButtonStyle())
+            .buttonStyle(AppIconButtonStyle())
+            .accessibilityLabel("Kayıtlı Setler")
             .overlay(alignment: .topTrailing) {
                 if !savedSets.isEmpty {
                     Text("\(savedSets.count)")
-                        .font(.akorio(10, .semibold))
-                        .foregroundColor(.white)
-                        .padding(4)
-                        .background(Circle().fill(Color.akorioAccent500))
+                        .font(.akorio(10, .bold))
+                        .foregroundColor(AppColor.textOnAccent)
+                        .padding(5)
+                        .background(Circle().fill(AppColor.accent))
                         .offset(x: 6, y: -6)
                 }
             }
@@ -128,7 +128,8 @@ struct SelectorView: View {
             } label: {
                 Image(systemName: "gearshape")
             }
-            .buttonStyle(AkorioIconButtonStyle())
+            .buttonStyle(AppIconButtonStyle())
+            .accessibilityLabel("Ayarlar")
         }
         .zIndex(1)
     }
@@ -136,87 +137,71 @@ struct SelectorView: View {
     // MARK: - Greeting
     private var greetingSection: some View {
         ZStack(alignment: .leading) {
-            LinearGradient(
-                colors: [Color.akorioAccent800, Color.akorioNeutral900],
-                startPoint: .topLeading,
-                endPoint: .bottomTrailing
-            )
+            AppGradient.accent
 
-            Color.clear
-                .overlay(
-                    Image("Guitar")
-                        .resizable()
-                        .scaledToFill()
-                )
-                .clipped()
-                .allowsHitTesting(false)
-                .opacity(0.5)
-                .mask(
-                    LinearGradient(
-                        stops: [
-                            .init(color: .clear, location: 0),
-                            .init(color: .clear, location: 0.3),
-                            .init(color: .black, location: 0.65),
-                            .init(color: .black, location: 1),
-                        ],
-                        startPoint: .leading,
-                        endPoint: .trailing
-                    )
-                )
+            // Soft decorative circles for depth.
+            Circle()
+                .fill(Color.white.opacity(0.14))
+                .frame(width: 170, height: 170)
+                .offset(x: 230, y: -40)
+            Circle()
+                .fill(Color.white.opacity(0.10))
+                .frame(width: 110, height: 110)
+                .offset(x: 190, y: 60)
+
+            Image(systemName: "music.note")
+                .font(.system(size: 54, weight: .semibold))
+                .foregroundColor(.white.opacity(0.35))
+                .frame(maxWidth: .infinity, alignment: .trailing)
+                .padding(.trailing, 28)
+                .accessibilityHidden(true)
 
             VStack(alignment: .leading, spacing: 6) {
                 Text("Merhaba!")
-                    .font(.akorioSerif(26, .semibold))
-                    .foregroundColor(.akorioText)
+                    .font(.akorio(28, .bold))
+                    .foregroundColor(AppColor.textOnAccent)
                 Text("Düzenli pratik yap, gelişimini gör.")
-                    .font(.akorio(14))
-                    .foregroundColor(.akorioAccent200.opacity(0.85))
+                    .font(.akorio(15, .semibold))
+                    .foregroundColor(AppColor.textOnAccent)
             }
-            .padding(.horizontal, 20)
+            .padding(.horizontal, 22)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .frame(height: 140)
-        .clipShape(RoundedRectangle(cornerRadius: AkorioRadius.lg))
-        .overlay(
-            RoundedRectangle(cornerRadius: AkorioRadius.lg)
-                .stroke(Color.akorioStroke, lineWidth: 1)
-        )
-        .shadow(color: .black.opacity(0.3), radius: 16, y: 8)
+        .frame(height: 130)
+        .clipShape(RoundedRectangle(cornerRadius: AppRadius.large))
+        .shadow(color: AppColor.accent.opacity(0.28), radius: 16, y: 8)
     }
 
     // MARK: - Continue last practice
     private var continueSection: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            Text("KALDIĞIN YERDEN DEVAM ET")
-                .sectionHeaderStyle()
-
-            Button {
-                viewModel.continueLastPractice()
-            } label: {
-                HStack(spacing: 14) {
+        Button {
+            viewModel.continueLastPractice()
+        } label: {
+            VStack(alignment: .leading, spacing: 12) {
+                HStack(spacing: 6) {
                     Image(systemName: "clock.arrow.circlepath")
-                        .font(.akorio(22, .medium))
-                        .foregroundColor(.akorioAccent400)
-                        .frame(width: 44, height: 44)
-
-                    VStack(alignment: .leading, spacing: 4) {
-                        Text("Son Pratik Seansı")
-                            .font(.akorio(16, .medium))
-                            .foregroundColor(.akorioText)
-                        Text(viewModel.lastPracticeSubtitle)
-                            .font(.akorio(13))
-                            .foregroundColor(.akorioNeutral500)
-                            .lineLimit(1)
-                    }
-                    Spacer()
-                    Image(systemName: "chevron.right")
-                        .font(.akorio(14))
-                        .foregroundColor(.akorioNeutral500)
+                        .font(.akorio(13, .semibold))
+                    Text("KALDIĞIN YERDEN DEVAM ET")
+                        .font(.akorio(11, .semibold))
+                        .tracking(0.6)
                 }
-                .akorioCard()
+                .foregroundColor(AppColor.accentText)
+
+                Text("Son Pratik Seansı")
+                    .font(.akorio(20, .bold))
+                    .foregroundColor(AppColor.textPrimary)
+
+                Text(viewModel.lastPracticeSubtitle)
+                    .font(.akorio(14))
+                    .foregroundColor(AppColor.textSecondary)
+                    .lineLimit(1)
+
+                AppAccentPill(title: "Devam Et", systemImage: "play.fill")
             }
-            .buttonStyle(AkorioPressableCardStyle())
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .appCard(padding: AppSpacing.lg)
         }
+        .buttonStyle(AkorioPressableCardStyle())
     }
 
     // MARK: - Level picker
@@ -225,9 +210,9 @@ struct SelectorView: View {
             Text("SEVİYE SEÇ")
                 .sectionHeaderStyle()
 
-            VStack(spacing: 10) {
-                ForEach(ChordLevel.allCases, id: \.self) { level in
-                    LevelRow(level: level) {
+            VStack(spacing: 12) {
+                ForEach(Array(ChordLevel.allCases.enumerated()), id: \.element) { index, level in
+                    LevelRow(level: level, intensity: index) {
                         viewModel.router.goToLevelDetail(level)
                     }
                 }
@@ -239,35 +224,68 @@ struct SelectorView: View {
 // MARK: - Level row
 private struct LevelRow: View {
     let level: ChordLevel
+    /// 0 (easiest) ... 3 (hardest): the icon tile gets stronger with level.
+    let intensity: Int
     let action: () -> Void
 
     var body: some View {
         Button(action: action) {
             HStack(spacing: 14) {
-                Image(systemName: level.icon)
-                    .font(.akorio(22, .medium))
-                    .foregroundColor(.akorioAccent400)
-                    .frame(width: 44, height: 44)
+                iconTile
 
+                // The akor count sits next to the title (not at the card's
+                // edge) so the subtitle keeps the full text width. A narrow
+                // column made one subtitle wrap to a third line and that card
+                // taller than the others.
                 VStack(alignment: .leading, spacing: 4) {
-                    Text(level.title)
-                        .font(.akorio(16, .medium))
-                        .foregroundColor(.akorioText)
+                    HStack(alignment: .firstTextBaseline, spacing: 8) {
+                        Text(level.title)
+                            .font(.akorio(16, .semibold))
+                            .foregroundColor(AppColor.textPrimary)
+
+                        Spacer(minLength: 4)
+
+                        Text(String(format: String(localized: "%@ akor"), "\(level.chordLabels.count)"))
+                            .font(.akorio(12, .semibold))
+                            .foregroundColor(AppColor.accentText)
+                            .padding(.horizontal, 10)
+                            .padding(.vertical, 4)
+                            .background(Capsule().fill(AppColor.accentSoft))
+                    }
+
                     Text(level.subtitle)
                         .font(.akorio(13))
-                        .foregroundColor(.akorioNeutral500)
+                        .foregroundColor(AppColor.textSecondary)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
-                Spacer()
-                Text(String(format: String(localized: "%@ akor"), "\(level.chordLabels.count)"))
-                    .font(.akorio(12, .medium))
-                    .foregroundColor(.akorioNeutral500)
+
                 Image(systemName: "chevron.right")
-                    .font(.akorio(14))
-                    .foregroundColor(.akorioNeutral500)
+                    .font(.akorio(14, .semibold))
+                    .foregroundColor(AppColor.textTertiary)
             }
-            .akorioCard()
+            .appCard()
         }
         .buttonStyle(AkorioPressableCardStyle())
+    }
+
+    private var iconTile: some View {
+        Image(systemName: level.icon)
+            .font(.akorio(22, .semibold))
+            .foregroundColor(AppColor.textOnAccent)
+            .frame(width: 56, height: 56)
+            .background(
+                RoundedRectangle(cornerRadius: AppRadius.medium)
+                    .fill(tileStyle)
+            )
+    }
+
+    private var tileStyle: AnyShapeStyle {
+        switch intensity {
+        case 0: AnyShapeStyle(AppGradient.accent.opacity(0.45))
+        case 1: AnyShapeStyle(AppGradient.accent.opacity(0.75))
+        case 2: AnyShapeStyle(AppGradient.accent)
+        default: AnyShapeStyle(AppGradient.brown)
+        }
     }
 }
 
@@ -277,23 +295,27 @@ private struct ProgressMetric: View {
     let title: String
 
     var body: some View {
-        VStack(spacing: 6) {
+        VStack(spacing: 8) {
             Image(systemName: icon)
                 .font(.akorio(15, .semibold))
-                .foregroundColor(.akorioAccent400)
+                .foregroundColor(AppColor.accent)
+                .frame(width: 32, height: 32)
+                .background(Circle().fill(AppColor.accentSoft))
 
             Text(value)
-                .font(.akorio(17, .semibold))
-                .foregroundColor(.akorioText)
+                .font(.akorio(17, .bold))
+                .foregroundColor(AppColor.textPrimary)
                 .lineLimit(1)
                 .minimumScaleFactor(0.75)
 
             Text(title)
-                .font(.akorio(10))
-                .foregroundColor(.akorioNeutral500)
+                .font(.akorio(11))
+                .foregroundColor(AppColor.textSecondary)
                 .multilineTextAlignment(.center)
         }
         .frame(maxWidth: .infinity)
+        .appCard(padding: AppSpacing.sm, radius: AppRadius.medium)
+        .accessibilityElement(children: .combine)
     }
 }
 
@@ -301,9 +323,9 @@ private struct ProgressMetric: View {
 private extension Text {
     func sectionHeaderStyle() -> some View {
         self
-            .font(.akorio(11, .medium))
+            .font(.akorio(11, .semibold))
             .tracking(0.6)
-            .foregroundColor(.akorioNeutral500)
+            .foregroundColor(AppColor.textSecondary)
     }
 }
 
@@ -313,7 +335,7 @@ private extension Text {
     viewModel.lastPracticeBpm = 90
 
     return ZStack {
-        AkorioBackground()
+        AppBackground()
         SelectorView(viewModel: viewModel)
     }
     .modelContainer(for: [SavedChordSet.self, AppSettings.self, PracticeSession.self], inMemory: true)

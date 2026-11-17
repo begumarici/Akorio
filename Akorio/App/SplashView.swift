@@ -15,10 +15,11 @@ struct SplashView: View {
                 .aspectRatio(contentMode: .fit)
                 .frame(width: 240, height: 240)
             Text("Akorio")
-                .font(.akorioSerif(36, .semibold))
+                .font(.akorio(36, .bold))
+                .foregroundColor(AppColor.textPrimary)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(AkorioBackground())
+        .background(AppBackground())
     }
 }
 
