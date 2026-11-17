@@ -15,8 +15,7 @@ struct PracticePlanView: View {
             VStack(alignment: .leading, spacing: 18) {
                 header
                 selectedChords
-                tempoControls
-                PracticePlanControls(viewModel: viewModel, showsExplanations: false, usesAppTheme: true)
+                PracticePlanControls(viewModel: viewModel, showsExplanations: false)
             }
             .padding(20)
             .akorioContentWidth()
@@ -61,35 +60,6 @@ struct PracticePlanView: View {
         .appCard(padding: AppSpacing.sm, radius: AppRadius.medium)
     }
 
-    private var tempoControls: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            sectionTitle("Tempo")
-
-            VStack(spacing: 0) {
-                PracticePlanWheelRow(
-                    title: String(localized: "BPM"),
-                    value: viewModel.practice.bpm,
-                    range: PracticeConfiguration.bpmRange,
-                    hapticEnabled: viewModel.settings.hapticEnabled,
-                    onChange: { newValue in viewModel.updatePractice { $0.bpm = newValue } }
-                )
-
-                Rectangle()
-                    .fill(AppColor.stroke)
-                    .frame(height: 1)
-
-                PracticePlanWheelRow(
-                    title: String(localized: "Vuruş/Akor"),
-                    value: viewModel.practice.beatsPerChord,
-                    range: PracticeConfiguration.beatsPerChordRange,
-                    hapticEnabled: viewModel.settings.hapticEnabled,
-                    onChange: { newValue in viewModel.updatePractice { $0.beatsPerChord = newValue } }
-                )
-            }
-            .appCard(padding: 0, radius: AppRadius.medium)
-        }
-    }
-
     private var selectedChordSummary: String {
         let visibleChords = viewModel.chords.prefix(4).map(\.label)
         let remainingCount = viewModel.chords.count - visibleChords.count
@@ -105,37 +75,6 @@ struct PracticePlanView: View {
             .font(.akorio(11, .bold))
             .tracking(0.6)
             .foregroundColor(AppColor.textSecondary)
-    }
-}
-
-/// A labelled value picked with a horizontal wheel. BPM and beats per chord
-/// share this, so the two rows line up.
-private struct PracticePlanWheelRow: View {
-    let title: String
-    let value: Int
-    let range: ClosedRange<Int>
-    let hapticEnabled: Bool
-    let onChange: (Int) -> Void
-
-    var body: some View {
-        HStack(spacing: AppSpacing.sm) {
-            Text(title)
-                .font(.akorio(14, .medium))
-                .foregroundColor(AppColor.textPrimary)
-
-            Spacer(minLength: 0)
-
-            AppWheelPicker(
-                value: value,
-                range: range,
-                title: title,
-                hapticEnabled: hapticEnabled,
-                onChange: onChange
-            )
-            .frame(maxWidth: 230)
-        }
-        .padding(.horizontal, AppSpacing.sm)
-        .frame(minHeight: 64)
     }
 }
 

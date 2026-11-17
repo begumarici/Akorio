@@ -49,7 +49,7 @@ struct PracticeFlowView: View {
 
     private var practiceScreen: some View {
         ZStack {
-            AkorioBackground()
+            AppBackground()
             PracticeView(viewModel: viewModel)
         }
         .toolbar(.hidden, for: .navigationBar)

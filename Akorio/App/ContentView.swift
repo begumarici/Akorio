@@ -39,7 +39,7 @@ struct ContentView: View {
                 PracticeFlowView(viewModel: viewModel)
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
                     .background {
-                        AkorioBackground()
+                        AppBackground()
                             .ignoresSafeArea()
                     }
                     .transition(.move(edge: .trailing))

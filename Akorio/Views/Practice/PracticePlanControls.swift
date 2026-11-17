@@ -8,17 +8,34 @@ import SwiftUI
 struct PracticePlanControls: View {
     @Bindable var viewModel: AppViewModel
     var showsExplanations = true
-    /// Uses the v2 light theme. Off until the practice screen itself moves
-    /// over, since it still shows these controls on the old dark theme.
-    var usesAppTheme = false
-
-    private var primaryColor: Color { usesAppTheme ? AppColor.textPrimary : .akorioText }
-    private var secondaryColor: Color { usesAppTheme ? AppColor.textSecondary : .akorioNeutral500 }
-    private var rowColor: Color { usesAppTheme ? AppColor.surface : .akorioSurface }
-    private var cornerRadius: CGFloat { usesAppTheme ? AppRadius.medium : AkorioRadius.md }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
+            sectionTitle("Tempo")
+
+            VStack(spacing: 0) {
+                PracticePlanWheelRow(
+                    title: String(localized: "BPM"),
+                    value: viewModel.practice.bpm,
+                    range: PracticeConfiguration.bpmRange,
+                    hapticEnabled: viewModel.settings.hapticEnabled,
+                    onChange: { newValue in viewModel.updatePractice { $0.bpm = newValue } }
+                )
+
+                Rectangle()
+                    .fill(AppColor.stroke)
+                    .frame(height: 1)
+
+                PracticePlanWheelRow(
+                    title: String(localized: "Vuruş/Akor"),
+                    value: viewModel.practice.beatsPerChord,
+                    range: PracticeConfiguration.beatsPerChordRange,
+                    hapticEnabled: viewModel.settings.hapticEnabled,
+                    onChange: { newValue in viewModel.updatePractice { $0.beatsPerChord = newValue } }
+                )
+            }
+            .appCard(padding: 0, radius: AppRadius.medium)
+
             HStack {
                 sectionTitle("Hedef süre")
 
@@ -26,7 +43,7 @@ struct PracticePlanControls: View {
 
                 Text(viewModel.practice.durationGoal.title)
                     .font(.akorio(12, .medium))
-                    .foregroundColor(secondaryColor)
+                    .foregroundColor(AppColor.textSecondary)
             }
 
             HStack(spacing: 6) {
@@ -34,8 +51,7 @@ struct PracticePlanControls: View {
                     PracticeSettingOptionButton(
                         title: compactTitle(for: goal),
                         accessibilityLabel: goal.title,
-                        isSelected: viewModel.practice.durationGoal == goal,
-                        usesAppTheme: usesAppTheme
+                        isSelected: viewModel.practice.durationGoal == goal
                     ) {
                         viewModel.updatePractice { $0.durationGoal = goal }
                     }
@@ -45,18 +61,12 @@ struct PracticePlanControls: View {
             if showsExplanations {
                 Text("Süre dolduğunda pratik otomatik tamamlanır.")
                     .font(.akorio(11))
-                    .foregroundColor(secondaryColor)
+                    .foregroundColor(AppColor.textSecondary)
             }
 
             sectionTitle("Pratik seçenekleri")
 
             VStack(spacing: 1) {
-                optionRow(
-                    title: "Akor diyagramı göster",
-                    isOn: viewModel.settings.showChordDiagram,
-                    action: viewModel.settings.toggleShowChordDiagram
-                )
-
                 optionRow(
                     title: "Aynı akoru art arda getirme",
                     isOn: viewModel.practice.preventBackToBackRepeat,
@@ -87,13 +97,11 @@ struct PracticePlanControls: View {
                     action: { viewModel.updatePractice { $0.accentFirstBeat.toggle() } }
                 )
             }
-            .clipShape(RoundedRectangle(cornerRadius: cornerRadius))
-            .overlay {
-                if usesAppTheme {
-                    RoundedRectangle(cornerRadius: cornerRadius)
-                        .stroke(AppColor.stroke, lineWidth: 1)
-                }
-            }
+            .clipShape(RoundedRectangle(cornerRadius: AppRadius.medium))
+            .overlay(
+                RoundedRectangle(cornerRadius: AppRadius.medium)
+                    .stroke(AppColor.stroke, lineWidth: 1)
+            )
         }
     }
 
@@ -102,7 +110,7 @@ struct PracticePlanControls: View {
             .textCase(.uppercase)
             .font(.akorio(11, .bold))
             .tracking(0.6)
-            .foregroundColor(secondaryColor)
+            .foregroundColor(AppColor.textSecondary)
     }
 
     private func compactTitle(for goal: PracticeDurationGoal) -> String {
@@ -114,31 +122,17 @@ struct PracticePlanControls: View {
         isOn: Bool,
         action: @escaping () -> Void
     ) -> some View {
-        Group {
-            if usesAppTheme {
-                // The system switch: tappable across the row, and VoiceOver
-                // reads the title with its on/off state.
-                Toggle(isOn: Binding(get: { isOn }, set: { _ in action() })) {
-                    Text(title)
-                        .font(.akorio(14))
-                        .foregroundColor(primaryColor)
-                }
-                .tint(AppColor.accent)
-            } else {
-                HStack {
-                    Text(title)
-                        .font(.akorio(14))
-                        .foregroundColor(primaryColor)
-
-                    Spacer()
-
-                    AkorioToggle(isOn: isOn, onToggle: action)
-                }
-            }
+        // The system switch: tappable across the row, and VoiceOver reads
+        // the title with its on/off state.
+        Toggle(isOn: Binding(get: { isOn }, set: { _ in action() })) {
+            Text(title)
+                .font(.akorio(14))
+                .foregroundColor(AppColor.textPrimary)
         }
+        .tint(AppColor.accent)
         .padding(.horizontal, 14)
-        .padding(.vertical, usesAppTheme ? 8 : 14)
-        .background(rowColor)
+        .padding(.vertical, 8)
+        .background(AppColor.surface)
     }
 }
 
@@ -146,46 +140,59 @@ private struct PracticeSettingOptionButton: View {
     let title: String
     let accessibilityLabel: String
     let isSelected: Bool
-    var usesAppTheme = false
     let action: () -> Void
-
-    private var textColor: Color {
-        if usesAppTheme { return isSelected ? AppColor.accentText : AppColor.textSecondary }
-        return isSelected ? .akorioAccent100 : .akorioNeutral500
-    }
-
-    private var fillColor: Color {
-        if usesAppTheme { return isSelected ? AppColor.accentSoft : AppColor.surface }
-        return isSelected ? .akorioAccent900 : .akorioSurfaceHigh
-    }
-
-    private var strokeColor: Color {
-        if usesAppTheme { return isSelected ? AppColor.accent : AppColor.stroke }
-        return isSelected ? Color.akorioAccent500.opacity(0.55) : .akorioStroke
-    }
-
-    private var radius: CGFloat { usesAppTheme ? AppRadius.small : AkorioRadius.sm }
 
     var body: some View {
         Button(action: action) {
             Text(title)
                 .font(.akorio(12, .semibold))
-                .foregroundColor(textColor)
+                .foregroundColor(isSelected ? AppColor.accentText : AppColor.textSecondary)
                 .lineLimit(1)
                 .minimumScaleFactor(0.75)
                 .frame(maxWidth: .infinity)
-                .frame(minHeight: usesAppTheme ? 44 : 38)
+                .frame(minHeight: 44)
                 .background(
-                    RoundedRectangle(cornerRadius: radius)
-                        .fill(fillColor)
+                    RoundedRectangle(cornerRadius: AppRadius.small)
+                        .fill(isSelected ? AppColor.accentSoft : AppColor.surface)
                 )
                 .overlay(
-                    RoundedRectangle(cornerRadius: radius)
-                        .stroke(strokeColor, lineWidth: isSelected && usesAppTheme ? 2 : 1)
+                    RoundedRectangle(cornerRadius: AppRadius.small)
+                        .stroke(isSelected ? AppColor.accent : AppColor.stroke, lineWidth: isSelected ? 2 : 1)
                 )
         }
         .buttonStyle(.plain)
         .accessibilityLabel(accessibilityLabel)
         .accessibilityAddTraits(isSelected ? .isSelected : [])
+    }
+}
+
+/// A labelled value picked with a horizontal wheel. BPM and beats per chord
+/// share this, so the two rows line up.
+struct PracticePlanWheelRow: View {
+    let title: String
+    let value: Int
+    let range: ClosedRange<Int>
+    let hapticEnabled: Bool
+    let onChange: (Int) -> Void
+
+    var body: some View {
+        HStack(spacing: AppSpacing.sm) {
+            Text(title)
+                .font(.akorio(14, .medium))
+                .foregroundColor(AppColor.textPrimary)
+
+            Spacer(minLength: 0)
+
+            AppWheelPicker(
+                value: value,
+                range: range,
+                title: title,
+                hapticEnabled: hapticEnabled,
+                onChange: onChange
+            )
+            .frame(maxWidth: 230)
+        }
+        .padding(.horizontal, AppSpacing.sm)
+        .frame(minHeight: 64)
     }
 }

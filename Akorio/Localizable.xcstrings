@@ -1,9 +1,6 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
-    "—" : {
-      "shouldTranslate" : false
-    },
     "›" : {
       "shouldTranslate" : false
     },
@@ -76,6 +73,16 @@
     },
     "%lld / %lld" : {
       "shouldTranslate" : false
+    },
+    "%lld BPM · %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$lld BPM · %2$@"
+          }
+        }
+      }
     },
     "%lld dk" : {
       "localizations" : {
@@ -195,7 +202,24 @@
         }
       }
     },
+    "Akor" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chords"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Akor"
+          }
+        }
+      }
+    },
     "Akor diyagramı göster" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -1500,6 +1524,22 @@
         }
       }
     },
+    "Mevcut Akor" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Current Chord"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mevcut Akor"
+          }
+        }
+      }
+    },
     "Mevcut pratik seansı sona erecek." : {
       "localizations" : {
         "en" : {
@@ -1900,6 +1940,22 @@
         }
       }
     },
+    "Sonraki Akor" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Next Chord"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sonraki Akor"
+          }
+        }
+      }
+    },
     "Standart Akort · 440Hz" : {
       "localizations" : {
         "en" : {
@@ -1912,6 +1968,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Standart Akort · 440Hz"
+          }
+        }
+      }
+    },
+    "Süre" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Time"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Süre"
           }
         }
       }
