@@ -20,8 +20,8 @@ struct TunerView: View {
     }
 
     private var statusColor: Color {
-        guard engine.currentPitch != nil else { return .akorioNeutral700 }
-        return isInTune ? .green : .akorioAccent400
+        guard engine.currentPitch != nil else { return AppColor.textTertiary }
+        return isInTune ? AppColor.accent : AppColor.brown
     }
 
     private var pitchMatchesActiveString: Bool {
@@ -30,8 +30,8 @@ struct TunerView: View {
     }
 
     private var headstockStatusColor: Color {
-        guard engine.currentPitch != nil else { return .akorioNeutral700 }
-        return isInTune && pitchMatchesActiveString ? .green : .akorioAccent400
+        guard engine.currentPitch != nil else { return AppColor.textTertiary }
+        return isInTune && pitchMatchesActiveString ? AppColor.accent : AppColor.brown
     }
 
     var body: some View {
@@ -50,7 +50,7 @@ struct TunerView: View {
                 } else {
                     Text("En doğru sonuç için telleri tek tek çal")
                         .font(.akorio(12))
-                        .foregroundColor(.akorioNeutral500)
+                        .foregroundColor(AppColor.textSecondary)
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .padding(.top, 8)
 
@@ -91,7 +91,7 @@ struct TunerView: View {
     // MARK: - All strings tuned overlay
     private var allTunedOverlay: some View {
         ZStack {
-            Color.black.opacity(0.55)
+            Color.black.opacity(0.4)
                 .ignoresSafeArea()
                 .onTapGesture { showAllTunedOverlay = false }
 
@@ -99,15 +99,16 @@ struct TunerView: View {
                 VStack(spacing: 6) {
                     Image(systemName: "tuningfork")
                         .font(.akorio(40, .medium))
-                        .foregroundColor(.akorioAccent300)
+                        .foregroundColor(AppColor.accent)
                         .padding(.bottom, 4)
+                        .accessibilityHidden(true)
 
                     Text("Harika!")
-                        .font(.akorioSerif(26, .semibold))
-                        .foregroundColor(.akorioText)
+                        .font(.akorio(26, .bold))
+                        .foregroundColor(AppColor.textPrimary)
                     Text("Gitarının akordu tamamlandı.")
                         .font(.akorio(14))
-                        .foregroundColor(.akorioNeutral400)
+                        .foregroundColor(AppColor.textSecondary)
                         .multilineTextAlignment(.center)
                 }
 
@@ -121,7 +122,7 @@ struct TunerView: View {
                             Text("Son Pratik Seansına Devam Et")
                                 .frame(maxWidth: .infinity)
                         }
-                        .buttonStyle(AkorioPrimaryButtonStyle())
+                        .buttonStyle(AppPrimaryButtonStyle())
                     }
 
                     Button {
@@ -131,25 +132,16 @@ struct TunerView: View {
                         Text("Akor Seç")
                             .frame(maxWidth: .infinity)
                     }
-                    .buttonStyle(AkorioSecondaryButtonStyle())
+                    .buttonStyle(AppSecondaryButtonStyle())
 
                     Button("Kapat") { showAllTunedOverlay = false }
-                        .font(.akorio(13, .medium))
-                        .foregroundColor(.akorioNeutral500)
-                        .padding(.top, 2)
+                        .font(.akorio(13, .semibold))
+                        .foregroundColor(AppColor.accentText)
+                        .frame(minHeight: 44)
                 }
             }
-            .padding(24)
             .frame(maxWidth: 320)
-            .background(
-                RoundedRectangle(cornerRadius: AkorioRadius.lg)
-                    .fill(Color.akorioSurface)
-                    .overlay(
-                        RoundedRectangle(cornerRadius: AkorioRadius.lg)
-                            .stroke(Color.akorioStroke, lineWidth: 1)
-                    )
-                    .shadow(color: .black.opacity(0.4), radius: 30, y: 12)
-            )
+            .appCard(padding: 24)
             .padding(.horizontal, 32)
             .scaleEffect(showAllTunedOverlay ? 1 : 0.9)
         }
@@ -158,14 +150,23 @@ struct TunerView: View {
     // MARK: - Header
     private var header: some View {
         HStack(spacing: 12) {
-            VStack(alignment: .leading, spacing: 1) {
-                Text("Akort Aleti")
-                    .font(.akorioSerif(24, .semibold))
-                    .foregroundColor(.akorioText)
-                Text("Standart Akort · 440Hz")
-                    .font(.akorio(12))
-                    .foregroundColor(.akorioNeutral500)
+            HStack(alignment: .top, spacing: AppSpacing.xs) {
+                Capsule()
+                    .fill(AppColor.accent)
+                    .frame(width: 4)
+                    .accessibilityHidden(true)
+
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("Akort Aleti")
+                        .font(.akorio(28, .bold))
+                        .foregroundColor(AppColor.textPrimary)
+                        .accessibilityAddTraits(.isHeader)
+                    Text("Standart Akort · 440Hz")
+                        .font(.akorio(13))
+                        .foregroundColor(AppColor.textSecondary)
+                }
             }
+            .fixedSize(horizontal: false, vertical: true)
 
             Spacer()
 
@@ -173,13 +174,11 @@ struct TunerView: View {
                 engine.lockedStrings.removeAll()
             } label: {
                 Image(systemName: "arrow.counterclockwise")
-                    .font(.akorio(16, .semibold))
-                    .foregroundColor(.akorioNeutral400)
-                    .frame(width: 36, height: 36)
-                    .background(Circle().fill(Color.akorioSurface))
             }
+            .buttonStyle(AppIconButtonStyle())
             .disabled(engine.lockedStrings.isEmpty)
             .opacity(engine.lockedStrings.isEmpty ? 0.4 : 1)
+            .accessibilityLabel("Yeniden Başla")
         }
         .padding(.top, 20)
     }
@@ -220,13 +219,13 @@ struct TunerView: View {
                 HStack(alignment: .top, spacing: 2) {
                     Text(engine.currentPitch?.noteName ?? "–")
                         .font(.akorioFixed(40 * scale, .bold))
-                        .foregroundColor(.akorioText)
+                        .foregroundColor(AppColor.textPrimary)
                         .contentTransition(.numericText())
 
                     if let octave = engine.currentPitch?.octave {
                         Text("\(octave)")
                             .font(.akorioFixed(15 * scale, .semibold))
-                            .foregroundColor(.akorioNeutral400)
+                            .foregroundColor(AppColor.textSecondary)
                             .padding(.top, 6 * scale)
                     }
                 }
@@ -234,7 +233,7 @@ struct TunerView: View {
 
                 Text(engine.currentPitch.map { String(format: "%.1f Hz", $0.frequency) } ?? "—")
                     .font(.akorioFixed(12 * scale))
-                    .foregroundColor(.akorioNeutral500)
+                    .foregroundColor(AppColor.textSecondary)
             }
         }
         .akorioAnimation(.spring(response: 0.25, dampingFraction: 1.0), value: isInTune)
@@ -245,13 +244,14 @@ struct TunerView: View {
         VStack(spacing: 12) {
             Image(systemName: "exclamationmark.triangle")
                 .font(.akorio(32))
-                .foregroundColor(.akorioNeutral500)
+                .foregroundColor(AppColor.accent)
+                .accessibilityHidden(true)
             Text("Mikrofon başlatılamadı.")
                 .font(.akorio(14))
-                .foregroundColor(.akorioNeutral400)
+                .foregroundColor(AppColor.textSecondary)
                 .multilineTextAlignment(.center)
             Button("Tekrar Dene") { engine.start() }
-                .buttonStyle(AkorioSecondaryButtonStyle())
+                .buttonStyle(AppSecondaryButtonStyle())
         }
         .padding(.horizontal, 24)
     }
@@ -261,16 +261,17 @@ struct TunerView: View {
         VStack(spacing: 12) {
             Image(systemName: "mic.slash")
                 .font(.akorio(32))
-                .foregroundColor(.akorioNeutral500)
+                .foregroundColor(AppColor.accent)
+                .accessibilityHidden(true)
             Text("Akort aleti mikrofon erişimi gerektiriyor.")
                 .font(.akorio(14))
-                .foregroundColor(.akorioNeutral400)
+                .foregroundColor(AppColor.textSecondary)
                 .multilineTextAlignment(.center)
             Button("Ayarlara Git") {
                 guard let url = URL(string: UIApplication.openSettingsURLString) else { return }
                 UIApplication.shared.open(url)
             }
-            .buttonStyle(AkorioSecondaryButtonStyle())
+            .buttonStyle(AppSecondaryButtonStyle())
             .padding(.top, 4)
         }
         .padding(.horizontal, 24)
@@ -279,7 +280,7 @@ struct TunerView: View {
 
 #Preview {
     ZStack {
-        AkorioBackground()
+        AppBackground()
         TunerView(viewModel: AppViewModel())
     }
 }

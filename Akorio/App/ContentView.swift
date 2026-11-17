@@ -119,7 +119,7 @@ struct ContentView: View {
     private var tunerTab: some View {
         NavigationStack {
             ZStack {
-                AkorioBackground()
+                AppBackground()
                 TunerView(viewModel: viewModel)
             }
             .toolbar(.hidden, for: .navigationBar)

@@ -58,7 +58,7 @@ struct TunerGaugeView: View {
     private func drawTrack(in context: inout GraphicsContext) {
         var path = Path()
         path.addArc(center: pivot, radius: radius, startAngle: .degrees(180), endAngle: .degrees(360), clockwise: false)
-        context.stroke(path, with: .color(.akorioSurface), style: StrokeStyle(lineWidth: strokeWidth, lineCap: .round))
+        context.stroke(path, with: .color(AppColor.track), style: StrokeStyle(lineWidth: strokeWidth, lineCap: .round))
     }
 
     /// Ticks every 12.5 cents; the center one (0 cents, perfectly in tune)
@@ -76,7 +76,7 @@ struct TunerGaugeView: View {
             path.addLine(to: outer)
             context.stroke(
                 path,
-                with: .color(isCenter ? statusColor : Color.akorioNeutral500),
+                with: .color(isCenter ? statusColor : AppColor.textTertiary),
                 style: StrokeStyle(lineWidth: isCenter ? 3 : 1.5, lineCap: .round)
             )
         }
@@ -87,8 +87,8 @@ struct TunerGaugeView: View {
     private func edgeLabel(_ text: String?, atAngle angle: Double) -> some View {
         let position = point(atAngleDegrees: angle, radius: radius + 24)
         return Text(text ?? "–")
-            .font(.akorioFixed(14 * scale, .medium))
-            .foregroundColor(.akorioNeutral500)
+            .font(.akorioFixed(14 * scale, .semibold))
+            .foregroundColor(AppColor.textSecondary)
             .position(position)
     }
 
@@ -110,11 +110,11 @@ struct TunerGaugeView: View {
 
 #Preview {
     ZStack {
-        AkorioBackground()
+        AppBackground()
         VStack(spacing: 30) {
-            TunerGaugeView(pitch: nil, isInTune: false, statusColor: .akorioNeutral700)
-            TunerGaugeView(pitch: NotePitch(frequency: 87.0), isInTune: false, statusColor: .akorioAccent400)
-            TunerGaugeView(pitch: NotePitch(frequency: 82.41), isInTune: true, statusColor: .green)
+            TunerGaugeView(pitch: nil, isInTune: false, statusColor: AppColor.textTertiary)
+            TunerGaugeView(pitch: NotePitch(frequency: 87.0), isInTune: false, statusColor: AppColor.brown)
+            TunerGaugeView(pitch: NotePitch(frequency: 82.41), isInTune: true, statusColor: AppColor.accent)
         }
         .padding(.top, 40)
     }

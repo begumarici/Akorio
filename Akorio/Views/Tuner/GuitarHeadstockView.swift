@@ -34,7 +34,7 @@ struct GuitarHeadstockView: View {
     }
 
     private func highlightColor(for string: GuitarString) -> Color {
-        lockedStrings.contains(string) ? .green : statusColor
+        lockedStrings.contains(string) ? AppColor.accent : statusColor
     }
 
     private var neckRect: CGRect {
@@ -121,22 +121,28 @@ struct GuitarHeadstockView: View {
         let x = fretboardX(for: string)
         let isActive = isHighlighted(string)
 
-        var path = Path()
-        path.move(to: anchor)
-        path.addLine(to: CGPoint(x: x, y: nutPoint.y))
-        path.addLine(to: CGPoint(x: x, y: canvasSize.height))
+        // Two segments, so each reads on its own background: grey on the light
+        // wood of the headstock, white on the dark fretboard.
+        var headPath = Path()
+        headPath.move(to: anchor)
+        headPath.addLine(to: CGPoint(x: x, y: nutPoint.y))
 
-        context.stroke(
-            path,
-            with: .color(isActive ? highlightColor(for: string) : Color.akorioNeutral400.opacity(0.8)),
-            lineWidth: isActive ? 2 : 1.2
-        )
+        var neckPath = Path()
+        neckPath.move(to: CGPoint(x: x, y: nutPoint.y))
+        neckPath.addLine(to: CGPoint(x: x, y: canvasSize.height))
+
+        let width: CGFloat = isActive ? 2.5 : 1.4
+        let headColor = isActive ? highlightColor(for: string) : AppColor.textSecondary.opacity(0.8)
+        let neckColor = isActive ? highlightColor(for: string) : Color.white.opacity(0.85)
+        context.stroke(headPath, with: .color(headColor), lineWidth: width)
+        context.stroke(neckPath, with: .color(neckColor), lineWidth: width)
     }
 
     /// The fretboard the strings run along below the nut — without it the
     /// strings just float in empty space.
     private func drawNeck(in context: inout GraphicsContext) {
-        let gradient = Gradient(colors: [Color.akorioAccent900, Color.akorioSurface])
+        // The fretboard: dark wood, so the strings stand out.
+        let gradient = Gradient(colors: [AppColor.brown, AppColor.brown.opacity(0.75)])
         context.fill(
             Path(neckRect),
             with: .linearGradient(gradient, startPoint: CGPoint(x: neckRect.midX, y: neckRect.minY), endPoint: CGPoint(x: neckRect.midX, y: neckRect.maxY))
@@ -148,18 +154,19 @@ struct GuitarHeadstockView: View {
             var fret = Path()
             fret.move(to: CGPoint(x: neckRect.minX, y: y))
             fret.addLine(to: CGPoint(x: neckRect.maxX, y: y))
-            context.stroke(fret, with: .color(.akorioDivider), lineWidth: 1)
+            context.stroke(fret, with: .color(Color.white.opacity(0.25)), lineWidth: 1)
         }
     }
 
     private func drawHeadstock(in context: inout GraphicsContext) {
         let shape = HeadstockShape(rect: headstockRect).path(in: headstockRect)
-        let gradient = Gradient(colors: [Color.akorioAccent900, Color.akorioSurface])
+        // Light wood.
+        let gradient = Gradient(colors: [AppColor.accentLight.opacity(0.55), AppColor.accentSoft])
         context.fill(
             shape,
             with: .linearGradient(gradient, startPoint: CGPoint(x: headstockRect.midX, y: headstockRect.minY), endPoint: CGPoint(x: headstockRect.midX, y: headstockRect.maxY))
         )
-        context.stroke(shape, with: .color(.akorioDivider), lineWidth: 1.5)
+        context.stroke(shape, with: .color(AppColor.brown.opacity(0.35)), lineWidth: 1.5)
     }
 
     /// The metal grommet where the string actually threads through, right at
@@ -169,9 +176,9 @@ struct GuitarHeadstockView: View {
         let color = highlightColor(for: string)
 
         return Circle()
-            .fill(isActive ? color : Color.akorioNeutral400)
+            .fill(isActive ? color : AppColor.textTertiary)
             .frame(width: 16 * scale, height: 16 * scale)
-            .overlay(Circle().stroke(Color.akorioBg, lineWidth: 1.5))
+            .overlay(Circle().stroke(AppColor.background, lineWidth: 1.5))
             .akorioAnimation(.spring(response: 0.25, dampingFraction: 1.0), value: isActive)
     }
 
@@ -180,7 +187,7 @@ struct GuitarHeadstockView: View {
         let anchor = pegAnchor(isLeft: isLeft, row: row)
         let knob = pegButtonCenter(isLeft: isLeft, row: row)
         return Rectangle()
-            .fill(isHighlighted(string) ? highlightColor(for: string) : Color.akorioNeutral500)
+            .fill(isHighlighted(string) ? highlightColor(for: string) : AppColor.textTertiary)
             .frame(width: max(0, abs(knob.x - anchor.x) - 12 * scale), height: 5 * scale)
             .position(x: (anchor.x + knob.x) / 2, y: anchor.y)
     }
@@ -199,9 +206,9 @@ struct GuitarHeadstockView: View {
 
         return ZStack {
             TuningKnobShape(pointsRight: pointsRight)
-                .fill(isActive ? color : Color.akorioSurface)
+                .fill(isActive ? color : AppColor.surface)
             TuningKnobShape(pointsRight: pointsRight)
-                .stroke(isActive ? Color.clear : Color.akorioDivider, lineWidth: 1.5)
+                .stroke(isActive ? Color.clear : AppColor.stroke, lineWidth: 1.5)
 
             HStack(spacing: 2 * scale) {
                 Text(string.noteName)
@@ -210,7 +217,7 @@ struct GuitarHeadstockView: View {
                     .font(.akorioFixed(13 * scale, .medium))
                     .opacity(0.7)
             }
-            .foregroundColor(isActive ? .white : .akorioNeutral300)
+            .foregroundColor(isActive ? AppColor.textOnAccent : AppColor.textPrimary)
             .offset(x: textOffset)
         }
         .frame(width: width, height: height)
@@ -281,10 +288,10 @@ private struct HeadstockShape: Shape {
 
 #Preview {
     ZStack {
-        AkorioBackground()
+        AppBackground()
         GuitarHeadstockView(
             activeString: .a2,
-            statusColor: .akorioAccent400,
+            statusColor: AppColor.accent,
             lockedStrings: [.e2, .d3]
         )
     }
