@@ -48,7 +48,10 @@ struct PracticeSummaryView: View {
             .padding(20)
             .akorioContentWidth()
         }
-        .scrollBounceBehavior(.basedOnSize)
+        // On-device iOS 26.x lets a fitting page rubber-band in every
+        // direction; only bounce when the content actually overflows.
+        .scrollBounceBehavior(.basedOnSize, axes: [.vertical, .horizontal])
+        .akorioIntegralWidth()
         .safeAreaInset(edge: .bottom, spacing: 0) {
             actionBar
         }
@@ -58,32 +61,34 @@ struct PracticeSummaryView: View {
         VStack(spacing: 12) {
             ZStack {
                 Circle()
-                    .fill(Color.akorioAccent900)
+                    .fill(AppColor.accentSoft)
                     .frame(width: 104, height: 104)
 
                 Circle()
-                    .stroke(Color.akorioAccent500.opacity(0.35), lineWidth: 2)
+                    .stroke(AppColor.accent.opacity(0.35), lineWidth: 2)
                     .frame(width: 88, height: 88)
 
                 Image(systemName: summary.goalCompleted ? "trophy.fill" : "checkmark")
                     .font(.system(size: 38, weight: .bold))
-                    .foregroundColor(.akorioAccent300)
+                    .foregroundColor(AppColor.accent)
 
                 Image(systemName: "sparkle")
                     .font(.system(size: 18, weight: .semibold))
-                    .foregroundColor(.akorioAccent400)
+                    .foregroundColor(AppColor.accentLight)
                     .offset(x: 54, y: -40)
 
                 Image(systemName: "sparkle")
                     .font(.system(size: 12, weight: .semibold))
-                    .foregroundColor(.akorioAccent300)
+                    .foregroundColor(AppColor.accent)
                     .offset(x: -52, y: 34)
             }
+            .accessibilityHidden(true)
 
             Text("Pratik tamamlandı")
-                .font(.akorioSerif(30, .semibold))
-                .foregroundColor(.akorioText)
+                .font(.akorio(AppTypography.Size.largeTitle, .bold))
+                .foregroundColor(AppColor.textPrimary)
                 .multilineTextAlignment(.center)
+                .accessibilityAddTraits(.isHeader)
 
             Text(
                 summary.goalCompleted
@@ -91,7 +96,7 @@ struct PracticeSummaryView: View {
                     : String(localized: "Harika bir çalışma seansı!")
             )
                 .font(.akorio(14, .medium))
-                .foregroundColor(summary.goalCompleted ? .akorioAccent300 : .akorioNeutral500)
+                .foregroundColor(summary.goalCompleted ? AppColor.accentText : AppColor.textSecondary)
         }
         .padding(.top, 12)
     }
@@ -102,16 +107,16 @@ struct PracticeSummaryView: View {
                 .textCase(.uppercase)
                 .font(.akorio(11, .bold))
                 .tracking(0.8)
-                .foregroundColor(.akorioNeutral500)
+                .foregroundColor(AppColor.textSecondary)
 
             Text(durationText)
                 .font(.akorio(44, .bold))
-                .foregroundColor(.akorioText)
+                .foregroundColor(AppColor.textPrimary)
                 .monospacedDigit()
 
             if let goalProgress {
                 ProgressView(value: goalProgress)
-                    .tint(.akorioAccent500)
+                    .tint(AppColor.accent)
 
                 HStack {
                     Text("Hedef")
@@ -119,23 +124,15 @@ struct PracticeSummaryView: View {
                     Text(goalText)
                 }
                 .font(.akorio(12, .medium))
-                .foregroundColor(.akorioNeutral500)
+                .foregroundColor(AppColor.textSecondary)
             } else {
                 Text(goalText)
                     .font(.akorio(12, .medium))
-                    .foregroundColor(.akorioNeutral500)
+                    .foregroundColor(AppColor.textSecondary)
             }
         }
-        .padding(20)
         .frame(maxWidth: .infinity)
-        .background(
-            RoundedRectangle(cornerRadius: AkorioRadius.lg)
-                .fill(Color.akorioSurface)
-                .overlay(
-                    RoundedRectangle(cornerRadius: AkorioRadius.lg)
-                        .stroke(Color.akorioAccent500.opacity(0.2), lineWidth: 1)
-                )
-        )
+        .appCard(padding: 20)
     }
 
     private var statisticsRow: some View {
@@ -165,40 +162,39 @@ struct PracticeSummaryView: View {
             Text("ÇALIŞILAN AKORLAR")
                 .font(.akorio(11, .bold))
                 .tracking(0.6)
-                .foregroundColor(.akorioNeutral500)
+                .foregroundColor(AppColor.textSecondary)
 
             AkorioFlowLayout(spacing: 8) {
                 ForEach(summary.chordLabels, id: \.self) { chord in
                     Text(chord)
                         .font(.akorio(14, .semibold))
-                        .foregroundColor(.akorioText)
-                        .padding(.horizontal, 12)
+                        .foregroundColor(AppColor.accentText)
+                        .padding(.horizontal, 14)
                         .padding(.vertical, 8)
-                        .background(Capsule().fill(Color.akorioSurfaceHigh))
-                        .overlay(Capsule().stroke(Color.akorioStroke, lineWidth: 1))
+                        .background(Capsule().fill(AppColor.accentSoft))
                 }
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .akorioCard()
+        .appCard(padding: AppSpacing.md)
     }
 
     private var actionBar: some View {
         VStack(spacing: 10) {
             Button("Ana Sayfaya Dön", action: onReturnHome)
-                .buttonStyle(AkorioPrimaryButtonStyle())
+                .buttonStyle(AppPrimaryButtonStyle())
 
             Button(action: onRepeat) {
                 Text("Tekrar Pratik Yap")
                     .frame(maxWidth: .infinity)
             }
-            .buttonStyle(AkorioSecondaryButtonStyle())
+            .buttonStyle(AppSecondaryButtonStyle())
         }
         .padding(.horizontal, 20)
         .padding(.top, 10)
         .padding(.bottom, 8)
         .akorioContentWidth()
-        .background(Color.akorioBg.opacity(0.96))
+        .background(AppColor.background.opacity(0.96))
     }
 }
 
@@ -211,29 +207,22 @@ private struct SummaryMetricCard: View {
         VStack(spacing: 6) {
             Image(systemName: icon)
                 .font(.system(size: 14, weight: .semibold))
-                .foregroundColor(.akorioAccent400)
+                .foregroundColor(AppColor.accent)
 
             Text(value)
                 .font(.akorio(22, .bold))
-                .foregroundColor(.akorioText)
+                .foregroundColor(AppColor.textPrimary)
 
             Text(title)
-                .font(.akorio(10, .medium))
-                .foregroundColor(.akorioNeutral500)
+                .font(.akorio(11, .medium))
+                .foregroundColor(AppColor.textSecondary)
                 .multilineTextAlignment(.center)
                 .lineLimit(2)
                 .minimumScaleFactor(0.8)
         }
         .frame(maxWidth: .infinity)
         .frame(minHeight: 94)
-        .padding(.horizontal, 6)
-        .background(
-            RoundedRectangle(cornerRadius: AkorioRadius.md)
-                .fill(Color.akorioSurface)
-                .overlay(
-                    RoundedRectangle(cornerRadius: AkorioRadius.md)
-                        .stroke(Color.akorioStroke, lineWidth: 1)
-                )
-        )
+        .appCard(padding: 6, radius: AppRadius.medium)
+        .accessibilityElement(children: .combine)
     }
 }

@@ -20,7 +20,7 @@ struct PracticeFlowView: View {
                 // out of step with the session and leave a blank page behind.
                 .navigationDestination(item: Bindable(viewModel.session).currentSummary) { summary in
                     ZStack {
-                        AkorioBackground()
+                        AppBackground()
 
                         PracticeSummaryView(
                             summary: summary,
