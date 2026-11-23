@@ -174,7 +174,12 @@ struct PracticeView: View {
                 arrowButton(systemName: "chevron.right", step: 1)
             }
 
+            // One beat indicator for all three displays: it stays put while
+            // the pages swipe underneath it.
+            beatBars
+
             pageDots
+                .padding(.top, 6)
         }
         .padding(.vertical, AppSpacing.sm)
         .padding(.horizontal, AppSpacing.xs)
@@ -208,7 +213,7 @@ struct PracticeView: View {
             ForEach(ChordDisplayMode.allCases, id: \.rawValue) { mode in
                 Circle()
                     .fill(mode == displayMode ? AppColor.accent : AppColor.track)
-                    .frame(width: 10, height: 10)
+                    .frame(width: 8, height: 8)
             }
         }
         .accessibilityHidden(true)
@@ -248,7 +253,6 @@ struct PracticeView: View {
 
             ChordDiagramView(shape: ChordShapeLibrary.shape(for: currentChordLabel), scale: 1.3 * scale)
 
-            beatDots(scale: scale)
             nextChordPill
         }
     }
@@ -266,7 +270,6 @@ struct PracticeView: View {
                 chordColumn(title: "Sonraki Akor", label: upcomingChordLabel, isCurrent: false, scale: scale * 0.85)
             }
 
-            beatDots(scale: scale)
         }
         .padding(.horizontal, 4)
     }
@@ -306,7 +309,6 @@ struct PracticeView: View {
                 .minimumScaleFactor(0.5)
                 .lineLimit(1)
 
-            beatDots(scale: scale)
             nextChordPill
         }
         .padding(.horizontal, 8)
@@ -321,12 +323,12 @@ struct PracticeView: View {
             .background(Capsule().fill(AppColor.accentSoft))
     }
 
-    private func beatDots(scale: CGFloat) -> some View {
-        HStack(spacing: 8 * scale) {
+    private var beatBars: some View {
+        HStack(spacing: 6) {
             ForEach(0..<max(viewModel.practice.beatsPerChord, 1), id: \.self) { index in
-                Circle()
+                Capsule()
                     .fill(isRunning && index == session.beatInCurrentChord ? AppColor.accent : AppColor.track)
-                    .frame(width: 12 * scale, height: 12 * scale)
+                    .frame(width: 24, height: 8)
             }
         }
         .accessibilityHidden(true)
