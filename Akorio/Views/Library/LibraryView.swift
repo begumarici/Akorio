@@ -8,6 +8,8 @@
 import SwiftUI
 
 struct LibraryView: View {
+    let viewModel: AppViewModel
+
     @State private var selectedRoot: String = "C"
     @State private var selectedQuality: ChordQuality = .major
 
@@ -19,28 +21,20 @@ struct LibraryView: View {
         ChordShapeLibrary.shape(root: selectedRoot, quality: selectedQuality)
     }
 
+    private var rootIndex: Int { akorioRootNotes.firstIndex(of: selectedRoot) ?? 0 }
+    private var qualityIndex: Int { ChordQuality.allCases.firstIndex(of: selectedQuality) ?? 0 }
+
     var body: some View {
         VStack(alignment: .leading, spacing: 22) {
             header
-            selectionSection
-            chordSection
-            Spacer(minLength: 0)
+            chordCard
         }
         .padding(.horizontal, 20)
         .padding(.top, 20)
+        .padding(.bottom, 16)
         .akorioContentWidth()
         .frame(maxHeight: .infinity, alignment: .top)
     }
-
-    private var rootColumns: [GridItem] {
-        Array(repeating: GridItem(.flexible(), spacing: 8), count: 6)
-    }
-
-    private var qualityColumns: [GridItem] {
-        Array(repeating: GridItem(.flexible(), spacing: 8), count: 5)
-    }
-
-    private let chordCardHeight: CGFloat = 210
 
     // MARK: - Header
     private var header: some View {
@@ -63,105 +57,67 @@ struct LibraryView: View {
         .fixedSize(horizontal: false, vertical: true)
     }
 
-    // MARK: - Chord selection
-    private var selectionSection: some View {
-        VStack(alignment: .leading, spacing: 20) {
-            Text("AKORU SEÇ")
-                .sectionHeaderStyle()
+    // MARK: - Chord card
+    private var chordCard: some View {
+        VStack(spacing: 0) {
+            chordDisplay
+                .frame(maxWidth: .infinity, minHeight: 240, maxHeight: .infinity)
 
-            VStack(alignment: .leading, spacing: 10) {
-                Text("KÖK NOTA")
-                    .sectionHeaderStyle()
+            Rectangle()
+                .fill(AppColor.stroke)
+                .frame(height: 1)
 
-                LazyVGrid(columns: rootColumns, spacing: 8) {
-                    ForEach(akorioRootNotes, id: \.self) { root in
-                        selectorButton(label: root, isSelected: root == selectedRoot) {
-                            selectedRoot = root
-                        }
-                    }
-                }
-            }
+            PracticePlanWheelRow(
+                title: String(localized: "KÖK NOTA"),
+                value: rootIndex,
+                range: 0...(akorioRootNotes.count - 1),
+                hapticEnabled: viewModel.settings.hapticEnabled,
+                itemWidth: 56,
+                label: { akorioRootNotes[$0] },
+                onChange: { selectedRoot = akorioRootNotes[$0] }
+            )
 
-            VStack(alignment: .leading, spacing: 10) {
-                Text("AKOR TİPİ")
-                    .sectionHeaderStyle()
+            Rectangle()
+                .fill(AppColor.stroke)
+                .frame(height: 1)
 
-                LazyVGrid(columns: qualityColumns, spacing: 8) {
-                    ForEach(ChordQuality.allCases) { quality in
-                        selectorButton(label: quality.displayName, isSelected: quality == selectedQuality) {
-                            selectedQuality = quality
-                        }
-                    }
-                }
-            }
+            PracticePlanWheelRow(
+                title: String(localized: "AKOR TİPİ"),
+                value: qualityIndex,
+                range: 0...(ChordQuality.allCases.count - 1),
+                hapticEnabled: viewModel.settings.hapticEnabled,
+                itemWidth: 76,
+                label: { ChordQuality.allCases[$0].displayName },
+                onChange: { selectedQuality = ChordQuality.allCases[$0] }
+            )
         }
+        .appCard(padding: 0)
+        .frame(maxHeight: .infinity)
     }
 
-    private func selectorButton(label: String, isSelected: Bool, action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            Text(label)
-                .font(.akorio(14, isSelected ? .bold : .medium))
-                .foregroundColor(isSelected ? AppColor.accentText : AppColor.textPrimary)
-                .frame(maxWidth: .infinity)
-                .frame(minHeight: 44)
-                .background(
-                    RoundedRectangle(cornerRadius: AppRadius.small)
-                        .fill(isSelected ? AppColor.accentSoft : AppColor.surface)
-                        .overlay(
-                            RoundedRectangle(cornerRadius: AppRadius.small)
-                                .stroke(isSelected ? AppColor.accent : AppColor.stroke, lineWidth: isSelected ? 2 : 1)
-                        )
-                )
-        }
-        .buttonStyle(AppPressableCardStyle())
-        .accessibilityAddTraits(isSelected ? .isSelected : [])
-        .akorioAnimation(.spring(response: 0.25, dampingFraction: 0.75), value: isSelected)
-    }
+    @ViewBuilder
+    private var chordDisplay: some View {
+        if let shape {
+            VStack(spacing: 12) {
+                Text(identity.label)
+                    .font(.akorio(32, .bold))
+                    .foregroundColor(AppColor.textPrimary)
 
-    // MARK: - Diagram
-    private var chordSection: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            Text("AKOR POZİSYONU")
-                .sectionHeaderStyle()
-
-            if let shape {
-                VStack(spacing: 12) {
-                    Text(identity.label)
-                        .font(.akorio(28, .bold))
-                        .foregroundColor(AppColor.textPrimary)
-
-                    ChordDiagramView(shape: shape, scale: 1.55)
-                }
-                .frame(maxWidth: .infinity)
-                .frame(height: chordCardHeight)
-                .appCard(padding: 0)
-            } else {
-                Text("Bu akor tipi için pozisyon henüz eklenmedi")
-                    .font(.akorio(14))
-                    .foregroundColor(AppColor.textSecondary)
-                    .multilineTextAlignment(.center)
-                    .padding(.horizontal, 18)
-                    .frame(maxWidth: .infinity)
-                    .frame(height: chordCardHeight)
-                    .appCard(padding: 0)
+                ChordDiagramView(shape: shape, scale: 1.8)
             }
+        } else {
+            Text("Bu akor tipi için pozisyon henüz eklenmedi")
+                .font(.akorio(14))
+                .foregroundColor(AppColor.textSecondary)
+                .multilineTextAlignment(.center)
+                .padding(.horizontal, 18)
         }
-        .frame(maxWidth: .infinity)
-    }
-}
-
-private extension Text {
-    func sectionHeaderStyle() -> some View {
-        self
-            .font(.akorio(11, .semibold))
-            .tracking(0.6)
-            .foregroundColor(AppColor.textSecondary)
     }
 }
 
 #Preview {
     ZStack {
         AppBackground()
-        LibraryView()
+        LibraryView(viewModel: AppViewModel())
     }
 }

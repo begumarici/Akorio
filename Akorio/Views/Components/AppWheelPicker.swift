@@ -16,14 +16,16 @@ struct AppWheelPicker: View {
     let range: ClosedRange<Int>
     let title: String
     let hapticEnabled: Bool
+    /// Width of one item: wider for text labels like "Maj7".
+    var itemWidth: CGFloat = 44
+    /// The text shown for an item; numbers by default.
+    var label: (Int) -> String = { "\($0)" }
     let onChange: (Int) -> Void
 
     @State private var position: Int?
     /// True while a finger is dragging or the wheel is coasting; programmatic
     /// scrolls (opening centred, ±1 from VoiceOver) stay silent.
     @State private var isUserScrolling = false
-
-    private let itemWidth: CGFloat = 44
 
     var body: some View {
         GeometryReader { proxy in
@@ -36,7 +38,7 @@ struct AppWheelPicker: View {
                             // Bold + accent follows the stored value, which
                             // tracks the wheel live while scrolling.
                             let isCurrent = number == value
-                            Text("\(number)")
+                            Text(label(number))
                                 .font(.akorio(isCurrent ? 22 : 16, isCurrent ? .bold : .medium))
                                 .foregroundColor(isCurrent ? AppColor.accentText : AppColor.textTertiary)
                                 .monospacedDigit()
@@ -104,7 +106,7 @@ struct AppWheelPicker: View {
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(title)
-        .accessibilityValue("\(value)")
+        .accessibilityValue(label(value))
         .accessibilityAdjustableAction { direction in
             switch direction {
             case .increment: onChange((value + 1).clamped(to: range))

@@ -260,6 +260,7 @@
       }
     },
     "AKOR POZİSYONU" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -489,6 +490,7 @@
       }
     },
     "AKORU SEÇ" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {

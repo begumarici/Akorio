@@ -173,6 +173,8 @@ struct PracticePlanWheelRow: View {
     let value: Int
     let range: ClosedRange<Int>
     let hapticEnabled: Bool
+    var itemWidth: CGFloat = 44
+    var label: (Int) -> String = { "\($0)" }
     let onChange: (Int) -> Void
 
     var body: some View {
@@ -188,6 +190,8 @@ struct PracticePlanWheelRow: View {
                 range: range,
                 title: title,
                 hapticEnabled: hapticEnabled,
+                itemWidth: itemWidth,
+                label: label,
                 onChange: onChange
             )
             .frame(maxWidth: 230)

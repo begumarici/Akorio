@@ -110,7 +110,7 @@ struct ContentView: View {
         NavigationStack {
             ZStack {
                 AppBackground()
-                LibraryView()
+                LibraryView(viewModel: viewModel)
             }
             .toolbar(.hidden, for: .navigationBar)
         }
