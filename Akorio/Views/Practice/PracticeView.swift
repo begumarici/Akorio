@@ -17,8 +17,7 @@ private enum ChordDisplayMode: Int, CaseIterable {
 struct PracticeView: View {
     @Bindable var viewModel: AppViewModel
     @State private var isPracticePlanPresented = false
-    @State private var isSaveDialogOpen = false
-    @State private var saveNameInput = ""
+    @Environment(AppDialogCenter.self) private var dialogs
     @AppStorage("practiceChordDisplayMode") private var displayModeRaw = ChordDisplayMode.single.rawValue
 
     private var session: PracticeSessionController { viewModel.session }
@@ -53,21 +52,6 @@ struct PracticeView: View {
                 session.requestExit()
             }
             .frame(maxWidth: .infinity, alignment: .leading)
-            // Two alerts on one view don't both present, so the exit alert
-            // lives on the header and the save alert on the screen itself.
-            .alert(
-                "Pratikten çıkmak istiyor musun?",
-                isPresented: Bindable(session).showExitAlert
-            ) {
-                Button("Vazgeç", role: .cancel) {
-                    session.cancelExit()
-                }
-                Button("Pratikten Çık", role: .destructive) {
-                    session.confirmExit()
-                }
-            } message: {
-                Text("Mevcut pratik seansı sona erecek.")
-            }
 
             statChips
 
@@ -85,10 +69,9 @@ struct PracticeView: View {
         .padding(.top, 8)
         .padding(.bottom, 16)
         .akorioContentWidth()
-        .alert("Akor Setini Kaydet", isPresented: $isSaveDialogOpen) {
-            TextField("Set adı", text: $saveNameInput)
-            Button("Kaydet") { viewModel.saveCurrentSet(named: saveNameInput) }
-            Button("Vazgeç", role: .cancel) {}
+        .onChange(of: session.showExitAlert) { _, shouldShow in
+            guard shouldShow else { return }
+            presentExitDialog()
         }
         .sheet(isPresented: $isPracticePlanPresented) {
             PracticePlanSheet(viewModel: viewModel)
@@ -106,6 +89,41 @@ struct PracticeView: View {
             session.metronome.stop()
             viewModel.persistLastPracticeSession()
         }
+    }
+
+    // MARK: - Dialogs
+    private func presentExitDialog() {
+        dialogs.present(AppDialog(
+            icon: "rectangle.portrait.and.arrow.right",
+            tone: .danger,
+            title: String(localized: "Pratikten çıkmak istiyor musun?"),
+            message: String(localized: "Mevcut pratik seansı sona erecek."),
+            actions: [
+                AppDialogAction(title: String(localized: "Pratikten Çık"), role: .destructive) { _ in
+                    session.confirmExit()
+                },
+                AppDialogAction(title: String(localized: "Vazgeç"), role: .cancel) { _ in
+                    session.cancelExit()
+                },
+            ]
+        ))
+    }
+
+    private func presentSaveDialog() {
+        dialogs.present(AppDialog(
+            icon: "bookmark.fill",
+            title: String(localized: "Akor Setini Kaydet"),
+            textField: AppDialogTextField(
+                placeholder: String(localized: "Set adı"),
+                initialText: viewModel.savedSets.suggestedName()
+            ),
+            actions: [
+                AppDialogAction(title: String(localized: "Kaydet")) { name in
+                    viewModel.saveCurrentSet(named: name)
+                },
+                AppDialogAction(title: String(localized: "Vazgeç"), role: .cancel),
+            ]
+        ))
     }
 
     // MARK: - Chips
@@ -137,8 +155,7 @@ struct PracticeView: View {
 
     private var saveButton: some View {
         Button {
-            saveNameInput = viewModel.savedSets.suggestedName()
-            isSaveDialogOpen = true
+            presentSaveDialog()
         } label: {
             Image(systemName: "bookmark")
                 .font(.system(size: 18, weight: .semibold))
@@ -492,4 +509,5 @@ private struct PracticePlanSheet: View {
         AppBackground()
         PracticeView(viewModel: AppViewModel())
     }
+    .environment(AppDialogCenter())
 }

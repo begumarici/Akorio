@@ -16,7 +16,7 @@ struct SavedSetsView: View {
 
     @State private var editingSet: SavedChordSet?
     @State private var editingName = ""
-    @State private var pendingDelete: SavedChordSet?
+    @Environment(AppDialogCenter.self) private var dialogs
 
     var body: some View {
         ScrollView {
@@ -39,21 +39,21 @@ struct SavedSetsView: View {
         }
         .scrollBounceBehavior(.basedOnSize, axes: [.vertical, .horizontal])
         .akorioIntegralWidth()
-        .alert(
-            String(format: String(localized: "\"%@\" silinsin mi?"), pendingDelete?.name ?? ""),
-            isPresented: Binding(
-                get: { pendingDelete != nil },
-                set: { isPresented in if !isPresented { pendingDelete = nil } }
-            )
-        ) {
-            Button("Sil", role: .destructive) {
-                if let pendingDelete {
-                    viewModel.savedSets.delete(pendingDelete)
-                }
-                pendingDelete = nil
-            }
-            Button("Vazgeç", role: .cancel) { pendingDelete = nil }
-        }
+    }
+
+    // MARK: - Dialogs
+    private func confirmDelete(_ savedSet: SavedChordSet) {
+        dialogs.present(AppDialog(
+            icon: "trash",
+            tone: .danger,
+            title: String(format: String(localized: "\"%@\" silinsin mi?"), savedSet.name),
+            actions: [
+                AppDialogAction(title: String(localized: "Sil"), role: .destructive) { _ in
+                    viewModel.savedSets.delete(savedSet)
+                },
+                AppDialogAction(title: String(localized: "Vazgeç"), role: .cancel),
+            ]
+        ))
     }
 
     // MARK: - Header
@@ -141,7 +141,7 @@ struct SavedSetsView: View {
                     .accessibilityLabel("Yeniden adlandır")
 
                     Button {
-                        pendingDelete = savedSet
+                        confirmDelete(savedSet)
                     } label: {
                         Image(systemName: "trash")
                             .foregroundColor(AppColor.danger)
@@ -167,4 +167,5 @@ struct SavedSetsView: View {
         SavedSetsView(viewModel: AppViewModel())
     }
     .modelContainer(for: [SavedChordSet.self, AppSettings.self, PracticeSession.self], inMemory: true)
+    .environment(AppDialogCenter())
 }

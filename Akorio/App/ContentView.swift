@@ -14,6 +14,7 @@ struct ContentView: View {
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.requestReview) private var requestReview
     @State private var viewModel = AppViewModel()
+    @State private var dialogs = AppDialogCenter()
 
     var body: some View {
         @Bindable var router = viewModel.router
@@ -45,7 +46,12 @@ struct ContentView: View {
                     .transition(.move(edge: .trailing))
                     .zIndex(1)
             }
+
+            // Above everything, tab bar and practice flow included.
+            AppDialogHost(center: dialogs)
+                .zIndex(2)
         }
+        .environment(dialogs)
         .animation(
             .easeInOut(duration: 0.28),
             value: viewModel.session.isPresented

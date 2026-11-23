@@ -15,8 +15,7 @@ struct PracticeHistoryView: View {
     @Query(sort: \PracticeSession.completedAt, order: .reverse)
     private var sessions: [PracticeSession]
 
-    @State private var pendingDelete: PracticeSession?
-    @State private var isClearHistoryConfirmationPresented = false
+    @Environment(AppDialogCenter.self) private var dialogs
 
     private var statistics: PracticeStatistics {
         PracticeStatisticsCalculator.calculate(from: sessions)
@@ -39,39 +38,37 @@ struct PracticeHistoryView: View {
         }
         .scrollBounceBehavior(.basedOnSize, axes: [.vertical, .horizontal])
         .akorioIntegralWidth()
-        .alert(
-            "Bu pratik kaydı silinsin mi?",
-            isPresented: Binding(
-                get: { pendingDelete != nil },
-                set: { isPresented in
-                    if !isPresented {
-                        pendingDelete = nil
-                    }
-                }
-            )
-        ) {
-            Button("Sil", role: .destructive) {
-                if let pendingDelete {
-                    modelContext.delete(pendingDelete)
+    }
+
+    // MARK: - Dialogs
+    private func confirmDelete(_ session: PracticeSession) {
+        dialogs.present(AppDialog(
+            icon: "trash",
+            tone: .danger,
+            title: String(localized: "Bu pratik kaydı silinsin mi?"),
+            actions: [
+                AppDialogAction(title: String(localized: "Sil"), role: .destructive) { _ in
+                    modelContext.delete(session)
                     try? modelContext.save()
-                }
-                pendingDelete = nil
-            }
-            Button("Vazgeç", role: .cancel) {
-                pendingDelete = nil
-            }
-        }
-        .alert(
-            "Tüm pratik geçmişi silinsin mi?",
-            isPresented: $isClearHistoryConfirmationPresented
-        ) {
-            Button("Tümünü Sil", role: .destructive) {
-                deleteAllSessions()
-            }
-            Button("Vazgeç", role: .cancel) {}
-        } message: {
-            Text("Bu işlem geri alınamaz.")
-        }
+                },
+                AppDialogAction(title: String(localized: "Vazgeç"), role: .cancel),
+            ]
+        ))
+    }
+
+    private func confirmClearHistory() {
+        dialogs.present(AppDialog(
+            icon: "trash",
+            tone: .danger,
+            title: String(localized: "Tüm pratik geçmişi silinsin mi?"),
+            message: String(localized: "Bu işlem geri alınamaz."),
+            actions: [
+                AppDialogAction(title: String(localized: "Tümünü Sil"), role: .destructive) { _ in
+                    deleteAllSessions()
+                },
+                AppDialogAction(title: String(localized: "Vazgeç"), role: .cancel),
+            ]
+        ))
     }
 
     private var header: some View {
@@ -111,7 +108,7 @@ struct PracticeHistoryView: View {
                 Spacer()
 
                 Button("Tümünü Sil", role: .destructive) {
-                    isClearHistoryConfirmationPresented = true
+                    confirmClearHistory()
                 }
                 .font(.akorio(12, .semibold))
                 .foregroundColor(AppColor.danger)
@@ -161,7 +158,7 @@ struct PracticeHistoryView: View {
             Spacer()
 
             Button {
-                pendingDelete = session
+                confirmDelete(session)
             } label: {
                 Image(systemName: "trash")
                     .foregroundColor(AppColor.danger)
@@ -219,4 +216,5 @@ struct PracticeHistoryView: View {
         PracticeHistoryView(viewModel: AppViewModel())
     }
     .modelContainer(for: [SavedChordSet.self, AppSettings.self, PracticeSession.self], inMemory: true)
+    .environment(AppDialogCenter())
 }
