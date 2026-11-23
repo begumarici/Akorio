@@ -98,6 +98,7 @@
       }
     },
     "%lld dk ✓" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -1147,6 +1148,7 @@
       }
     },
     "Hedef" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {

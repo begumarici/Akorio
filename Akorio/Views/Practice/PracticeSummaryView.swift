@@ -19,16 +19,14 @@ struct PracticeSummaryView: View {
         return String(format: "%02d:%02d", minutes, seconds)
     }
 
-    private var goalText: String {
-        guard let targetMinutes = summary.targetDurationMinutes else {
-            return String(localized: "Süresiz")
-        }
+    private var goalCaption: String? {
+        guard let targetMinutes = summary.targetDurationMinutes else { return nil }
 
         if summary.goalCompleted {
-            return String(format: String(localized: "%lld dk ✓"), targetMinutes)
+            return String(format: String(localized: "%lld dk hedef tamamlandı"), targetMinutes)
         }
 
-        return String(format: String(localized: "%lld dk"), targetMinutes)
+        return String(format: String(localized: "Hedef: %lld dk"), targetMinutes)
     }
 
     private var goalProgress: Double? {
@@ -114,21 +112,31 @@ struct PracticeSummaryView: View {
                 .foregroundColor(AppColor.textPrimary)
                 .monospacedDigit()
 
-            if let goalProgress {
-                ProgressView(value: goalProgress)
-                    .tint(AppColor.accent)
+            if let goalProgress, let goalCaption {
+                VStack(spacing: 8) {
+                    ProgressView(value: goalProgress)
+                        .tint(AppColor.accent)
 
-                HStack {
-                    Text("Hedef")
-                    Spacer()
-                    Text(goalText)
+                    HStack(spacing: 6) {
+                        if summary.goalCompleted {
+                            Image(systemName: "checkmark.circle.fill")
+                                .foregroundColor(AppColor.accent)
+                                .accessibilityHidden(true)
+                        }
+
+                        Text(goalCaption)
+                            .foregroundColor(summary.goalCompleted ? AppColor.accentText : AppColor.textSecondary)
+
+                        Spacer()
+
+                        if !summary.goalCompleted {
+                            Text(goalProgress, format: .percent.precision(.fractionLength(0)))
+                                .foregroundColor(AppColor.textSecondary)
+                        }
+                    }
+                    .font(.akorio(13, .semibold))
                 }
-                .font(.akorio(12, .medium))
-                .foregroundColor(AppColor.textSecondary)
-            } else {
-                Text(goalText)
-                    .font(.akorio(12, .medium))
-                    .foregroundColor(AppColor.textSecondary)
+                .padding(.top, 4)
             }
         }
         .frame(maxWidth: .infinity)
