@@ -81,25 +81,23 @@ struct PracticeHistoryView: View {
     }
 
     private var overview: some View {
-        HStack(spacing: 8) {
-            HistoryMetric(
+        AppStatStrip(stats: [
+            AppStat(
                 icon: "flame.fill",
                 value: "\(statistics.currentStreak)",
                 title: String(localized: "Günlük seri")
-            )
-
-            HistoryMetric(
+            ),
+            AppStat(
                 icon: "clock.fill",
                 value: formattedTotalDuration,
                 title: String(localized: "Toplam süre")
-            )
-
-            HistoryMetric(
+            ),
+            AppStat(
                 icon: "checkmark.circle.fill",
                 value: "\(statistics.completedSessionCount)",
                 title: String(localized: "Seans")
-            )
-        }
+            ),
+        ])
     }
 
     private var sessionList: some View {
@@ -212,38 +210,6 @@ struct PracticeHistoryView: View {
 
     private func formattedDuration(_ seconds: Int) -> String {
         String(format: "%02d:%02d", seconds / 60, seconds % 60)
-    }
-}
-
-private struct HistoryMetric: View {
-    let icon: String
-    let value: String
-    let title: String
-
-    var body: some View {
-        VStack(spacing: 6) {
-            Image(systemName: icon)
-                .font(.akorio(15, .semibold))
-                .foregroundColor(AppColor.accent)
-                .frame(width: 32, height: 32)
-                .background(Circle().fill(AppColor.accentSoft))
-                .accessibilityHidden(true)
-
-            Text(value)
-                .font(.akorio(17, .bold))
-                .foregroundColor(AppColor.textPrimary)
-                .lineLimit(1)
-                .minimumScaleFactor(0.75)
-
-            Text(title)
-                .font(.akorio(11))
-                .foregroundColor(AppColor.textSecondary)
-                .multilineTextAlignment(.center)
-        }
-        .frame(maxWidth: .infinity)
-        .frame(minHeight: 82)
-        .appCard(padding: AppSpacing.sm, radius: AppRadius.medium)
-        .accessibilityElement(children: .combine)
     }
 }
 

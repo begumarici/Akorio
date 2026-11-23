@@ -86,25 +86,23 @@ struct SelectorView: View {
             Button {
                 viewModel.router.goToPracticeHistory()
             } label: {
-                HStack(spacing: 10) {
-                    ProgressMetric(
+                AppStatStrip(stats: [
+                    AppStat(
                         icon: "flame.fill",
                         value: "\(practiceStatistics.currentStreak)",
                         title: String(localized: "Günlük seri")
-                    )
-
-                    ProgressMetric(
+                    ),
+                    AppStat(
                         icon: "clock.fill",
                         value: formattedTotalDuration,
                         title: String(localized: "Toplam süre")
-                    )
-
-                    ProgressMetric(
+                    ),
+                    AppStat(
                         icon: "checkmark.circle.fill",
                         value: "\(practiceStatistics.completedSessionCount)",
                         title: String(localized: "Seans")
-                    )
-                }
+                    ),
+                ])
             }
             .buttonStyle(AppPressableCardStyle())
         }
@@ -297,36 +295,6 @@ private struct LevelRow: View {
         case 2: AnyShapeStyle(AppGradient.accent)
         default: AnyShapeStyle(AppGradient.brown)
         }
-    }
-}
-
-private struct ProgressMetric: View {
-    let icon: String
-    let value: String
-    let title: String
-
-    var body: some View {
-        VStack(spacing: 8) {
-            Image(systemName: icon)
-                .font(.akorio(15, .semibold))
-                .foregroundColor(AppColor.accent)
-                .frame(width: 32, height: 32)
-                .background(Circle().fill(AppColor.accentSoft))
-
-            Text(value)
-                .font(.akorio(17, .bold))
-                .foregroundColor(AppColor.textPrimary)
-                .lineLimit(1)
-                .minimumScaleFactor(0.75)
-
-            Text(title)
-                .font(.akorio(11))
-                .foregroundColor(AppColor.textSecondary)
-                .multilineTextAlignment(.center)
-        }
-        .frame(maxWidth: .infinity)
-        .appCard(padding: AppSpacing.sm, radius: AppRadius.medium)
-        .accessibilityElement(children: .combine)
     }
 }
 

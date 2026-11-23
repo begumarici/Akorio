@@ -143,25 +143,23 @@ struct PracticeSummaryView: View {
     }
 
     private var statisticsRow: some View {
-        HStack(spacing: 8) {
-            SummaryMetricCard(
+        AppStatStrip(stats: [
+            AppStat(
                 icon: "arrow.left.arrow.right",
-                title: String(localized: "Akor geçişi"),
-                value: "\(summary.chordTransitionCount)"
-            )
-
-            SummaryMetricCard(
+                value: "\(summary.chordTransitionCount)",
+                title: String(localized: "Akor geçişi")
+            ),
+            AppStat(
                 icon: "metronome",
-                title: String(localized: "BPM"),
-                value: "\(summary.bpm)"
-            )
-
-            SummaryMetricCard(
+                value: "\(summary.bpm)",
+                title: String(localized: "BPM")
+            ),
+            AppStat(
                 icon: "circle.grid.2x2.fill",
-                title: String(localized: "Vuruş/Akor"),
-                value: "\(summary.beatsPerChord)"
-            )
-        }
+                value: "\(summary.beatsPerChord)",
+                title: String(localized: "Vuruş/Akor")
+            ),
+        ])
     }
 
     private var practicedChordsCard: some View {
@@ -217,34 +215,5 @@ struct PracticeSummaryView: View {
         .padding(.bottom, 8)
         .akorioContentWidth()
         .background(AppColor.background.opacity(0.96))
-    }
-}
-
-private struct SummaryMetricCard: View {
-    let icon: String
-    let title: String
-    let value: String
-
-    var body: some View {
-        VStack(spacing: 6) {
-            Image(systemName: icon)
-                .font(.system(size: 14, weight: .semibold))
-                .foregroundColor(AppColor.accent)
-
-            Text(value)
-                .font(.akorio(22, .bold))
-                .foregroundColor(AppColor.textPrimary)
-
-            Text(title)
-                .font(.akorio(11, .medium))
-                .foregroundColor(AppColor.textSecondary)
-                .multilineTextAlignment(.center)
-                .lineLimit(2)
-                .minimumScaleFactor(0.8)
-        }
-        .frame(maxWidth: .infinity)
-        .frame(minHeight: 94)
-        .appCard(padding: 6, radius: AppRadius.medium)
-        .accessibilityElement(children: .combine)
     }
 }

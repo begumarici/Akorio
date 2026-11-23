@@ -111,20 +111,23 @@ struct PracticeView: View {
     // MARK: - Chips
     private var statChips: some View {
         HStack(spacing: 10) {
-            StatChip(
-                icon: "music.note.list",
-                title: "Akor",
-                value: "\(viewModel.chords.count)"
-            )
-
             TimelineView(
                 .animation(minimumInterval: 0.1, paused: !session.isPlaying)
             ) { _ in
-                StatChip(
-                    icon: "timer",
-                    title: session.remainingSeconds != nil ? "Kalan süre" : "Süre",
-                    value: formattedSessionTime
-                )
+                AppStatStrip(stats: [
+                    AppStat(
+                        icon: "music.note.list",
+                        value: "\(viewModel.chords.count)",
+                        title: String(localized: "Akor")
+                    ),
+                    AppStat(
+                        icon: "timer",
+                        value: formattedSessionTime,
+                        title: session.remainingSeconds != nil
+                            ? String(localized: "Kalan süre")
+                            : String(localized: "Süre")
+                    ),
+                ])
             }
 
             saveButton
@@ -448,33 +451,6 @@ struct PracticeView: View {
         .buttonStyle(AppPressableCardStyle())
         .accessibilityLabel(label)
         .accessibilityAddTraits(showsDot ? .isSelected : [])
-    }
-}
-
-private struct StatChip: View {
-    let icon: String
-    let title: LocalizedStringKey
-    let value: String
-
-    var body: some View {
-        HStack(spacing: 10) {
-            Image(systemName: icon)
-                .font(.akorio(18, .semibold))
-                .foregroundColor(AppColor.accent)
-
-            VStack(alignment: .leading, spacing: 1) {
-                Text(title)
-                    .font(.akorio(11))
-                    .foregroundColor(AppColor.textSecondary)
-                Text(value)
-                    .font(.akorio(16, .bold))
-                    .foregroundColor(AppColor.textPrimary)
-                    .monospacedDigit()
-            }
-        }
-        .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
-        .appCard(padding: AppSpacing.sm, radius: AppRadius.medium)
-        .accessibilityElement(children: .combine)
     }
 }
 
