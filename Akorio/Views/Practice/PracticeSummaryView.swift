@@ -114,8 +114,7 @@ struct PracticeSummaryView: View {
 
             if let goalProgress, let goalCaption {
                 VStack(spacing: 8) {
-                    ProgressView(value: goalProgress)
-                        .tint(AppColor.accent)
+                    goalBar(progress: goalProgress)
 
                     HStack(spacing: 6) {
                         if summary.goalCompleted {
@@ -185,6 +184,21 @@ struct PracticeSummaryView: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .appCard(padding: AppSpacing.md)
+    }
+
+    private func goalBar(progress: Double) -> some View {
+        GeometryReader { proxy in
+            ZStack(alignment: .leading) {
+                Capsule().fill(AppColor.track)
+                Capsule()
+                    .fill(AppGradient.accent)
+                    .frame(width: max(proxy.size.height, proxy.size.width * progress))
+            }
+        }
+        .frame(height: 12)
+        .accessibilityElement()
+        .accessibilityLabel("Hedef")
+        .accessibilityValue(Text(progress, format: .percent.precision(.fractionLength(0))))
     }
 
     private var actionBar: some View {
