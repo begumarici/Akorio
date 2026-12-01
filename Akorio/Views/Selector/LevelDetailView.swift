@@ -216,7 +216,7 @@ private struct ChordCard: View {
             )
             .overlay(
                 RoundedRectangle(cornerRadius: AppRadius.medium)
-                    .stroke(isSelected ? AppColor.accent : AppColor.stroke, lineWidth: isSelected ? 2 : 1)
+                    .stroke(isSelected ? AppColor.accent : Color.clear, lineWidth: 2)
             )
             .overlay(alignment: .topTrailing) {
                 if isSelected {

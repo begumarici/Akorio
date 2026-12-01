@@ -98,9 +98,10 @@ struct PracticePlanControls: View {
                 )
             }
             .clipShape(RoundedRectangle(cornerRadius: AppRadius.medium))
-            .overlay(
+            .background(
                 RoundedRectangle(cornerRadius: AppRadius.medium)
-                    .stroke(AppColor.stroke, lineWidth: 1)
+                    .fill(AppColor.surface)
+                    .shadow(color: AppColor.brown.opacity(0.10), radius: 14, y: 6)
             )
         }
     }
@@ -157,7 +158,7 @@ private struct PracticeSettingOptionButton: View {
                 )
                 .overlay(
                     RoundedRectangle(cornerRadius: AppRadius.small)
-                        .stroke(isSelected ? AppColor.accent : AppColor.stroke, lineWidth: isSelected ? 2 : 1)
+                        .stroke(isSelected ? AppColor.accent : Color.clear, lineWidth: 2)
                 )
         }
         .buttonStyle(.plain)

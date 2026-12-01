@@ -19,7 +19,6 @@ struct AppIconButtonStyle: ButtonStyle {
             .background(
                 Circle()
                     .fill(AppColor.surface)
-                    .overlay(Circle().stroke(AppColor.stroke, lineWidth: 1))
                     .shadow(color: AppColor.brown.opacity(0.08), radius: 8, y: 3)
             )
             .scaleEffect(configuration.isPressed ? 0.94 : 1)
@@ -57,7 +56,7 @@ struct AppSecondaryButtonStyle: ButtonStyle {
             .background(
                 Capsule()
                     .fill(configuration.isPressed ? AppColor.accentSoft : AppColor.surface)
-                    .overlay(Capsule().stroke(AppColor.stroke, lineWidth: 1))
+                    .shadow(color: AppColor.brown.opacity(0.08), radius: 8, y: 3)
             )
             .scaleEffect(configuration.isPressed ? 0.97 : 1)
             .animation(.spring(response: 0.25, dampingFraction: 0.7), value: configuration.isPressed)

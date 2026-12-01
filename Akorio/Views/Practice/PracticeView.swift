@@ -317,7 +317,7 @@ struct PracticeView: View {
         )
         .overlay(
             RoundedRectangle(cornerRadius: AppRadius.medium)
-                .stroke(isCurrent ? AppColor.accent : AppColor.stroke, lineWidth: isCurrent ? 2 : 1)
+                .stroke(isCurrent ? AppColor.accent : Color.clear, lineWidth: 2)
         )
     }
 
@@ -448,10 +448,6 @@ struct PracticeView: View {
                 .background(
                     RoundedRectangle(cornerRadius: AppRadius.medium)
                         .fill(AppColor.surface)
-                        .overlay(
-                            RoundedRectangle(cornerRadius: AppRadius.medium)
-                                .stroke(AppColor.stroke, lineWidth: 1)
-                        )
                         .shadow(color: AppColor.brown.opacity(0.10), radius: 8, y: 3)
                 )
                 // Like Spotify's shuffle/repeat: the icon stays as it is and a

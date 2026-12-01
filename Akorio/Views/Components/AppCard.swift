@@ -16,10 +16,6 @@ private struct AppCardBackground: ViewModifier {
             .background(
                 RoundedRectangle(cornerRadius: radius)
                     .fill(AppColor.surface)
-                    .overlay(
-                        RoundedRectangle(cornerRadius: radius)
-                            .stroke(AppColor.stroke, lineWidth: 1)
-                    )
                     .shadow(color: AppColor.brown.opacity(0.10), radius: 14, y: 6)
             )
     }

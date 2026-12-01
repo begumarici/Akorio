@@ -192,7 +192,7 @@ private struct AppDialogButtonStyle: ButtonStyle {
         case .cancel:
             Capsule()
                 .fill(isPressed ? AppColor.accentSoft : AppColor.surface)
-                .overlay(Capsule().stroke(AppColor.stroke, lineWidth: 1))
+                .shadow(color: AppColor.brown.opacity(0.08), radius: 8, y: 3)
         }
     }
 }
