@@ -243,15 +243,6 @@ struct SettingsView: View {
     }
 }
 
-private extension Text {
-    func sectionHeaderStyle() -> some View {
-        self
-            .font(.akorio(11, .semibold))
-            .tracking(0.6)
-            .foregroundColor(AppColor.textSecondary)
-    }
-}
-
 #Preview {
     ZStack {
         AppBackground()

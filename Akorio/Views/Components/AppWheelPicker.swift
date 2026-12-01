@@ -18,6 +18,10 @@ struct AppWheelPicker: View {
     let hapticEnabled: Bool
     /// Width of one item: wider for text labels like "Maj7".
     var itemWidth: CGFloat = 44
+    /// Row height and text sizes (selected, others); larger for hero pickers.
+    var itemHeight: CGFloat = 44
+    var selectedFontSize: CGFloat = 22
+    var fontSize: CGFloat = 16
     /// The text shown for an item; numbers by default.
     var label: (Int) -> String = { "\($0)" }
     let onChange: (Int) -> Void
@@ -39,10 +43,12 @@ struct AppWheelPicker: View {
                             // tracks the wheel live while scrolling.
                             let isCurrent = number == value
                             Text(label(number))
-                                .font(.akorio(isCurrent ? 22 : 16, isCurrent ? .bold : .medium))
+                                .font(.akorio(isCurrent ? selectedFontSize : fontSize, isCurrent ? .bold : .medium))
                                 .foregroundColor(isCurrent ? AppColor.accentText : AppColor.textTertiary)
                                 .monospacedDigit()
-                                .frame(width: itemWidth, height: 44)
+                                .lineLimit(1)
+                                .minimumScaleFactor(0.5)
+                                .frame(width: itemWidth, height: itemHeight)
                                 .id(number)
                         }
                     }
@@ -76,7 +82,7 @@ struct AppWheelPicker: View {
                 }
             }
         }
-        .frame(height: 44)
+        .frame(height: itemHeight)
         .background(
             RoundedRectangle(cornerRadius: AppRadius.small)
                 .fill(AppColor.accentSoft)

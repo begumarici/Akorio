@@ -298,16 +298,6 @@ private struct LevelRow: View {
     }
 }
 
-// MARK: - Section header text style
-private extension Text {
-    func sectionHeaderStyle() -> some View {
-        self
-            .font(.akorio(11, .semibold))
-            .tracking(0.6)
-            .foregroundColor(AppColor.textSecondary)
-    }
-}
-
 #Preview {
     let viewModel = AppViewModel()
     viewModel.lastPracticeChordLabels = ["Am", "Em", "G"]
