@@ -146,6 +146,9 @@
         }
       }
     },
+    "%lld/4" : {
+
+    },
     "5" : {
       "localizations" : {
         "en" : {
@@ -554,6 +557,22 @@
         }
       }
     },
+    "Araçlar" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tools"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Araçlar"
+          }
+        }
+      }
+    },
     "Aug" : {
       "localizations" : {
         "en" : {
@@ -748,6 +767,9 @@
     },
     "BPM" : {
       "shouldTranslate" : false
+    },
+    "BPM · %@" : {
+
     },
     "Bu akor tipi için pozisyon henüz eklenmedi" : {
       "localizations" : {
@@ -1049,6 +1071,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Gitarının akordu tamamlandı."
+          }
+        }
+      }
+    },
+    "Gitarının akordunu hızlı ve doğru şekilde yap." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tune your guitar quickly and accurately."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gitarının akordunu hızlı ve doğru şekilde yap."
           }
         }
       }
@@ -1486,6 +1524,22 @@
         }
       }
     },
+    "Metronom" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Metronome"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Metronom"
+          }
+        }
+      }
+    },
     "METRONOM" : {
       "localizations" : {
         "en" : {
@@ -1582,6 +1636,22 @@
         }
       }
     },
+    "ÖLÇÜ" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "TIME SIGNATURE"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ÖLÇÜ"
+          }
+        }
+      }
+    },
     "Orta" : {
       "localizations" : {
         "en" : {
@@ -1642,6 +1712,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Pratiğe başlamak için akorlarını seç."
+          }
+        }
+      }
+    },
+    "Pratiğini destekleyen araçlar." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tools that support your practice."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pratiğini destekleyen araçlar."
           }
         }
       }
@@ -1786,6 +1872,39 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Pratikten çıkmak istiyor musun?"
+          }
+        }
+      }
+    },
+    "Ritim ve tempo kontrolünü kolayca sağla." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keep a steady tempo and rhythm."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ritim ve tempo kontrolünü kolayca sağla."
+          }
+        }
+      }
+    },
+    "Ritmini geliştirmek için sabit tempo ile pratik yap." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Build your rhythm by practicing at a steady tempo."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ritmini geliştirmek için sabit tempo ile pratik yap."
           }
         }
       }
@@ -2266,6 +2385,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Versiyon"
+          }
+        }
+      }
+    },
+    "VURUŞ SESİ" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "CLICK SOUND"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "VURUŞ SESİ"
           }
         }
       }

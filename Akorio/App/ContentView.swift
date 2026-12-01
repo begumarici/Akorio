@@ -28,9 +28,9 @@ struct ContentView: View {
                     .tabItem { Label("Kütüphane", systemImage: "books.vertical.fill") }
                     .tag(AppTab.library)
 
-                tunerTab
-                    .tabItem { Label("Akort Aleti", systemImage: "tuningfork") }
-                    .tag(AppTab.tuner)
+                toolsTab
+                    .tabItem { Label("Araçlar", systemImage: "wrench.and.screwdriver.fill") }
+                    .tag(AppTab.tools)
             }
             .tint(AppColor.accent)
             .toolbarBackground(AppColor.surface, for: .tabBar)
@@ -87,28 +87,7 @@ struct ContentView: View {
             }
             .toolbar(.hidden, for: .navigationBar)
             .enableSwipeBack()
-            .navigationDestination(for: AppScreen.self) { screen in
-                ZStack {
-                    AppBackground()
-                    switch screen {
-                    case .saved:
-                        SavedSetsView(viewModel: viewModel)
-                    case .practiceHistory:
-                        PracticeHistoryView(viewModel: viewModel)
-                    case .settings:
-                        SettingsView(viewModel: viewModel)
-                    case .levelDetail(let level):
-                        LevelDetailView(viewModel: viewModel, level: level)
-                    case .practicePlan:
-                        PracticePlanView(
-                            viewModel: viewModel,
-                            onBack: viewModel.cancelPracticePlan,
-                            onStart: viewModel.startPracticeFromPlan
-                        )
-                    }
-                }
-                .toolbar(.hidden, for: .navigationBar)
-            }
+            .navigationDestination(for: AppScreen.self) { screenView($0) }
         }
     }
 
@@ -122,14 +101,45 @@ struct ContentView: View {
         }
     }
 
-    private var tunerTab: some View {
-        NavigationStack {
+    private var toolsTab: some View {
+        @Bindable var router = viewModel.router
+        return NavigationStack(path: $router.toolsPath) {
             ZStack {
                 AppBackground()
-                TunerView(viewModel: viewModel)
+                ToolsView(viewModel: viewModel)
             }
             .toolbar(.hidden, for: .navigationBar)
+            .enableSwipeBack()
+            .navigationDestination(for: AppScreen.self) { screenView($0) }
         }
+    }
+
+    /// Every pushed screen, shared by the stacks that can show it.
+    private func screenView(_ screen: AppScreen) -> some View {
+        ZStack {
+            AppBackground()
+            switch screen {
+            case .saved:
+                SavedSetsView(viewModel: viewModel)
+            case .practiceHistory:
+                PracticeHistoryView(viewModel: viewModel)
+            case .settings:
+                SettingsView(viewModel: viewModel)
+            case .levelDetail(let level):
+                LevelDetailView(viewModel: viewModel, level: level)
+            case .practicePlan:
+                PracticePlanView(
+                    viewModel: viewModel,
+                    onBack: viewModel.cancelPracticePlan,
+                    onStart: viewModel.startPracticeFromPlan
+                )
+            case .tuner:
+                TunerView(viewModel: viewModel, onBack: { viewModel.router.goBack() })
+            case .metronome:
+                MetronomeView(viewModel: viewModel)
+            }
+        }
+        .toolbar(.hidden, for: .navigationBar)
     }
 }
 

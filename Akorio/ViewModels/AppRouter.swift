@@ -12,15 +12,17 @@ enum AppScreen: Hashable {
     case settings
     case levelDetail(ChordLevel)
     case practicePlan
+    case tuner
+    case metronome
 }
 
 enum AppTab: Hashable {
     case home
     case library
-    case tuner
+    case tools
 }
 
-/// Which tab is selected and which screens are pushed on the Home stack.
+/// Which tab is selected and which screens are pushed on the Home and Tools stacks.
 @Observable
 final class AppRouter {
     var selectedTab: AppTab = .home
@@ -40,6 +42,9 @@ final class AppRouter {
         }
     }
 
+    /// The Tools tab's own stack (tuner, metronome).
+    var toolsPath: [AppScreen] = []
+
     @ObservationIgnored var onReturnedHome: (() -> Void)?
 
     func goToSettings() { path.append(.settings) }
@@ -47,12 +52,19 @@ final class AppRouter {
     func goToPracticeHistory() { path.append(.practiceHistory) }
     func goToLevelDetail(_ level: ChordLevel) { path.append(.levelDetail(level)) }
     func goToPracticePlan() { path.append(.practicePlan) }
+    func goToTuner() { toolsPath.append(.tuner) }
+    func goToMetronome() { toolsPath.append(.metronome) }
 
     /// Pops one screen — used by every back button. Mirrors the swipe-back
     /// gesture (one step at a time) instead of jumping straight to Home.
     func goBack() {
-        guard !path.isEmpty else { return }
-        path.removeLast()
+        if selectedTab == .tools {
+            guard !toolsPath.isEmpty else { return }
+            toolsPath.removeLast()
+        } else {
+            guard !path.isEmpty else { return }
+            path.removeLast()
+        }
     }
 
     func popPracticePlan() {
@@ -64,5 +76,6 @@ final class AppRouter {
     func goHome() {
         selectedTab = .home
         path = []
+        toolsPath = []
     }
 }

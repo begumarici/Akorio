@@ -66,12 +66,28 @@ struct AppRouterTests {
     @Test("goHome selects the Home tab and clears the stack")
     func goHome() {
         let router = AppRouter()
-        router.selectedTab = .tuner
+        router.selectedTab = .tools
+        router.goToTuner()
         router.goToSettings()
 
         router.goHome()
 
         #expect(router.selectedTab == .home)
         #expect(router.path.isEmpty)
+        #expect(router.toolsPath.isEmpty)
+    }
+
+    @Test("Back on the Tools tab pops the tools stack")
+    func backOnToolsTab() {
+        let router = AppRouter()
+        router.selectedTab = .tools
+        router.goToTuner()
+        router.goToMetronome()
+        router.goToSettings()
+
+        router.goBack()
+
+        #expect(router.toolsPath == [.tuner])
+        #expect(router.path == [.settings])
     }
 }

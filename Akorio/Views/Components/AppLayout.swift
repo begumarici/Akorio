@@ -26,8 +26,13 @@ private struct AkorioIntegralWidthModifier: ViewModifier {
     @State private var width: CGFloat?
 
     func body(content: Content) -> some View {
+        // The measured view must not be the one framed to `width`, or the
+        // measurement just reads back the frame it set and a bad first value
+        // (e.g. a tab laid out off-screen) can never be corrected. The outer
+        // flexible frame reports the width actually offered by the parent.
         content
             .frame(width: width)
+            .frame(maxWidth: .infinity)
             .onGeometryChange(for: CGFloat.self) { proxy in
                 floor(proxy.size.width)
             } action: { newValue in

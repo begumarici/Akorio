@@ -10,6 +10,8 @@ import UIKit
 
 struct TunerView: View {
     let viewModel: AppViewModel
+    /// Set when the tuner is pushed from the Tools tab and needs a back button.
+    var onBack: (() -> Void)? = nil
 
     @State private var engine = TunerEngine()
     @State private var showAllTunedOverlay = false
@@ -116,7 +118,7 @@ struct TunerView: View {
                     if viewModel.hasLastPracticeSession {
                         Button {
                             showAllTunedOverlay = false
-                            viewModel.router.selectedTab = .home
+                            viewModel.router.goHome()
                             viewModel.continueLastPractice()
                         } label: {
                             Text("Son Pratik Seansına Devam Et")
@@ -127,7 +129,7 @@ struct TunerView: View {
 
                     Button {
                         showAllTunedOverlay = false
-                        viewModel.router.selectedTab = .home
+                        viewModel.router.goHome()
                     } label: {
                         Text("Akor Seç")
                             .frame(maxWidth: .infinity)
@@ -150,6 +152,14 @@ struct TunerView: View {
     // MARK: - Header
     private var header: some View {
         HStack(spacing: 12) {
+            if let onBack {
+                Button(action: onBack) {
+                    Image(systemName: "chevron.left")
+                }
+                .buttonStyle(AppIconButtonStyle())
+                .accessibilityLabel("Geri")
+            }
+
             HStack(alignment: .top, spacing: AppSpacing.xs) {
                 Capsule()
                     .fill(AppColor.accent)
