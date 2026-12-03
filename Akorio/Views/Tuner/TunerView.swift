@@ -198,13 +198,10 @@ struct TunerView: View {
 
     private func tunerContent(scale: CGFloat) -> some View {
         VStack(spacing: 0) {
-            TunerGaugeView(pitch: engine.currentPitch, isInTune: isInTune, statusColor: statusColor, scale: scale)
-                .padding(.top, 40 * scale)
+            TunerPitchView(pitch: engine.currentPitch, isInTune: isInTune, statusColor: statusColor, scale: scale)
+                .padding(.top, 8 * scale)
 
-            noteReadout(scale: scale)
-                .padding(.top, 16 * scale)
-
-            Spacer(minLength: 20 * scale)
+            Spacer(minLength: 8 * scale)
 
             GuitarHeadstockView(
                 activeString: engine.currentPitch?.closestGuitarString,
@@ -214,39 +211,6 @@ struct TunerView: View {
             )
         }
         .frame(maxWidth: .infinity)
-    }
-
-    // MARK: - Note readout
-    private func noteReadout(scale: CGFloat) -> some View {
-        ZStack {
-            Circle()
-                .fill(statusColor.opacity(0.4))
-                .frame(width: 120 * scale, height: 120 * scale)
-                .blur(radius: 36)
-                .opacity(isInTune ? 1 : 0)
-
-            VStack(spacing: 2) {
-                HStack(alignment: .top, spacing: 2) {
-                    Text(engine.currentPitch?.noteName ?? "–")
-                        .font(.akorioFixed(40 * scale, .bold))
-                        .foregroundColor(AppColor.textPrimary)
-                        .contentTransition(.numericText())
-
-                    if let octave = engine.currentPitch?.octave {
-                        Text("\(octave)")
-                            .font(.akorioFixed(15 * scale, .semibold))
-                            .foregroundColor(AppColor.textSecondary)
-                            .padding(.top, 6 * scale)
-                    }
-                }
-                .akorioAnimation(.spring(response: 0.2, dampingFraction: 1.0), value: engine.currentPitch?.noteName)
-
-                Text(engine.currentPitch.map { String(format: "%.1f Hz", $0.frequency) } ?? "—")
-                    .font(.akorioFixed(12 * scale))
-                    .foregroundColor(AppColor.textSecondary)
-            }
-        }
-        .akorioAnimation(.spring(response: 0.25, dampingFraction: 1.0), value: isInTune)
     }
 
     // MARK: - Start failed

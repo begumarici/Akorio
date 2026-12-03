@@ -21,9 +21,9 @@ struct GuitarHeadstockView: View {
     var scale: CGFloat = 1
 
     private var canvasSize: CGSize { CGSize(width: 350 * scale, height: 378 * scale) }
-    private var headstockRect: CGRect { CGRect(x: 101 * scale, y: 14 * scale, width: 148 * scale, height: 215 * scale) }
-    private var neckWidth: CGFloat { 86 * scale }
-    private var pegRowYs: [CGFloat] { [52, 113, 176].map { $0 * scale } }
+    private var headstockRect: CGRect { CGRect(x: 105 * scale, y: 14 * scale, width: 140 * scale, height: 285 * scale) }
+    private var neckWidth: CGFloat { 94 * scale }
+    private var pegRowYs: [CGFloat] { [85, 145, 205].map { $0 * scale } }
     private let fretboardOrder: [GuitarString] = [.e2, .a2, .d3, .g3, .b3, .e4]
 
     private var nutPoint: CGPoint { CGPoint(x: headstockRect.midX, y: headstockRect.maxY) }
@@ -49,43 +49,51 @@ struct GuitarHeadstockView: View {
     /// tuning peg is on.
     private func fretboardX(for string: GuitarString) -> CGFloat {
         let index = fretboardOrder.firstIndex(of: string) ?? 0
-        let spacing: CGFloat = 15 * scale
+        let spacing: CGFloat = 14 * scale
         let span = spacing * CGFloat(fretboardOrder.count - 1)
         return headstockRect.midX - span / 2 + CGFloat(index) * spacing
     }
 
-    /// The headstock tapers narrower toward the top (see `HeadstockShape`),
-    /// so the wood's actual left/right edge at a given row sits further in
-    /// than `headstockRect.minX/maxX` — most noticeably for the top row.
-    /// Approximates the shape's taper linearly to find where the wood
-    /// really is at that row, so posts/knobs don't float past it.
-    private func edgeInset(forRow row: Int) -> CGFloat {
-        let t = (pegRowYs[row] - headstockRect.minY) / headstockRect.height
-        let topInset = headstockRect.width * 0.24
-        return topInset * (1 - t)
-    }
+    private let postInsets: [CGFloat] = [23, 24, 22]
 
-    private func trueEdgeX(isLeft: Bool, row: Int) -> CGFloat {
-        let inset = edgeInset(forRow: row)
-        return isLeft ? headstockRect.minX + inset : headstockRect.maxX - inset
-    }
-
-    /// Where the string actually threads through the wood — inset just
-    /// inside the headstock's real (tapered) edge, not floating beside it.
     private func pegAnchor(isLeft: Bool, row: Int) -> CGPoint {
-        let edge = trueEdgeX(isLeft: isLeft, row: row)
-        let offset = 11 * scale
-        return CGPoint(x: isLeft ? edge + offset : edge - offset, y: pegRowYs[row])
+        let inset = postInsets[row] * scale
+        return CGPoint(
+            x: isLeft ? headstockRect.minX + inset : headstockRect.maxX - inset,
+            y: pegRowYs[row]
+        )
     }
+
+    private func noteLabelCenter(isLeft: Bool, row: Int) -> CGPoint {
+        let margin = labelDiameter / 2 + 3 * scale
+        return CGPoint(
+            x: isLeft ? margin : canvasSize.width - margin,
+            y: pegRowYs[row]
+        )
+    }
+
+    private var knobSize: CGSize { CGSize(width: 50 * scale, height: 42 * scale) }
+    private var labelDiameter: CGFloat { 42 * scale }
+
+    /// Wood edge per peg row; keep in step with `HeadstockShape.side`.
+    private let edgeInsets: [CGFloat] = [6, 12.5, 9]
+    private let shaftTuck: CGFloat = 6
 
     private func pegButtonCenter(isLeft: Bool, row: Int) -> CGPoint {
-        let edge = trueEdgeX(isLeft: isLeft, row: row)
-        let offset = 27 * scale
-        return CGPoint(x: isLeft ? edge - offset : edge + offset, y: pegRowYs[row])
+        let tipInset = (edgeInsets[row] + shaftTuck) * scale
+        let tipX = isLeft ? headstockRect.minX + tipInset : headstockRect.maxX - tipInset
+        let half = knobSize.width / 2
+        return CGPoint(x: isLeft ? tipX - half : tipX + half, y: pegRowYs[row])
     }
+
 
     var body: some View {
         ZStack {
+            ForEach(pegLayout, id: \.0.id) { string, isLeft, row in
+                pegButton(for: string, isLeft: isLeft)
+                    .position(pegButtonCenter(isLeft: isLeft, row: row))
+            }
+
             // Neck, headstock, and strings all drawn in one Canvas pass so
             // their coordinates share one unambiguous space and the draw
             // order is exact: neck, then headstock wood, then the strings
@@ -101,12 +109,18 @@ struct GuitarHeadstockView: View {
             .frame(width: canvasSize.width, height: canvasSize.height)
 
             ForEach(pegLayout, id: \.0.id) { string, isLeft, row in
-                pegStem(isLeft: isLeft, row: row, string: string)
                 pegPost(string: string)
                     .position(pegAnchor(isLeft: isLeft, row: row))
-                pegButton(for: string, isLeft: isLeft)
-                    .position(pegButtonCenter(isLeft: isLeft, row: row))
+                noteLabel(for: string)
+                    .position(noteLabelCenter(isLeft: isLeft, row: row))
             }
+
+            GuitarGlyph()
+                .fill(AppColor.brown.opacity(0.6))
+                .frame(width: 18 * scale, height: 26 * scale)
+                .rotationEffect(.degrees(40))
+                .position(x: headstockRect.midX, y: headstockRect.minY + 44 * scale)
+                .accessibilityHidden(true)
         }
         .frame(width: canvasSize.width, height: canvasSize.height)
     }
@@ -116,171 +130,357 @@ struct GuitarHeadstockView: View {
             + GuitarString.rightPegs.enumerated().map { ($1, false, $0) }
     }
 
+    private func coilExit(from centre: CGPoint, toward target: CGPoint, string: GuitarString, isLeft: Bool) -> CGPoint {
+        let radius = (washerDiameter + 3 * coilWidth(for: string)) / 2
+        let dx = target.x - centre.x
+        let dy = target.y - centre.y
+        let distance = hypot(dx, dy)
+        guard distance > radius else { return centre }
+        let toTarget = atan2(dy, dx)
+        let spread = acos(radius / distance)
+        let sideAngle = isLeft ? toTarget - spread : toTarget + spread
+        // Tuned with the post insets and string spacing so strings never touch.
+        let angle = sideAngle * 0.75 + (.pi / 2) * 0.25
+        return CGPoint(x: centre.x + radius * cos(angle), y: centre.y + radius * sin(angle))
+    }
+
+    private var washerDiameter: CGFloat { 15 * scale }
+
+    private func coilWidth(for string: GuitarString) -> CGFloat {
+        max(0.9, string.thickness * 0.6) * scale
+    }
+
     private func drawString(_ string: GuitarString, isLeft: Bool, row: Int, in context: inout GraphicsContext) {
         let anchor = pegAnchor(isLeft: isLeft, row: row)
         let x = fretboardX(for: string)
         let isActive = isHighlighted(string)
 
-        // Two segments, so each reads on its own background: grey on the light
-        // wood of the headstock, white on the dark fretboard.
         var headPath = Path()
-        headPath.move(to: anchor)
+        let nutTarget = CGPoint(x: x, y: nutPoint.y)
+        headPath.move(to: coilExit(from: anchor, toward: nutTarget, string: string, isLeft: isLeft))
         headPath.addLine(to: CGPoint(x: x, y: nutPoint.y))
 
         var neckPath = Path()
         neckPath.move(to: CGPoint(x: x, y: nutPoint.y))
         neckPath.addLine(to: CGPoint(x: x, y: canvasSize.height))
 
-        let width: CGFloat = isActive ? 2.5 : 1.4
-        let headColor = isActive ? highlightColor(for: string) : AppColor.textSecondary.opacity(0.8)
-        let neckColor = isActive ? highlightColor(for: string) : Color.white.opacity(0.85)
-        context.stroke(headPath, with: .color(headColor), lineWidth: width)
-        context.stroke(neckPath, with: .color(neckColor), lineWidth: width)
+        let width = (string.thickness + (isActive ? 0.9 : 0)) * scale
+        let color = isActive ? highlightColor(for: string) : string.metalColor
+        for (index, path) in [headPath, neckPath].enumerated() {
+            if index == 1 {
+                let shadow = path.applying(CGAffineTransform(translationX: 1.3 * scale, y: 0.4 * scale))
+                context.stroke(shadow, with: .color(Color.black.opacity(0.35)), lineWidth: width + 0.6 * scale)
+            }
+            context.stroke(path, with: .color(AppColor.brown.opacity(0.28)), lineWidth: width + 1.4 * scale)
+            context.stroke(path, with: .color(color), lineWidth: width)
+            if string.isWound {
+                context.stroke(
+                    path,
+                    with: .color(AppColor.brown.opacity(0.35)),
+                    style: StrokeStyle(lineWidth: width, dash: [0.8 * scale, 1.1 * scale])
+                )
+            }
+            context.stroke(path, with: .color(Color.white.opacity(0.55)), lineWidth: max(0.5, width * 0.28))
+        }
     }
 
-    /// The fretboard the strings run along below the nut — without it the
-    /// strings just float in empty space.
     private func drawNeck(in context: inout GraphicsContext) {
-        // The fretboard: dark wood, so the strings stand out.
-        let gradient = Gradient(colors: [AppColor.brown, AppColor.brown.opacity(0.75)])
+        let board = neckRect
+        let cream = Color(red: 0.96, green: 0.91, blue: 0.82)
+
+        let wood = Gradient(colors: [
+            Color(red: 0.62, green: 0.38, blue: 0.22),
+            Color(red: 0.53, green: 0.31, blue: 0.18),
+        ])
         context.fill(
-            Path(neckRect),
-            with: .linearGradient(gradient, startPoint: CGPoint(x: neckRect.midX, y: neckRect.minY), endPoint: CGPoint(x: neckRect.midX, y: neckRect.maxY))
+            Path(board),
+            with: .linearGradient(wood, startPoint: CGPoint(x: board.midX, y: board.minY), endPoint: CGPoint(x: board.midX, y: board.maxY))
         )
 
-        let fretCount = 3
-        for i in 1...fretCount {
-            let y = neckRect.minY + neckRect.height * CGFloat(i) / CGFloat(fretCount + 1)
-            var fret = Path()
-            fret.move(to: CGPoint(x: neckRect.minX, y: y))
-            fret.addLine(to: CGPoint(x: neckRect.maxX, y: y))
-            context.stroke(fret, with: .color(Color.white.opacity(0.25)), lineWidth: 1)
+        let streaks = 20
+        for i in 0..<streaks {
+            let noise = abs(sin(Double(i) * 12.9898) * 43758.5453).truncatingRemainder(dividingBy: 1)
+            let x = board.minX + board.width * (CGFloat(i) + 0.5) / CGFloat(streaks)
+            var streak = Path()
+            streak.move(to: CGPoint(x: x, y: board.minY))
+            streak.addLine(to: CGPoint(x: x, y: board.maxY))
+            let tint: Color = i % 2 == 0 ? .white : .black
+            context.stroke(streak, with: .color(tint.opacity(0.04 + 0.07 * noise)), lineWidth: 1 * scale)
         }
+
+        do {
+            let y = board.minY + board.height * 0.74
+            var fret = Path()
+            fret.move(to: CGPoint(x: board.minX, y: y))
+            fret.addLine(to: CGPoint(x: board.maxX, y: y))
+            context.stroke(fret, with: .color(Color.black.opacity(0.35)), lineWidth: 4.2 * scale)
+            context.stroke(fret, with: .color(Color(white: 0.72)), lineWidth: 3.2 * scale)
+            context.stroke(fret, with: .color(Color(white: 0.96)), lineWidth: 1.1 * scale)
+        }
+
+        let nut = CGRect(x: neckRect.minX, y: neckRect.minY - 3 * scale, width: neckRect.width, height: 10 * scale)
+        context.fill(
+            Path(roundedRect: nut, cornerRadius: 2 * scale),
+            with: .linearGradient(
+                Gradient(colors: [Color.white.opacity(0.9), cream, Color(red: 0.88, green: 0.80, blue: 0.68)]),
+                startPoint: CGPoint(x: nut.midX, y: nut.minY), endPoint: CGPoint(x: nut.midX, y: nut.maxY))
+        )
     }
 
     private func drawHeadstock(in context: inout GraphicsContext) {
-        let shape = HeadstockShape(rect: headstockRect).path(in: headstockRect)
-        // Light wood.
-        let gradient = Gradient(colors: [AppColor.accentLight.opacity(0.55), AppColor.accentSoft])
-        context.fill(
-            shape,
-            with: .linearGradient(gradient, startPoint: CGPoint(x: headstockRect.midX, y: headstockRect.minY), endPoint: CGPoint(x: headstockRect.midX, y: headstockRect.maxY))
-        )
-        context.stroke(shape, with: .color(AppColor.brown.opacity(0.35)), lineWidth: 1.5)
+        let woodRect = headstockRect
+        let wood = HeadstockShape(rect: woodRect).path(in: woodRect)
+
+        let gradient = Gradient(colors: [
+            Color(red: 0.95, green: 0.78, blue: 0.58),
+            Color(red: 0.92, green: 0.68, blue: 0.45),
+        ])
+        context.drawLayer { layer in
+            layer.addFilter(.shadow(color: AppColor.brown.opacity(0.22), radius: 8, x: 0, y: 3))
+            layer.fill(
+                wood,
+                with: .linearGradient(gradient, startPoint: CGPoint(x: woodRect.midX, y: woodRect.minY), endPoint: CGPoint(x: woodRect.midX, y: woodRect.maxY))
+            )
+        }
+
+        context.drawLayer { layer in
+            layer.clip(to: wood)
+            let streaks = 26
+            for i in 0..<streaks {
+                let noise = abs(sin(Double(i) * 7.31 + 1.7) * 9871.13).truncatingRemainder(dividingBy: 1)
+                let x = woodRect.minX + woodRect.width * (CGFloat(i) + 0.5) / CGFloat(streaks)
+                var streak = Path()
+                streak.move(to: CGPoint(x: x, y: woodRect.minY))
+                streak.addLine(to: CGPoint(x: x + (CGFloat(noise) - 0.5) * 3 * scale, y: woodRect.maxY))
+                let tint: Color = i % 2 == 0 ? .white : AppColor.brown
+                layer.stroke(streak, with: .color(tint.opacity(0.05 + 0.08 * noise)), lineWidth: 1 * scale)
+            }
+        }
     }
 
-    /// The metal grommet where the string actually threads through, right at
-    /// the headstock edge — separate from the tuning knob itself.
     private func pegPost(string: GuitarString) -> some View {
+        let isActive = isHighlighted(string)
+        let wire = isActive ? highlightColor(for: string) : string.metalColor
+        let lineWidth = coilWidth(for: string)
+
+        let washer = washerDiameter
+        return ZStack {
+            Circle()
+                .stroke(wire, lineWidth: lineWidth)
+                .frame(width: washer + lineWidth, height: washer + lineWidth)
+            Circle()
+                .stroke(wire.opacity(0.9), lineWidth: lineWidth)
+                .frame(width: washer + 3 * lineWidth, height: washer + 3 * lineWidth)
+
+            Circle()
+                .fill(RadialGradient(
+                    colors: [Color(white: 0.97), Color(white: 0.60)],
+                    center: .topLeading, startRadius: 0, endRadius: 18 * scale))
+                .frame(width: washer, height: washer)
+                .shadow(color: AppColor.brown.opacity(0.3), radius: 2 * scale, y: 1 * scale)
+            Circle()
+                .fill(AppColor.brown.opacity(0.8))
+                .frame(width: 5 * scale, height: 5 * scale)
+        }
+        .akorioAnimation(.spring(response: 0.25, dampingFraction: 1.0), value: isActive)
+    }
+
+    private func noteLabel(for string: GuitarString) -> some View {
         let isActive = isHighlighted(string)
         let color = highlightColor(for: string)
 
-        return Circle()
-            .fill(isActive ? color : AppColor.textTertiary)
-            .frame(width: 16 * scale, height: 16 * scale)
-            .overlay(Circle().stroke(AppColor.background, lineWidth: 1.5))
-            .akorioAnimation(.spring(response: 0.25, dampingFraction: 1.0), value: isActive)
+        return HStack(alignment: .firstTextBaseline, spacing: 1 * scale) {
+            Text(string.noteName)
+                .font(.akorioFixed(22 * scale, .bold))
+            Text("\(string.octave)")
+                .font(.akorioFixed(11 * scale, .semibold))
+                .opacity(0.65)
+        }
+        .foregroundColor(isActive ? AppColor.textOnAccent : AppColor.brown)
+        .frame(width: labelDiameter, height: labelDiameter)
+        .background(
+            Circle()
+                .fill(isActive ? AnyShapeStyle(color) : AnyShapeStyle(AppColor.surface))
+                .shadow(color: AppColor.brown.opacity(isActive ? 0.0 : 0.15), radius: 6, y: 3)
+                .shadow(color: color.opacity(isActive ? 0.45 : 0), radius: 8)
+        )
+        .akorioAnimation(.spring(response: 0.25, dampingFraction: 1.0), value: isActive)
+        .accessibilityLabel(Text(verbatim: "\(string.noteName)\(string.octave)"))
     }
 
-    /// The shaft connecting the post to the tuning knob.
-    private func pegStem(isLeft: Bool, row: Int, string: GuitarString) -> some View {
-        let anchor = pegAnchor(isLeft: isLeft, row: row)
-        let knob = pegButtonCenter(isLeft: isLeft, row: row)
-        return Rectangle()
-            .fill(isHighlighted(string) ? highlightColor(for: string) : AppColor.textTertiary)
-            .frame(width: max(0, abs(knob.x - anchor.x) - 12 * scale), height: 5 * scale)
-            .position(x: (anchor.x + knob.x) / 2, y: anchor.y)
-    }
-
-    /// The tuning knob itself — a mushroom/teardrop lying on its side: a
-    /// round bulb tapering to a point that meets the post, the way a real
-    /// tuning machine button looks from this angle.
     private func pegButton(for string: GuitarString, isLeft: Bool) -> some View {
         let isActive = isHighlighted(string)
         let color = highlightColor(for: string)
-        let width: CGFloat = 73 * scale
-        let height: CGFloat = 43 * scale
-        // Left pegs point right (toward the headstock); right pegs point left.
-        let pointsRight = isLeft
-        let textOffset = pointsRight ? -(width / 2 - height / 2) : (width / 2 - height / 2)
 
-        return ZStack {
-            TuningKnobShape(pointsRight: pointsRight)
-                .fill(isActive ? color : AppColor.surface)
-            TuningKnobShape(pointsRight: pointsRight)
-                .stroke(isActive ? Color.clear : AppColor.stroke, lineWidth: 1.5)
-
-            HStack(spacing: 2 * scale) {
-                Text(string.noteName)
-                    .font(.akorioFixed(23 * scale, .bold))
-                Text("\(string.octave)")
-                    .font(.akorioFixed(13 * scale, .medium))
-                    .opacity(0.7)
-            }
-            .foregroundColor(isActive ? AppColor.textOnAccent : AppColor.textPrimary)
-            .offset(x: textOffset)
-        }
-        .frame(width: width, height: height)
-        .akorioAnimation(.spring(response: 0.25, dampingFraction: 1.0), value: isActive)
+        return TuningKnobShape(pointsRight: isLeft)
+            .fill(LinearGradient(
+                stops: [
+                    .init(color: Color(white: 0.97), location: 0),
+                    .init(color: Color(white: 0.80), location: 0.45),
+                    .init(color: Color(white: 0.62), location: 0.62),
+                    .init(color: Color(white: 0.78), location: 1),
+                ],
+                startPoint: .top, endPoint: .bottom))
+            .shadow(color: AppColor.brown.opacity(0.3), radius: 4, y: 2)
+            .shadow(color: color.opacity(isActive ? 0.55 : 0), radius: 7)
+            .frame(width: knobSize.width, height: knobSize.height)
+            .akorioAnimation(.spring(response: 0.25, dampingFraction: 1.0), value: isActive)
+            .accessibilityHidden(true)
     }
 }
 
-/// A mushroom/teardrop knob silhouette: a round bulb tapering to a point,
-/// like the classic "butterbean" tuning machine button viewed side-on.
-/// `pointsRight` puts the point (and bulb) on opposite ends so the same
-/// shape can face either direction without mirrored, unreadable text.
-private struct TuningKnobShape: Shape {
-    let pointsRight: Bool
+private extension GuitarString {
+    var isWound: Bool { self == .e2 || self == .a2 || self == .d3 }
 
+    var thickness: CGFloat {
+        switch self {
+        case .e2: 3.4
+        case .a2: 2.8
+        case .d3: 2.2
+        case .g3: 1.6
+        case .b3: 1.3
+        case .e4: 1.0
+        }
+    }
+
+    var metalColor: Color {
+        isWound
+            ? Color(red: 0.84, green: 0.66, blue: 0.40)
+            : Color(red: 0.93, green: 0.93, blue: 0.94)
+    }
+}
+
+private struct GuitarGlyph: Shape {
     func path(in rect: CGRect) -> Path {
-        let r = rect.height / 2
-        let bulbX = pointsRight ? rect.minX + r : rect.maxX - r
-        let backX = pointsRight ? rect.minX : rect.maxX
-        let tipX = pointsRight ? rect.maxX : rect.minX
-        let midY = rect.midY
-        let neckY = r * 0.45
-        let neckCtrlX = pointsRight ? bulbX + r * 0.6 : bulbX - r * 0.6
-
+        func ellipse(_ cx: CGFloat, _ cy: CGFloat, _ rx: CGFloat, _ ry: CGFloat) -> Path {
+            Path(ellipseIn: CGRect(
+                x: rect.minX + rect.width * (cx - rx), y: rect.minY + rect.height * (cy - ry),
+                width: rect.width * rx * 2, height: rect.height * ry * 2))
+        }
+        func box(_ x: CGFloat, _ y: CGFloat, _ w: CGFloat, _ h: CGFloat) -> Path {
+            Path(roundedRect: CGRect(
+                x: rect.minX + rect.width * x, y: rect.minY + rect.height * y,
+                width: rect.width * w, height: rect.height * h), cornerRadius: rect.width * 0.05)
+        }
         var path = Path()
-        path.move(to: CGPoint(x: tipX, y: midY))
-        path.addQuadCurve(to: CGPoint(x: bulbX, y: midY - r), control: CGPoint(x: neckCtrlX, y: midY - neckY))
-        path.addQuadCurve(to: CGPoint(x: backX, y: midY), control: CGPoint(x: backX, y: midY - r))
-        path.addQuadCurve(to: CGPoint(x: bulbX, y: midY + r), control: CGPoint(x: backX, y: midY + r))
-        path.addQuadCurve(to: CGPoint(x: tipX, y: midY), control: CGPoint(x: neckCtrlX, y: midY + neckY))
-        path.closeSubpath()
+        path.addPath(ellipse(0.5, 0.76, 0.5, 0.24))
+        path.addPath(ellipse(0.5, 0.52, 0.36, 0.17))
+        path.addPath(box(0.42, 0.06, 0.16, 0.5))
+        path.addPath(box(0.34, 0.0, 0.32, 0.14))
         return path
     }
 }
 
-/// Tapered, rounded silhouette — narrower at the nut (top), wider at the
-/// base where the neck continues. Takes an explicit `rect` (ignoring the one
-/// SwiftUI would normally pass to `path(in:)`) so `drawHeadstock` can call
-/// `.path(in:)` directly inside the parent `Canvas` and get a path in the
-/// same absolute coordinates the neck and strings are drawn in.
+private struct TuningKnobShape: Shape {
+    let pointsRight: Bool
+
+    func path(in rect: CGRect) -> Path {
+        let h = rect.height
+        let headWidth = h * 0.72
+        let midY = rect.midY
+
+        var path = Path()
+
+        let head = CGRect(x: rect.minX, y: rect.minY, width: headWidth, height: h)
+        path.addPath(
+            UnevenRoundedRectangle(
+                cornerRadii: .init(
+                    topLeading: headWidth * 0.5, bottomLeading: headWidth * 0.5,
+                    bottomTrailing: headWidth * 0.28, topTrailing: headWidth * 0.28),
+                style: .continuous
+            ).path(in: head)
+        )
+
+        let collar = CGRect(x: head.maxX - 1, y: midY - h * 0.16, width: h * 0.12, height: h * 0.32)
+        path.addPath(RoundedRectangle(cornerRadius: collar.width / 3).path(in: collar))
+
+        let shaftHeight = h * 0.15
+        let shaft = CGRect(x: collar.maxX - 1, y: midY - shaftHeight / 2, width: rect.maxX - collar.maxX + 1, height: shaftHeight)
+        path.addPath(RoundedRectangle(cornerRadius: shaftHeight / 2).path(in: shaft))
+
+        guard !pointsRight else { return path }
+        let mirror = CGAffineTransform(scaleX: -1, y: 1)
+            .translatedBy(x: -(rect.minX + rect.maxX), y: 0)
+        return path.applying(mirror)
+    }
+}
+
 private struct HeadstockShape: Shape {
     let rect: CGRect
 
+    static let shoulderV: CGFloat = 0.15
+    /// Makes the bottom as wide as the neck.
+    static let nutInset: CGFloat = (140 - 94) / 2 / 140
+
+    private static let side: [CGPoint] = [
+        CGPoint(x: 0, y: shoulderV),
+        CGPoint(x: 0.012, y: 0.19),
+        CGPoint(x: 0.035, y: 0.24),
+        CGPoint(x: 0.060, y: 0.30),
+        CGPoint(x: 0.080, y: 0.37),
+        CGPoint(x: 0.090, y: 0.46),
+        CGPoint(x: 0.088, y: 0.55),
+        CGPoint(x: 0.075, y: 0.64),
+        CGPoint(x: 0.050, y: 0.72),
+        CGPoint(x: 0.022, y: 0.78),
+        CGPoint(x: 0.008, y: 0.797),
+        CGPoint(x: 0, y: 0.81),
+        CGPoint(x: 0.010, y: 0.824),
+        CGPoint(x: 0.045, y: 0.85),
+        CGPoint(x: 0.090, y: 0.885),
+        CGPoint(x: 0.125, y: 0.92),
+        CGPoint(x: 0.150, y: 0.955),
+        CGPoint(x: nutInset, y: 1),
+    ]
+
     func path(in _: CGRect) -> Path {
-        let topInset = rect.width * 0.24
+        func map(_ p: CGPoint, mirrored: Bool = false) -> CGPoint {
+            CGPoint(
+                x: rect.minX + rect.width * (mirrored ? 1 - p.x : p.x),
+                y: rect.minY + rect.height * p.y
+            )
+        }
 
-        let topRadius: CGFloat = rect.width * (24.0 / 148.0)
-        let bottomRadius: CGFloat = rect.width * (13.0 / 148.0)
-
-        let tl = CGPoint(x: rect.minX + topInset, y: rect.minY)
-        let tr = CGPoint(x: rect.maxX - topInset, y: rect.minY)
-        let bl = CGPoint(x: rect.minX, y: rect.maxY)
-        let br = CGPoint(x: rect.maxX, y: rect.maxY)
+        func addSmooth(_ points: [CGPoint], mirrored: Bool, to path: inout Path) {
+            for i in 0..<(points.count - 1) {
+                let p0 = points[max(i - 1, 0)]
+                let p1 = points[i]
+                let p2 = points[i + 1]
+                let p3 = points[min(i + 2, points.count - 1)]
+                let c1 = CGPoint(x: p1.x + (p2.x - p0.x) / 6, y: p1.y + (p2.y - p0.y) / 6)
+                let c2 = CGPoint(x: p2.x - (p3.x - p1.x) / 6, y: p2.y - (p3.y - p1.y) / 6)
+                path.addCurve(
+                    to: map(p2, mirrored: mirrored),
+                    control1: map(c1, mirrored: mirrored),
+                    control2: map(c2, mirrored: mirrored)
+                )
+            }
+        }
 
         var path = Path()
-        path.move(to: CGPoint(x: bl.x, y: bl.y - bottomRadius))
-        path.addLine(to: CGPoint(x: tl.x - topRadius * 0.4, y: tl.y + topRadius))
-        path.addQuadCurve(to: CGPoint(x: tl.x + topRadius, y: tl.y), control: tl)
-        path.addLine(to: CGPoint(x: tr.x - topRadius, y: tr.y))
-        path.addQuadCurve(to: CGPoint(x: tr.x + topRadius * 0.4, y: tr.y + topRadius), control: tr)
-        path.addLine(to: CGPoint(x: br.x, y: br.y - bottomRadius))
-        path.addQuadCurve(to: CGPoint(x: br.x - bottomRadius, y: br.y), control: br)
-        path.addLine(to: CGPoint(x: bl.x + bottomRadius, y: bl.y))
-        path.addQuadCurve(to: CGPoint(x: bl.x, y: bl.y - bottomRadius), control: bl)
+        path.move(to: map(Self.side[Self.side.count - 1]))
+        addSmooth(Self.side.reversed(), mirrored: false, to: &path)
+        path.addCurve(
+            to: map(CGPoint(x: 0.10, y: 0.075)),
+            control1: map(CGPoint(x: 0, y: 0.105)),
+            control2: map(CGPoint(x: 0.04, y: 0.085))
+        )
+        path.addCurve(
+            to: map(CGPoint(x: 0.5, y: 0)),
+            control1: map(CGPoint(x: 0.22, y: 0.045)),
+            control2: map(CGPoint(x: 0.34, y: 0))
+        )
+        path.addCurve(
+            to: map(CGPoint(x: 0.10, y: 0.075), mirrored: true),
+            control1: map(CGPoint(x: 0.34, y: 0), mirrored: true),
+            control2: map(CGPoint(x: 0.22, y: 0.045), mirrored: true)
+        )
+        path.addCurve(
+            to: map(CGPoint(x: 0, y: Self.shoulderV), mirrored: true),
+            control1: map(CGPoint(x: 0.04, y: 0.085), mirrored: true),
+            control2: map(CGPoint(x: 0, y: 0.105), mirrored: true)
+        )
+        addSmooth(Self.side, mirrored: true, to: &path)
         path.closeSubpath()
         return path
     }
