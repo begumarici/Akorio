@@ -1,6 +1,9 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "·" : {
+
+    },
     "\"%@\" silinsin mi?" : {
       "localizations" : {
         "en" : {
@@ -61,6 +64,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ akor"
+          }
+        }
+      }
+    },
+    "%@ sent" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ cents"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ sent"
           }
         }
       }
@@ -492,6 +511,22 @@
         }
       }
     },
+    "Akortta" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In tune"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Akortta"
+          }
+        }
+      }
+    },
     "AKORU SEÇ" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -729,6 +764,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bip"
+          }
+        }
+      }
+    },
+    "Bir tel çal" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Play a string"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bir tel çal"
           }
         }
       }

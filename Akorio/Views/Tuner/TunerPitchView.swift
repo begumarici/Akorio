@@ -19,6 +19,7 @@ struct TunerPitchView: View {
     private var centerX: CGFloat { size.width / 2 }
     private var markerY: CGFloat { 92 * scale }
     private var lineBottom: CGFloat { 254 * scale }
+    private var centerLineEnd: CGFloat { lineBottom - 44 * scale }
     private var halfRange: CGFloat { size.width / 2 - 44 * scale }
     private var scrollSpeed: CGFloat { 36 * scale }
     private var lifetime: TimeInterval { Double((lineBottom - markerY) / scrollSpeed) }
@@ -45,8 +46,8 @@ struct TunerPitchView: View {
                 .fill(LinearGradient(
                     colors: [AppColor.accent.opacity(0), AppColor.accent],
                     startPoint: .top, endPoint: .init(x: 0.5, y: 0.35)))
-                .frame(width: 2 * scale, height: lineBottom)
-                .position(x: centerX, y: lineBottom / 2)
+                .frame(width: 2 * scale, height: centerLineEnd)
+                .position(x: centerX, y: centerLineEnd / 2)
 
             accidental("♭", isActive: isFlat)
                 .position(x: 34 * scale, y: 30 * scale)
@@ -56,8 +57,8 @@ struct TunerPitchView: View {
             marker
                 .position(x: x(forCents: cents), y: markerY)
 
-            notePill
-                .position(x: centerX, y: lineBottom + 8 * scale)
+            noteReadout
+                .position(x: centerX, y: lineBottom + 2 * scale)
         }
         .frame(width: size.width, height: size.height)
         .akorioAnimation(.spring(response: 0.25, dampingFraction: 0.8), value: cents)
@@ -192,30 +193,48 @@ struct TunerPitchView: View {
         }
     }
 
-    // MARK: - Note pill
-    private var notePill: some View {
-        VStack(spacing: 0) {
-            HStack(alignment: .firstTextBaseline, spacing: 2 * scale) {
-                Text(pitch?.noteName ?? "–")
-                    .font(.akorioFixed(30 * scale, .bold))
-                    .foregroundColor(AppColor.textPrimary)
-                    .contentTransition(.numericText())
-                if let octave = pitch?.octave {
-                    Text("\(octave)")
-                        .font(.akorioFixed(13 * scale, .semibold))
+    // MARK: - Note readout
+    @ViewBuilder
+    private var noteReadout: some View {
+        if let pitch {
+            VStack(spacing: 2 * scale) {
+                HStack(alignment: .firstTextBaseline, spacing: 3 * scale) {
+                    Text(pitch.noteName)
+                        .font(.akorioFixed(54 * scale, .bold))
+                        .foregroundColor(AppColor.textPrimary)
+                        .contentTransition(.numericText())
+                    Text("\(pitch.octave)")
+                        .font(.akorioFixed(18 * scale, .semibold))
                         .foregroundColor(AppColor.textSecondary)
                 }
+                HStack(spacing: 6 * scale) {
+                    if isInTune {
+                        Text("Akortta")
+                            .foregroundColor(AppColor.accent)
+                    } else {
+                        Text("\(signedCents(pitch.cents)) sent")
+                            .foregroundColor(AppColor.textSecondary)
+                    }
+                    Text("·")
+                        .foregroundColor(AppColor.textTertiary)
+                    Text(String(format: "%.1f Hz", pitch.frequency))
+                        .foregroundColor(AppColor.textTertiary)
+                }
+                .font(.akorioFixed(14 * scale, .semibold))
+                .monospacedDigit()
             }
-            Text(pitch.map { String(format: "%.1f Hz", $0.frequency) } ?? "—")
-                .font(.akorioFixed(13 * scale, .medium))
-                .foregroundColor(AppColor.textSecondary)
+        } else {
+            Text("Bir tel çal")
+                .font(.akorioFixed(17 * scale, .medium))
+                .foregroundColor(AppColor.textTertiary)
         }
-        .frame(width: 150 * scale, height: 62 * scale)
-        .background(
-            Capsule()
-                .fill(AppColor.surface)
-                .shadow(color: AppColor.brown.opacity(0.15), radius: 10, y: 4)
-        )
+    }
+
+    private func signedCents(_ value: Double) -> String {
+        let rounded = Int(value.rounded())
+        if rounded > 0 { return "+\(rounded)" }
+        if rounded < 0 { return "\u{2212}\(-rounded)" }
+        return "0"
     }
 }
 
