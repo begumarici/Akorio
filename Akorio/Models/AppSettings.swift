@@ -33,7 +33,7 @@ final class AppSettings {
 
     init(
         metronomeSound: MetronomeSound = .click,
-        hapticEnabled: Bool = false,
+        hapticEnabled: Bool = true,
         defaultBpm: Int = PracticeConfiguration.standard.bpm,
         defaultBeatsPerChord: Int = PracticeConfiguration.standard.beatsPerChord,
         showChordDiagram: Bool = false

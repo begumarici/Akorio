@@ -59,7 +59,7 @@ struct SettingsStoreTests {
         store.changeDefaultBeatsPerChord(by: -1)
 
         #expect(record.metronomeSound == .beep)
-        #expect(record.hapticEnabled)
+        #expect(!record.hapticEnabled)
         #expect(record.showChordDiagram)
         #expect(record.defaultBpm == 85)
         #expect(record.defaultBeatsPerChord == 3)

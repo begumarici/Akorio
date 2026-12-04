@@ -12,7 +12,7 @@ import Observation
 @Observable
 final class SettingsStore {
     private(set) var metronomeSound: MetronomeSound = .click
-    private(set) var hapticEnabled = false
+    private(set) var hapticEnabled = true
     private(set) var defaultBpm = PracticeConfiguration.standard.bpm
     private(set) var defaultBeatsPerChord = PracticeConfiguration.standard.beatsPerChord
     private(set) var showChordDiagram = false
