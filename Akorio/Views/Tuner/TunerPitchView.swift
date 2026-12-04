@@ -11,14 +11,17 @@ struct TunerPitchView: View {
     let statusColor: Color
     var scale: CGFloat = 1
 
-    @State private var history: [Double] = []
-    private let maxSamples = 48
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var history: [TraceSample] = []
+    @State private var segment = 0
 
     private var size: CGSize { CGSize(width: 350 * scale, height: 300 * scale) }
     private var centerX: CGFloat { size.width / 2 }
     private var markerY: CGFloat { 92 * scale }
     private var lineBottom: CGFloat { 254 * scale }
     private var halfRange: CGFloat { size.width / 2 - 44 * scale }
+    private var scrollSpeed: CGFloat { 36 * scale }
+    private var lifetime: TimeInterval { Double((lineBottom - markerY) / scrollSpeed) }
 
     private var cents: Double { pitch?.cents ?? 0 }
     private var isFlat: Bool { (pitch?.cents ?? 0) < -5 }
@@ -30,7 +33,13 @@ struct TunerPitchView: View {
 
     var body: some View {
         ZStack {
-            grid
+            TimelineView(.animation) { timeline in
+                let now = timeline.date.timeIntervalSinceReferenceDate
+                ZStack {
+                    grid(now: now)
+                    trace(now: now)
+                }
+            }
 
             Rectangle()
                 .fill(LinearGradient(
@@ -44,8 +53,6 @@ struct TunerPitchView: View {
             accidental("♯", isActive: isSharp)
                 .position(x: size.width - 34 * scale, y: 30 * scale)
 
-            trace
-
             marker
                 .position(x: x(forCents: cents), y: markerY)
 
@@ -56,14 +63,15 @@ struct TunerPitchView: View {
         .akorioAnimation(.spring(response: 0.25, dampingFraction: 0.8), value: cents)
         .akorioAnimation(.spring(response: 0.25, dampingFraction: 1.0), value: isInTune)
         .onChange(of: pitch?.cents) { _, new in
+            let now = Date.timeIntervalSinceReferenceDate
+            history.removeAll { now - $0.time > lifetime }
             guard let new else {
-                history.removeAll()
+                segment += 1
                 return
             }
-            history.append(new)
-            if history.count > maxSamples { history.removeFirst(history.count - maxSamples) }
+            history.append(TraceSample(time: now, cents: new, segment: segment))
         }
-        .onChange(of: noteKey) { _, _ in history.removeAll() }
+        .onChange(of: noteKey) { _, _ in segment += 1 }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text("Akort Aleti"))
         .accessibilityValue(Text(accessibilityValue))
@@ -79,9 +87,11 @@ struct TunerPitchView: View {
     }
 
     // MARK: - Grid
-    private var grid: some View {
+    private func grid(now: TimeInterval) -> some View {
         Canvas { context, canvasSize in
             let step = 22 * scale
+            let top = 40 * scale
+            let offset = reduceMotion ? 0 : CGFloat(now * Double(scrollSpeed)).truncatingRemainder(dividingBy: step)
             var path = Path()
             var gx: CGFloat = centerX.truncatingRemainder(dividingBy: step)
             while gx < canvasSize.width {
@@ -89,7 +99,7 @@ struct TunerPitchView: View {
                 path.addLine(to: CGPoint(x: gx, y: lineBottom))
                 gx += step
             }
-            var gy: CGFloat = 40 * scale
+            var gy = top + offset
             while gy <= lineBottom {
                 path.move(to: CGPoint(x: 0, y: gy))
                 path.addLine(to: CGPoint(x: canvasSize.width, y: gy))
@@ -115,23 +125,28 @@ struct TunerPitchView: View {
     }
 
     // MARK: - Trace
-    private var trace: some View {
+    private func trace(now: TimeInterval) -> some View {
         Canvas { context, _ in
-            guard history.count > 1 else { return }
-            let step = (lineBottom - markerY) / CGFloat(maxSamples - 1)
-            let points = history.reversed().enumerated().map { index, value in
-                CGPoint(x: x(forCents: value), y: markerY + CGFloat(index) * step)
+            var samples = history.filter { now - $0.time <= lifetime }
+            if let cents = pitch?.cents {
+                samples.append(TraceSample(time: now, cents: cents, segment: segment))
             }
 
             var path = Path()
-            path.move(to: points[0])
-            for index in 1..<points.count {
-                let previous = points[index - 1]
-                let current = points[index]
-                let mid = CGPoint(x: (previous.x + current.x) / 2, y: (previous.y + current.y) / 2)
-                path.addQuadCurve(to: mid, control: previous)
+            for run in Dictionary(grouping: samples, by: \.segment).values where run.count > 1 {
+                let points = run.map { sample in
+                    CGPoint(x: x(forCents: sample.cents),
+                            y: markerY + CGFloat(now - sample.time) * scrollSpeed)
+                }
+                path.move(to: points[0])
+                for index in 1..<points.count {
+                    let previous = points[index - 1]
+                    let current = points[index]
+                    let mid = CGPoint(x: (previous.x + current.x) / 2, y: (previous.y + current.y) / 2)
+                    path.addQuadCurve(to: mid, control: previous)
+                }
+                path.addLine(to: points[points.count - 1])
             }
-            path.addLine(to: points[points.count - 1])
 
             context.stroke(
                 path,
@@ -202,6 +217,12 @@ struct TunerPitchView: View {
                 .shadow(color: AppColor.brown.opacity(0.15), radius: 10, y: 4)
         )
     }
+}
+
+private struct TraceSample {
+    let time: TimeInterval
+    let cents: Double
+    let segment: Int
 }
 
 #Preview {
