@@ -18,6 +18,15 @@ struct PracticeMonthCalendar: View {
         MonthProgressCalculator.calculate(month: month, from: sessions, goalMinutes: goalMinutes, calendar: calendar)
     }
 
+    /// Latest day of a still-running streak: today if practiced, else yesterday.
+    private var streakHead: Date? {
+        let today = calendar.startOfDay(for: Date())
+        let practiced = Set(sessions.map { calendar.startOfDay(for: $0.completedAt) })
+        if practiced.contains(today) { return today }
+        guard let yesterday = calendar.date(byAdding: .day, value: -1, to: today) else { return nil }
+        return practiced.contains(yesterday) ? yesterday : nil
+    }
+
     private var isCurrentMonth: Bool {
         calendar.isDate(month, equalTo: Date(), toGranularity: .month)
     }
@@ -119,6 +128,7 @@ struct PracticeMonthCalendar: View {
     // MARK: - Grid
     private func grid(_ progress: MonthProgress) -> some View {
         let cells = progress.cells
+        let head = streakHead
 
         return VStack(spacing: 6) {
             ForEach(0..<(cells.count / 7), id: \.self) { week in
@@ -127,6 +137,7 @@ struct PracticeMonthCalendar: View {
                         let index = week * 7 + column
                         cell(
                             cells[index],
+                            isStreakHead: cells[index]?.date == head,
                             joinsPrevious: column > 0 && cells[index - 1]?.isPracticed == true,
                             joinsNext: column < 6 && cells[index + 1]?.isPracticed == true
                         )
@@ -137,7 +148,7 @@ struct PracticeMonthCalendar: View {
     }
 
     @ViewBuilder
-    private func cell(_ day: MonthDay?, joinsPrevious: Bool, joinsNext: Bool) -> some View {
+    private func cell(_ day: MonthDay?, isStreakHead: Bool, joinsPrevious: Bool, joinsNext: Bool) -> some View {
         if let day {
             ZStack {
                 if day.isPracticed {
@@ -149,18 +160,12 @@ struct PracticeMonthCalendar: View {
                 }
 
                 Circle()
-                    .fill(fill(for: day))
+                    .fill(fill(for: day, isStreakHead: isStreakHead))
                     .frame(width: cellSize, height: cellSize)
 
-                if day.isToday {
-                    Circle()
-                        .stroke(AppColor.accent, lineWidth: 2)
-                        .frame(width: cellSize, height: cellSize)
-                }
-
                 Text("\(calendar.component(.day, from: day.date))")
-                    .font(.akorio(13, day.state == .goalMet || day.isToday ? .bold : .medium))
-                    .foregroundColor(textColor(for: day))
+                    .font(.akorio(13, day.state == .goalMet || day.isToday || isStreakHead ? .bold : .medium))
+                    .foregroundColor(textColor(for: day, isStreakHead: isStreakHead))
                     .monospacedDigit()
             }
             .frame(maxWidth: .infinity)
@@ -174,16 +179,20 @@ struct PracticeMonthCalendar: View {
         }
     }
 
-    private func fill(for day: MonthDay) -> AnyShapeStyle {
-        switch day.state {
+    private func fill(for day: MonthDay, isStreakHead: Bool) -> AnyShapeStyle {
+        if isStreakHead { return AnyShapeStyle(AppGradient.accent) }
+        if day.isToday { return AnyShapeStyle(AppColor.track) }
+        return switch day.state {
         case .goalMet: AnyShapeStyle(AppGradient.accent)
         case .practiced: AnyShapeStyle(AppColor.accentSoft)
         case .none: AnyShapeStyle(Color.clear)
         }
     }
 
-    private func textColor(for day: MonthDay) -> Color {
-        switch day.state {
+    private func textColor(for day: MonthDay, isStreakHead: Bool) -> Color {
+        if isStreakHead { return AppColor.textOnAccent }
+        if day.isToday { return AppColor.accentText }
+        return switch day.state {
         case .goalMet: AppColor.textOnAccent
         case .practiced: AppColor.accentText
         case .none: day.isFuture ? AppColor.textTertiary.opacity(0.6) : AppColor.textSecondary

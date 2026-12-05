@@ -19,7 +19,15 @@ struct DailyGoalRing: View {
 
             Circle()
                 .trim(from: 0, to: progress.fraction)
-                .stroke(AppGradient.accent, style: StrokeStyle(lineWidth: lineWidth, lineCap: .round))
+                .stroke(
+                    AngularGradient(
+                        colors: [AppColor.accentLight, AppColor.accent],
+                        center: .center,
+                        startAngle: .degrees(0),
+                        endAngle: .degrees(360 * max(progress.fraction, 0.01))
+                    ),
+                    style: StrokeStyle(lineWidth: lineWidth, lineCap: .round)
+                )
                 .rotationEffect(.degrees(-90))
 
             if progress.isGoalMet {

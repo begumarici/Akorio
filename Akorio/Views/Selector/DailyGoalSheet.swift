@@ -53,21 +53,17 @@ struct DailyGoalSheet: View {
             VStack(spacing: 0) {
                 Text("\(minutes)")
                     .font(.akorio(24, .bold))
-                    .foregroundColor(isSelected ? AppColor.accentText : AppColor.textPrimary)
+                    .foregroundColor(isSelected ? AppColor.textOnAccent : AppColor.textPrimary)
                     .monospacedDigit()
                 Text("dk")
                     .font(.akorio(12, .medium))
-                    .foregroundColor(isSelected ? AppColor.accentText : AppColor.textSecondary)
+                    .foregroundColor(isSelected ? AppColor.textOnAccent.opacity(0.85) : AppColor.textSecondary)
             }
             .frame(maxWidth: .infinity)
             .frame(height: 72)
             .background(
                 RoundedRectangle(cornerRadius: AppRadius.medium, style: .continuous)
-                    .fill(isSelected ? AppColor.accentSoft : AppColor.surface)
-            )
-            .overlay(
-                RoundedRectangle(cornerRadius: AppRadius.medium, style: .continuous)
-                    .stroke(isSelected ? AppColor.accent : .clear, lineWidth: 2)
+                    .fill(isSelected ? AnyShapeStyle(AppGradient.accent) : AnyShapeStyle(AppColor.surface))
             )
         }
         .buttonStyle(.plain)
