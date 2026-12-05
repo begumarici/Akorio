@@ -21,6 +21,13 @@ struct SelectorView: View {
         PracticeStatisticsCalculator.calculate(from: practiceSessions)
     }
 
+    private var dailyProgress: DailyProgress {
+        DailyProgressCalculator.calculate(
+            from: practiceSessions,
+            goalMinutes: viewModel.settings.dailyGoalMinutes
+        )
+    }
+
     var body: some View {
         ZStack(alignment: .top) {
             heroImage
@@ -86,26 +93,93 @@ struct SelectorView: View {
             Button {
                 viewModel.router.goToPracticeHistory()
             } label: {
-                AppStatStrip(stats: [
-                    AppStat(
-                        icon: "flame.fill",
-                        value: "\(practiceStatistics.currentStreak)",
-                        title: String(localized: "Günlük seri")
-                    ),
-                    AppStat(
-                        icon: "clock.fill",
-                        value: formattedTotalDuration,
-                        title: String(localized: "Toplam süre")
-                    ),
-                    AppStat(
-                        icon: "checkmark.circle.fill",
-                        value: "\(practiceStatistics.completedSessionCount)",
-                        title: String(localized: "Seans")
-                    ),
-                ])
+                dailyGoalCard
             }
             .buttonStyle(AppPressableCardStyle())
         }
+    }
+
+    private var dailyGoalCard: some View {
+        HStack(spacing: AppSpacing.sm) {
+            DailyGoalRing(progress: dailyProgress, diameter: 80, lineWidth: 8)
+
+            HStack(alignment: .top, spacing: AppSpacing.sm) {
+                VStack(alignment: .leading, spacing: 6) {
+                    Text("GÜNLÜK HEDEF")
+                        .font(.akorio(11, .semibold))
+                        .tracking(0.6)
+                        .foregroundColor(AppColor.textSecondary)
+
+                    HStack(alignment: .firstTextBaseline, spacing: 4) {
+                        Text("\(dailyProgress.todaySeconds / 60)")
+                            .font(.akorio(26, .bold))
+                            .foregroundColor(AppColor.textPrimary)
+                        Text("/ \(dailyProgress.goalMinutes) Dakika")
+                            .font(.akorio(15, .semibold))
+                            .foregroundColor(AppColor.textSecondary)
+                    }
+                    .monospacedDigit()
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.8)
+
+                    if practiceStatistics.currentStreak > 0 {
+                        streakPill
+                    }
+                }
+                .layoutPriority(1)
+
+                Spacer(minLength: 0)
+
+                Rectangle()
+                    .fill(AppColor.stroke)
+                    .frame(width: 1)
+                    .frame(maxHeight: .infinity)
+
+                VStack(alignment: .leading, spacing: AppSpacing.xs) {
+                    Text("TÜM ZAMANLAR")
+                        .font(.akorio(11, .semibold))
+                        .tracking(0.6)
+                        .foregroundColor(AppColor.textSecondary)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.8)
+                    miniStat(value: formattedTotalDuration, title: String(localized: "Toplam süre"))
+                    miniStat(value: "\(practiceStatistics.completedSessionCount)", title: String(localized: "Seans"))
+                }
+                .frame(width: 84, alignment: .leading)
+            }
+            .fixedSize(horizontal: false, vertical: true)
+        }
+        .appCard(padding: AppSpacing.md, radius: AppRadius.large)
+    }
+
+    private func miniStat(value: String, title: String) -> some View {
+        VStack(alignment: .leading, spacing: 1) {
+            Text(value)
+                .font(.akorio(16, .bold))
+                .foregroundColor(AppColor.textPrimary)
+                .monospacedDigit()
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
+            Text(title)
+                .font(.akorio(11))
+                .foregroundColor(AppColor.textSecondary)
+                .lineLimit(1)
+                .minimumScaleFactor(0.8)
+        }
+        .accessibilityElement(children: .combine)
+    }
+
+    private var streakPill: some View {
+        HStack(spacing: 4) {
+            Image(systemName: "flame.fill")
+                .accessibilityHidden(true)
+            Text("\(practiceStatistics.currentStreak) günlük seri")
+        }
+        .font(.akorio(12, .semibold))
+        .foregroundColor(AppColor.accentText)
+        .padding(.horizontal, 10)
+        .padding(.vertical, 5)
+        .background(Capsule().fill(AppColor.accentSoft))
     }
 
     private var formattedTotalDuration: String {

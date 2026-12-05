@@ -30,6 +30,7 @@ final class AppSettings {
     var lastPracticeTargetDurationMinutes: Int? = nil
     var lastPracticeAccentFirstBeat: Bool = true
     var hasRequestedAppStoreReview: Bool = false
+    var dailyGoalMinutes: Int = DailyGoal.defaultMinutes
 
     init(
         metronomeSound: MetronomeSound = .click,

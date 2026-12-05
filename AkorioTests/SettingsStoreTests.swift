@@ -75,4 +75,19 @@ struct SettingsStoreTests {
         #expect(store.defaultBpm == PracticeConfiguration.bpmRange.lowerBound)
         #expect(store.defaultBeatsPerChord == PracticeConfiguration.beatsPerChordRange.upperBound)
     }
+
+    @Test("Choosing a daily goal is written through to the row")
+    func selectDailyGoalWritesThrough() throws {
+        let context = try makeContext()
+        let record = AppSettings.fetchOrCreate(in: context)
+        let store = SettingsStore()
+        store.attach(record)
+
+        #expect(store.dailyGoalMinutes == DailyGoal.defaultMinutes)
+
+        store.selectDailyGoal(minutes: 20)
+
+        #expect(store.dailyGoalMinutes == 20)
+        #expect(record.dailyGoalMinutes == 20)
+    }
 }

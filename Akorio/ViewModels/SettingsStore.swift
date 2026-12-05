@@ -16,6 +16,7 @@ final class SettingsStore {
     private(set) var defaultBpm = PracticeConfiguration.standard.bpm
     private(set) var defaultBeatsPerChord = PracticeConfiguration.standard.beatsPerChord
     private(set) var showChordDiagram = false
+    private(set) var dailyGoalMinutes = DailyGoal.defaultMinutes
 
     @ObservationIgnored private var record: AppSettings?
 
@@ -26,6 +27,12 @@ final class SettingsStore {
         defaultBpm = record.defaultBpm
         defaultBeatsPerChord = record.defaultBeatsPerChord
         showChordDiagram = record.showChordDiagram
+        dailyGoalMinutes = record.dailyGoalMinutes
+    }
+
+    func selectDailyGoal(minutes: Int) {
+        dailyGoalMinutes = max(1, minutes)
+        record?.dailyGoalMinutes = dailyGoalMinutes
     }
 
     func selectMetronomeSound(_ sound: MetronomeSound) {
