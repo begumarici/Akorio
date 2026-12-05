@@ -30,6 +30,10 @@ struct PracticeHistoryView: View {
                     emptyState
                 } else {
                     overview
+                    PracticeMonthCalendar(
+                        sessions: sessions,
+                        goalMinutes: viewModel.settings.dailyGoalMinutes
+                    )
                     sessionList
                 }
             }

@@ -17,6 +17,8 @@ struct SelectorView: View {
     @Query(sort: \PracticeSession.completedAt, order: .reverse)
     private var practiceSessions: [PracticeSession]
 
+    @State private var isGoalSheetPresented = false
+
     private var practiceStatistics: PracticeStatistics {
         PracticeStatisticsCalculator.calculate(from: practiceSessions)
     }
@@ -91,11 +93,17 @@ struct SelectorView: View {
             }
 
             Button {
-                viewModel.router.goToPracticeHistory()
+                isGoalSheetPresented = true
             } label: {
                 dailyGoalCard
             }
             .buttonStyle(AppPressableCardStyle())
+            .accessibilityHint(Text("Günlük hedefi değiştir"))
+        }
+        .sheet(isPresented: $isGoalSheetPresented) {
+            DailyGoalSheet(settings: viewModel.settings)
+                .presentationDetents([.height(260)])
+                .presentationDragIndicator(.visible)
         }
     }
 
@@ -105,10 +113,14 @@ struct SelectorView: View {
 
             HStack(alignment: .top, spacing: AppSpacing.sm) {
                 VStack(alignment: .leading, spacing: 6) {
-                    Text("GÜNLÜK HEDEF")
-                        .font(.akorio(11, .semibold))
-                        .tracking(0.6)
-                        .foregroundColor(AppColor.textSecondary)
+                    HStack(spacing: 4) {
+                        Text("GÜNLÜK HEDEF")
+                            .tracking(0.6)
+                        Image(systemName: "pencil")
+                            .accessibilityHidden(true)
+                    }
+                    .font(.akorio(11, .semibold))
+                    .foregroundColor(AppColor.textSecondary)
 
                     HStack(alignment: .firstTextBaseline, spacing: 4) {
                         Text("\(dailyProgress.todaySeconds / 60)")
