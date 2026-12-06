@@ -139,8 +139,8 @@ struct ContentView: View {
                 MetronomeView(viewModel: viewModel)
             case .rhythmExercises:
                 RhythmExercisesView(viewModel: viewModel)
-            case .rhythmExplore:
-                RhythmExploreView(viewModel: viewModel)
+            case .rhythmExplore(let favoritesOnly):
+                RhythmExploreView(viewModel: viewModel, favoritesOnly: favoritesOnly)
             }
         }
         .toolbar(.hidden, for: .navigationBar)

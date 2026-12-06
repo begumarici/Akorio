@@ -169,6 +169,16 @@
         }
       }
     },
+    "Bu filtrelere uyan ritim yok." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No rhythms match these filters."
+          }
+        }
+      }
+    },
     "Dinle" : {
       "localizations" : {
         "en" : {
@@ -209,12 +219,72 @@
         }
       }
     },
+    "Favori Ritimlerim" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "My Favourite Rhythms"
+          }
+        }
+      }
+    },
+    "Favorilerden çıkar" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remove from favourites"
+          }
+        }
+      }
+    },
+    "Favorilere ekle" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add to favourites"
+          }
+        }
+      }
+    },
+    "Filtreleri temizle" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clear filters"
+          }
+        }
+      }
+    },
     "Funk" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Funk"
+          }
+        }
+      }
+    },
+    "Henüz favori ritmin yok. Beğendiğin ritimleri yer imi simgesine dokunarak kaydet." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No favourite rhythms yet. Tap the bookmark on a rhythm you like to save it."
+          }
+        }
+      }
+    },
+    "Kaydettiğin ritimlere hızlıca eriş." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Get to your saved rhythms quickly."
           }
         }
       }
@@ -259,6 +329,36 @@
         }
       }
     },
+    "Sıralama" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sort"
+          }
+        }
+      }
+    },
+    "Sıralama:" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sort:"
+          }
+        }
+      }
+    },
+    "Tarz" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Style"
+          }
+        }
+      }
+    },
     "Temel" : {
       "localizations" : {
         "en" : {
@@ -289,12 +389,52 @@
         }
       }
     },
+    "Tümü" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "All"
+          }
+        }
+      }
+    },
     "Vals" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Waltz"
+          }
+        }
+      }
+    },
+    "Yavaştan hızlıya" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Slowest first"
+          }
+        }
+      }
+    },
+    "Zordan kolaya" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hardest first"
+          }
+        }
+      }
+    },
+    "Zorluk" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Level"
           }
         }
       }
@@ -1786,6 +1926,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Hepsini Seç"
+          }
+        }
+      }
+    },
+    "Ölçü" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Meter"
+          }
+        }
+      }
+    },
+    "Önerilen" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recommended"
           }
         }
       }

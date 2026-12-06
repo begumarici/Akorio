@@ -21,6 +21,14 @@ struct RhythmExercisesView: View {
                     .fixedSize(horizontal: false, vertical: true)
 
                 RhythmHubCard(
+                    icon: "heart",
+                    title: "Favori Ritimlerim",
+                    subtitle: "Kaydettiğin ritimlere hızlıca eriş."
+                ) {
+                    viewModel.router.goToRhythmExplore(favoritesOnly: true)
+                }
+
+                RhythmHubCard(
                     icon: "square.stack.3d.up.fill",
                     title: "Tüm Ritimleri Keşfet",
                     subtitle: "Tüm ritim kalıplarını incele, seviyene uygun egzersizleri seç."

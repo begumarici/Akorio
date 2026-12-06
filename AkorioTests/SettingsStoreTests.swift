@@ -90,4 +90,21 @@ struct SettingsStoreTests {
         #expect(store.dailyGoalMinutes == 20)
         #expect(record.dailyGoalMinutes == 20)
     }
+
+    @Test("Favourite rhythms toggle and are written through to the row")
+    func toggleFavoriteRhythmWritesThrough() throws {
+        let context = try makeContext()
+        let record = AppSettings.fetchOrCreate(in: context)
+        let store = SettingsStore()
+        store.attach(record)
+
+        store.toggleFavoriteRhythm(id: "pop-1")
+        store.toggleFavoriteRhythm(id: "basic-2")
+        #expect(store.favoriteRhythmIDs == ["pop-1", "basic-2"])
+        #expect(record.favoriteRhythmIDs == ["basic-2", "pop-1"])
+
+        store.toggleFavoriteRhythm(id: "pop-1")
+        #expect(store.favoriteRhythmIDs == ["basic-2"])
+        #expect(record.favoriteRhythmIDs == ["basic-2"])
+    }
 }

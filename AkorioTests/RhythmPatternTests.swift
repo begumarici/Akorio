@@ -24,11 +24,13 @@ struct RhythmPatternTests {
     @Test("Upstrokes only fall on off-beats, so the hand can keep a constant down-up motion")
     func upstrokesFollowArmMotion() {
         for pattern in patterns where pattern.subdivision.stepsPerBeat(for: pattern.meter) > 1 {
+            // All-downstroke rhythms (rock eighths) deliberately skip the up motion.
+            let alternates = pattern.steps.contains { $0.stroke == .up }
             for (index, step) in pattern.steps.enumerated() {
                 if step.stroke == .up {
                     #expect(index % 2 == 1, "\(pattern.id) step \(index)")
                 }
-                if step.stroke == .down || step.stroke == .mutedDown {
+                if alternates && (step.stroke == .down || step.stroke == .mutedDown) {
                     #expect(index % 2 == 0, "\(pattern.id) step \(index)")
                 }
             }

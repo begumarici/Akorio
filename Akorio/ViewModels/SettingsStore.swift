@@ -17,6 +17,7 @@ final class SettingsStore {
     private(set) var defaultBeatsPerChord = PracticeConfiguration.standard.beatsPerChord
     private(set) var showChordDiagram = false
     private(set) var dailyGoalMinutes = DailyGoal.defaultMinutes
+    private(set) var favoriteRhythmIDs: Set<String> = []
 
     @ObservationIgnored private var record: AppSettings?
 
@@ -28,11 +29,21 @@ final class SettingsStore {
         defaultBeatsPerChord = record.defaultBeatsPerChord
         showChordDiagram = record.showChordDiagram
         dailyGoalMinutes = record.dailyGoalMinutes
+        favoriteRhythmIDs = Set(record.favoriteRhythmIDs)
     }
 
     func selectDailyGoal(minutes: Int) {
         dailyGoalMinutes = max(1, minutes)
         record?.dailyGoalMinutes = dailyGoalMinutes
+    }
+
+    func toggleFavoriteRhythm(id: String) {
+        if favoriteRhythmIDs.contains(id) {
+            favoriteRhythmIDs.remove(id)
+        } else {
+            favoriteRhythmIDs.insert(id)
+        }
+        record?.favoriteRhythmIDs = favoriteRhythmIDs.sorted()
     }
 
     func selectMetronomeSound(_ sound: MetronomeSound) {
