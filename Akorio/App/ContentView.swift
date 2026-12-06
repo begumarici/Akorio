@@ -137,6 +137,10 @@ struct ContentView: View {
                 TunerView(viewModel: viewModel, onBack: { viewModel.router.goBack() })
             case .metronome:
                 MetronomeView(viewModel: viewModel)
+            case .rhythmExercises:
+                RhythmExercisesView(viewModel: viewModel)
+            case .rhythmExplore:
+                RhythmExploreView(viewModel: viewModel)
             }
         }
         .toolbar(.hidden, for: .navigationBar)

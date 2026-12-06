@@ -14,6 +14,8 @@ enum AppScreen: Hashable {
     case practicePlan
     case tuner
     case metronome
+    case rhythmExercises
+    case rhythmExplore
 }
 
 enum AppTab: Hashable {
@@ -52,6 +54,8 @@ final class AppRouter {
     func goToPracticeHistory() { path.append(.practiceHistory) }
     func goToLevelDetail(_ level: ChordLevel) { path.append(.levelDetail(level)) }
     func goToPracticePlan() { path.append(.practicePlan) }
+    func goToRhythmExercises() { path.append(.rhythmExercises) }
+    func goToRhythmExplore() { path.append(.rhythmExplore) }
     func goToTuner() { toolsPath.append(.tuner) }
     func goToMetronome() { toolsPath.append(.metronome) }
 

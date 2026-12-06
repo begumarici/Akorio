@@ -49,6 +49,16 @@
         }
       }
     },
+    "%lld Ritim" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld Rhythms"
+          }
+        }
+      }
+    },
     "%lld dakika" : {
       "localizations" : {
         "en" : {
@@ -159,6 +169,46 @@
         }
       }
     },
+    "Dinle" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Listen"
+          }
+        }
+      }
+    },
+    "Farklı ritim kalıplarıyla çalımını geliştir, ritim duygunu güçlendir." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Improve your playing with different strumming patterns and strengthen your sense of rhythm."
+          }
+        }
+      }
+    },
+    "Farklı ritim kalıplarıyla çalımını geliştir." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Improve your playing with different strumming patterns."
+          }
+        }
+      }
+    },
+    "Farklı tarz ve zorluk seviyelerindeki ritimleri incele, dinle ve pratiğe başla." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Browse rhythms across styles and levels, listen, and start practicing."
+          }
+        }
+      }
+    },
     "Funk" : {
       "localizations" : {
         "en" : {
@@ -189,6 +239,16 @@
         }
       }
     },
+    "Ritim Egzersizleri" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rhythm Exercises"
+          }
+        }
+      }
+    },
     "Rock" : {
       "localizations" : {
         "en" : {
@@ -209,12 +269,42 @@
         }
       }
     },
+    "Tüm Ritimleri Keşfet" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Explore All Rhythms"
+          }
+        }
+      }
+    },
+    "Tüm ritim kalıplarını incele, seviyene uygun egzersizleri seç." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Browse every strumming pattern and pick exercises for your level."
+          }
+        }
+      }
+    },
     "Vals" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Waltz"
+          }
+        }
+      }
+    },
+    "aşağı" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "down"
           }
         }
       }
@@ -359,6 +449,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "TÜM ZAMANLAR"
+          }
+        }
+      }
+    },
+    "susturulmuş" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "muted"
+          }
+        }
+      }
+    },
+    "yukarı" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "up"
           }
         }
       }

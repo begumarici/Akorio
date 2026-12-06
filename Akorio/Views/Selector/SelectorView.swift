@@ -65,6 +65,7 @@ struct SelectorView: View {
                 if viewModel.hasLastPracticeSession {
                     continueSection
                 }
+                rhythmCard
                 levelSection
             }
             .padding(20)
@@ -295,6 +296,44 @@ struct SelectorView: View {
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .appCard(padding: AppSpacing.lg)
+        }
+        .buttonStyle(AppPressableCardStyle())
+    }
+
+    // MARK: - Rhythm
+    private var rhythmCard: some View {
+        Button {
+            viewModel.router.goToRhythmExercises()
+        } label: {
+            HStack(spacing: 14) {
+                Image(systemName: "music.note")
+                    .font(.akorio(22, .semibold))
+                    .foregroundColor(AppColor.textOnAccent)
+                    .frame(width: 56, height: 56)
+                    .background(
+                        RoundedRectangle(cornerRadius: AppRadius.medium)
+                            .fill(AppGradient.accent)
+                    )
+                    .accessibilityHidden(true)
+
+                VStack(alignment: .leading, spacing: 4) {
+                    Text("Ritim Egzersizleri")
+                        .font(.akorio(16, .semibold))
+                        .foregroundColor(AppColor.textPrimary)
+                    Text("Farklı ritim kalıplarıyla çalımını geliştir.")
+                        .font(.akorio(13))
+                        .foregroundColor(AppColor.textSecondary)
+                        .multilineTextAlignment(.leading)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+
+                Image(systemName: "chevron.right")
+                    .font(.akorio(14, .semibold))
+                    .foregroundColor(AppColor.textTertiary)
+                    .accessibilityHidden(true)
+            }
+            .appCard()
         }
         .buttonStyle(AppPressableCardStyle())
     }
