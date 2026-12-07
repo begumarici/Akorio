@@ -1,0 +1,156 @@
+//
+//  RhythmSessionController.swift
+//  Akorio
+//
+
+import Foundation
+import Observation
+import SwiftData
+
+@MainActor
+@Observable
+final class RhythmSessionController {
+    enum Phase: Equatable {
+        case ready
+        case playing
+        case paused
+        case rating
+        case finished
+    }
+
+    let plan: RhythmSessionPlan
+    let playback = RhythmPlaybackEngine()
+
+    private(set) var stepIndex = 0
+    private(set) var phase: Phase = .ready
+    private(set) var focusBPM: Int
+    private(set) var stepElapsed: TimeInterval = 0
+    private(set) var completedSeconds = 0
+
+    @ObservationIgnored private var context: ModelContext?
+    @ObservationIgnored private var playStartDate: Date?
+    @ObservationIgnored private var elapsedBeforePlay: TimeInterval = 0
+    @ObservationIgnored private var ticker: Timer?
+    @ObservationIgnored private var isRecorded = false
+
+    init(plan: RhythmSessionPlan) {
+        self.plan = plan
+        focusBPM = plan.startBPM
+    }
+
+    func attach(_ context: ModelContext) {
+        self.context = context
+    }
+
+    var step: RhythmSessionStep { plan.steps[min(stepIndex, plan.steps.count - 1)] }
+    var currentBPM: Int { step.isFocus ? focusBPM : step.bpm }
+    var remainingSeconds: Int { max(0, step.durationSeconds - Int(stepElapsed.rounded(.down))) }
+    var stepProgress: Double { min(1, stepElapsed / Double(step.durationSeconds)) }
+    var practicedSeconds: Int { completedSeconds + Int(stepElapsed) }
+    var focusRoundNumber: Int? {
+        guard case .focus(let round) = step.kind else { return nil }
+        return round.rawValue + 1
+    }
+
+    // MARK: - Controls
+
+    func start() {
+        guard phase == .ready || phase == .paused else { return }
+        phase = .playing
+        playStartDate = Date()
+        playback.start(step.pattern, bpm: currentBPM)
+        let ticker = Timer(timeInterval: 0.2, repeats: true) { [weak self] _ in
+            MainActor.assumeIsolated { self?.tick() }
+        }
+        self.ticker = ticker
+        RunLoop.main.add(ticker, forMode: .common)
+    }
+
+    func pause() {
+        guard phase == .playing else { return }
+        stopClock()
+        phase = .paused
+    }
+
+    func togglePlayback() {
+        phase == .playing ? pause() : start()
+    }
+
+    /// Ends the step early; the time already played still counts.
+    func skip() {
+        guard phase != .rating, phase != .finished else { return }
+        completeStep()
+    }
+
+    func rate(_ rating: RhythmRating) {
+        guard phase == .rating else { return }
+        focusBPM = RhythmSessionPlanner.nextBPM(focusBPM, after: rating)
+        advance()
+    }
+
+    /// Saves what was played when leaving before the end.
+    func abandon() {
+        stopClock()
+        if phase != .rating { completedSeconds += Int(stepElapsed) }
+        stepElapsed = 0
+        record()
+    }
+
+    // MARK: - Steps
+
+    private func tick() {
+        guard let playStartDate else { return }
+        stepElapsed = elapsedBeforePlay + Date().timeIntervalSince(playStartDate)
+        if stepElapsed >= Double(step.durationSeconds) {
+            completeStep()
+        }
+    }
+
+    private func completeStep() {
+        stopClock()
+        completedSeconds += min(Int(stepElapsed), step.durationSeconds)
+        stepElapsed = 0
+        elapsedBeforePlay = 0
+
+        if step.isFocus {
+            phase = .rating
+        } else {
+            advance()
+        }
+    }
+
+    private func advance() {
+        if stepIndex + 1 < plan.steps.count {
+            stepIndex += 1
+            phase = .ready
+        } else {
+            phase = .finished
+            record()
+        }
+    }
+
+    private func stopClock() {
+        ticker?.invalidate()
+        ticker = nil
+        playback.stop()
+        if let playStartDate {
+            elapsedBeforePlay += Date().timeIntervalSince(playStartDate)
+            stepElapsed = elapsedBeforePlay
+        }
+        playStartDate = nil
+    }
+
+    private func record() {
+        guard !isRecorded, completedSeconds > 0, let context else { return }
+        isRecorded = true
+        context.insert(PracticeSession(
+            durationSeconds: completedSeconds,
+            chordTransitionCount: 0,
+            bpm: focusBPM,
+            beatsPerChord: 0,
+            chordLabels: [],
+            rhythmPatternID: plan.focus.id
+        ))
+        try? context.save()
+    }
+}

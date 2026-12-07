@@ -17,6 +17,8 @@ enum AppScreen: Hashable {
     case rhythmExercises
     case rhythmExplore(favoritesOnly: Bool)
     case rhythmDetail(id: String)
+    case rhythmSession(RhythmSessionPlan)
+    case rhythmPlayer(patternID: String?)
 }
 
 enum AppTab: Hashable {
@@ -58,6 +60,15 @@ final class AppRouter {
     func goToRhythmExercises() { path.append(.rhythmExercises) }
     func goToRhythmExplore(favoritesOnly: Bool = false) { path.append(.rhythmExplore(favoritesOnly: favoritesOnly)) }
     func goToRhythmDetail(id: String) { path.append(.rhythmDetail(id: id)) }
+    func goToRhythmSession(_ plan: RhythmSessionPlan) { path.append(.rhythmSession(plan)) }
+    /// Opens in whichever tab asked, so back returns to where the user came from.
+    func goToRhythmPlayer(patternID: String? = nil) {
+        if selectedTab == .tools {
+            toolsPath.append(.rhythmPlayer(patternID: patternID))
+        } else {
+            path.append(.rhythmPlayer(patternID: patternID))
+        }
+    }
     func goToTuner() { toolsPath.append(.tuner) }
     func goToMetronome() { toolsPath.append(.metronome) }
 

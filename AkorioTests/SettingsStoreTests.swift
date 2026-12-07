@@ -107,4 +107,20 @@ struct SettingsStoreTests {
         #expect(store.favoriteRhythmIDs == ["basic-2"])
         #expect(record.favoriteRhythmIDs == ["basic-2"])
     }
+
+    @Test("Chosen session chords are written through to the row and read back")
+    func rhythmSessionChordsWriteThrough() throws {
+        let context = try makeContext()
+        let record = AppSettings.fetchOrCreate(in: context)
+        let store = SettingsStore()
+        store.attach(record)
+        #expect(store.rhythmSessionChords == nil)
+
+        store.selectRhythmSessionChords(RhythmSessionChords(single: "D", change: ["D", "A"]))
+        #expect(record.rhythmSessionChords == ["D", "D", "A"])
+
+        let reloaded = SettingsStore()
+        reloaded.attach(record)
+        #expect(reloaded.rhythmSessionChords == RhythmSessionChords(single: "D", change: ["D", "A"]))
+    }
 }

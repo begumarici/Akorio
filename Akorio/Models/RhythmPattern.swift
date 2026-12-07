@@ -157,7 +157,7 @@ struct RhythmPattern: Identifiable, Hashable, Sendable {
         suggestedBPM = bpm
 
         let stepsPerBeat = subdivision.stepsPerBeat(for: meter)
-        steps = notation.compactMap(RhythmStroke.init(symbol:)).enumerated().map { index, stroke in
+        steps = notation.compactMap { RhythmStroke(symbol: $0) }.enumerated().map { index, stroke in
             let isOnBeat = index % stepsPerBeat == 0
             let accented = isOnBeat && meter.accentedBeats.contains(index / stepsPerBeat)
             return RhythmStep(stroke: stroke, isAccented: accented && stroke.isStrum)

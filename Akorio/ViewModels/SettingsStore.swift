@@ -18,6 +18,8 @@ final class SettingsStore {
     private(set) var showChordDiagram = false
     private(set) var dailyGoalMinutes = DailyGoal.defaultMinutes
     private(set) var favoriteRhythmIDs: Set<String> = []
+    /// `nil` until the user picks their own; sessions then use each level's defaults.
+    private(set) var rhythmSessionChords: RhythmSessionChords?
 
     @ObservationIgnored private var record: AppSettings?
 
@@ -30,6 +32,12 @@ final class SettingsStore {
         showChordDiagram = record.showChordDiagram
         dailyGoalMinutes = record.dailyGoalMinutes
         favoriteRhythmIDs = Set(record.favoriteRhythmIDs)
+        rhythmSessionChords = RhythmSessionChords(stored: record.rhythmSessionChords)
+    }
+
+    func selectRhythmSessionChords(_ chords: RhythmSessionChords) {
+        rhythmSessionChords = chords
+        record?.rhythmSessionChords = chords.stored
     }
 
     func selectDailyGoal(minutes: Int) {

@@ -128,21 +128,14 @@ struct PracticeHistoryView: View {
     private func sessionRow(_ session: PracticeSession) -> some View {
         HStack(spacing: 12) {
             VStack(alignment: .leading, spacing: 6) {
-                Text(session.chordLabels.joined(separator: ", "))
+                Text(sessionTitle(session))
                     .font(.akorio(16, .semibold))
                     .foregroundColor(AppColor.textPrimary)
                     .lineLimit(2)
 
-                Text(
-                    String(
-                        format: String(localized: "%@ · %lld geçiş · %lld BPM"),
-                        formattedDuration(session.durationSeconds),
-                        session.chordTransitionCount,
-                        session.bpm
-                    )
-                )
-                .font(.akorio(12))
-                .foregroundColor(AppColor.textSecondary)
+                Text(sessionDetail(session))
+                    .font(.akorio(12))
+                    .foregroundColor(AppColor.textSecondary)
 
                 if let targetMinutes = session.targetDurationMinutes {
                     Text(
@@ -172,6 +165,27 @@ struct PracticeHistoryView: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .appCard(padding: AppSpacing.md, radius: AppRadius.medium)
+    }
+
+    private func sessionTitle(_ session: PracticeSession) -> String {
+        guard let id = session.rhythmPatternID else { return session.chordLabels.joined(separator: ", ") }
+        return RhythmCatalog.pattern(id: id)?.title ?? String(localized: "Ritim Seansı")
+    }
+
+    private func sessionDetail(_ session: PracticeSession) -> String {
+        if session.rhythmPatternID != nil {
+            return String(
+                format: String(localized: "Ritim · %@ · %lld BPM"),
+                formattedDuration(session.durationSeconds),
+                session.bpm
+            )
+        }
+        return String(
+            format: String(localized: "%@ · %lld geçiş · %lld BPM"),
+            formattedDuration(session.durationSeconds),
+            session.chordTransitionCount,
+            session.bpm
+        )
     }
 
     private func deleteAllSessions() {

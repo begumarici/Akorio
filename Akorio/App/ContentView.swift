@@ -145,6 +145,10 @@ struct ContentView: View {
                 if let pattern = RhythmCatalog.pattern(id: id) {
                     RhythmDetailView(viewModel: viewModel, pattern: pattern)
                 }
+            case .rhythmSession(let plan):
+                RhythmSessionView(viewModel: viewModel, plan: plan)
+            case .rhythmPlayer(let patternID):
+                RhythmPlayerView(viewModel: viewModel, patternID: patternID)
             }
         }
         .toolbar(.hidden, for: .navigationBar)

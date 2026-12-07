@@ -1,0 +1,103 @@
+import Foundation
+import Testing
+@testable import Akorio
+
+struct RhythmSessionTests {
+    private func record(_ id: String, bpm: Int, daysAgo: Int = 0) -> RhythmPracticeRecord {
+        RhythmPracticeRecord(patternID: id, bpm: bpm, completedAt: Date(timeIntervalSince1970: 1_000_000 - Double(daysAgo) * 86_400))
+    }
+
+    @Test("A first session focuses on the first pattern, below its suggested tempo, with no warm-up or review")
+    func firstSession() {
+        let plan = RhythmSessionPlanner.plan(records: [])
+
+        #expect(plan.focus.id == "basic-1")
+        #expect(plan.startBPM == plan.focus.suggestedBPM - RhythmSessionPlanner.firstTimeSlowdown)
+        #expect(plan.steps.map(\.kind) == [.focus(.muted), .focus(.oneChord), .focus(.chordChange)])
+    }
+
+    @Test("Focus moves on once a pattern reaches its suggested tempo, and resumes from the last tempo")
+    func focusProgresses() {
+        let basic1 = RhythmCatalog.pattern(id: "basic-1")!
+        let records = [
+            record("basic-2", bpm: 60),
+            record("basic-1", bpm: basic1.suggestedBPM, daysAgo: 1),
+        ]
+
+        let plan = RhythmSessionPlanner.plan(records: records)
+
+        #expect(plan.focus.id == "basic-2")
+        #expect(plan.startBPM == 60)
+    }
+
+    @Test("Warm-up uses plain strums and review brings back the latest other pattern")
+    func warmUpAndReview() {
+        let records = [
+            record("basic-1", bpm: 70),
+            record("basic-3", bpm: 80, daysAgo: 1),
+            record("basic-2", bpm: 70, daysAgo: 2),
+        ]
+        let focus = RhythmCatalog.pattern(id: "pop-1")!
+
+        let plan = RhythmSessionPlanner.plan(focus: focus, records: records)
+
+        #expect(plan.steps.first?.kind == .warmUp)
+        #expect(plan.steps.first?.pattern.id == "basic-2")
+        #expect(plan.steps.last?.kind == .review)
+        #expect(plan.steps.last?.pattern.id == "basic-1")
+        #expect(plan.steps.last?.bpm == 70)
+        #expect(plan.steps.last?.chords == plan.chords.change)
+        #expect(plan.steps.first?.chords.isEmpty == true)
+        #expect(plan.focusRoundCount == 3)
+        #expect(plan.totalSeconds == 60 + 3 * 90 + 60)
+    }
+
+    @Test("The tempo ladder moves by one step and stays in range")
+    func tempoLadder() {
+        #expect(RhythmSessionPlanner.nextBPM(80, after: .easy) == 85)
+        #expect(RhythmSessionPlanner.nextBPM(80, after: .okay) == 80)
+        #expect(RhythmSessionPlanner.nextBPM(80, after: .hard) == 75)
+        #expect(RhythmSessionPlanner.nextBPM(40, after: .hard) == 40)
+        #expect(RhythmSessionPlanner.nextBPM(200, after: .easy) == 200)
+    }
+
+    @Test("Once every pattern is mastered, the longest-unpractised one comes back")
+    func allMastered() {
+        let records = RhythmCatalog.patterns.enumerated().map { index, pattern in
+            record(pattern.id, bpm: pattern.suggestedBPM, daysAgo: index == 4 ? 30 : 1)
+        }
+
+        #expect(RhythmSessionPlanner.plan(records: records).focus.id == RhythmCatalog.patterns[4].id)
+    }
+
+    @Test("Chord rounds carry the level's default chords, or the user's own when set")
+    func chordRounds() throws {
+        let focus = try #require(RhythmCatalog.pattern(id: "basic-2"))
+
+        let defaults = RhythmSessionPlanner.plan(focus: focus, records: [])
+        let rounds = defaults.steps.filter(\.isFocus).map(\.chords)
+        #expect(rounds == [[], ["Em"], ["Em", "Am"]])
+        #expect(defaults.steps.first { $0.kind == .warmUp }?.chords.isEmpty ?? true)
+
+        let custom = RhythmSessionChords(single: "D", change: ["D", "A"])
+        let plan = RhythmSessionPlanner.plan(focus: focus, records: [], chords: custom)
+        #expect(plan.steps.filter(\.isFocus).map(\.chords) == [[], ["D"], ["D", "A"]])
+    }
+
+    @Test("Default and selectable chords all have diagrams")
+    func chordsHaveShapes() {
+        let defaults = RhythmLevel.allCases.flatMap { RhythmSessionChords.defaults(for: $0).stored }
+        for label in Set(defaults + RhythmSessionChords.choices) {
+            #expect(RhythmSessionChords.choices.contains(label), "\(label)")
+            #expect(ChordShapeLibrary.shape(for: label).frets.contains { $0 != nil }, "\(label)")
+        }
+    }
+
+    @Test("Session chords survive the stored round trip and reject malformed rows")
+    func chordStorage() {
+        let chords = RhythmSessionChords(single: "G", change: ["G", "C"])
+        #expect(RhythmSessionChords(stored: chords.stored) == chords)
+        #expect(RhythmSessionChords(stored: []) == nil)
+        #expect(RhythmSessionChords(stored: ["G", "C"]) == nil)
+    }
+}

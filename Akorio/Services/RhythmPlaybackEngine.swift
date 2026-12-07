@@ -12,6 +12,8 @@ import Observation
 final class RhythmPlaybackEngine {
     private(set) var isPlaying = false
     private(set) var activeStepIndex: Int?
+    /// Bars completed since `start`, so chord changes can follow the bar line.
+    private(set) var barIndex = 0
     private(set) var pattern: RhythmPattern?
     private(set) var bpm = 0
 
@@ -28,6 +30,7 @@ final class RhythmPlaybackEngine {
         isPlaying = true
         startDate = Date()
         stepCount = 0
+        barIndex = 0
         fireStep()
     }
 
@@ -60,6 +63,7 @@ final class RhythmPlaybackEngine {
         guard isPlaying, let pattern else { return }
 
         let index = stepCount % pattern.steps.count
+        barIndex = stepCount / pattern.steps.count
         activeStepIndex = index
         play(pattern.steps[index])
         lastFireDate = startDate.addingTimeInterval(Double(stepCount) * pattern.stepInterval(atBPM: bpm))
