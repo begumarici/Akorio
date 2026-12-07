@@ -38,6 +38,7 @@ struct AppDialog {
     var tone: Tone = .accent
     let title: String
     var message: String?
+    var bullets: [String] = []
     var textField: AppDialogTextField?
     let actions: [AppDialogAction]
 }
@@ -121,6 +122,25 @@ struct AppDialogHost: View {
                         .foregroundColor(AppColor.textSecondary)
                         .multilineTextAlignment(.center)
                 }
+            }
+
+            if !dialog.bullets.isEmpty {
+                VStack(alignment: .leading, spacing: 10) {
+                    ForEach(dialog.bullets, id: \.self) { bullet in
+                        HStack(alignment: .firstTextBaseline, spacing: 10) {
+                            Circle()
+                                .fill(AppColor.accent)
+                                .frame(width: 6, height: 6)
+                                .alignmentGuide(.firstTextBaseline) { $0[.bottom] - 1 }
+                                .accessibilityHidden(true)
+                            Text(bullet)
+                                .font(.akorio(14))
+                                .foregroundColor(AppColor.textSecondary)
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
+                    }
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
             }
 
             if let textField = dialog.textField {

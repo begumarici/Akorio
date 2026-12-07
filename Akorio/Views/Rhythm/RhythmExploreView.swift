@@ -64,7 +64,8 @@ struct RhythmExploreView: View {
                                 activeStepIndex: playback.pattern?.id == pattern.id ? playback.activeStepIndex : nil,
                                 isFavorite: settings.favoriteRhythmIDs.contains(pattern.id),
                                 onPlay: { playback.toggle(pattern, bpm: pattern.suggestedBPM) },
-                                onToggleFavorite: { toggleFavorite(pattern) }
+                                onToggleFavorite: { toggleFavorite(pattern) },
+                                onOpen: { viewModel.router.goToRhythmDetail(id: pattern.id) }
                             )
                         }
                     }
@@ -214,6 +215,7 @@ struct RhythmPatternRow: View {
     let isFavorite: Bool
     let onPlay: () -> Void
     let onToggleFavorite: () -> Void
+    let onOpen: () -> Void
 
     private var isPlaying: Bool { activeStepIndex != nil }
 
@@ -232,27 +234,34 @@ struct RhythmPatternRow: View {
             .buttonStyle(.plain)
             .accessibilityLabel(isPlaying ? Text("Durdur") : Text("Dinle"))
 
-            VStack(alignment: .leading, spacing: 6) {
-                Text(pattern.title)
-                    .font(.akorio(15, .bold))
-                    .foregroundColor(AppColor.textPrimary)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.75)
+            Button(action: onOpen) {
+                HStack(spacing: AppSpacing.xs) {
+                    VStack(alignment: .leading, spacing: 6) {
+                        Text(pattern.title)
+                            .font(.akorio(15, .bold))
+                            .foregroundColor(AppColor.textPrimary)
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.75)
 
-                HStack(spacing: 6) {
-                    RhythmLevelBadge(level: pattern.level)
-                    Text(pattern.meter.label)
-                        .font(.akorio(12, .semibold))
-                        .foregroundColor(AppColor.textSecondary)
-                        .padding(.horizontal, 8)
-                        .padding(.vertical, 4)
-                        .background(Capsule().fill(AppColor.track))
+                        HStack(spacing: 6) {
+                            RhythmLevelBadge(level: pattern.level)
+                            Text(pattern.meter.label)
+                                .font(.akorio(12, .semibold))
+                                .foregroundColor(AppColor.textSecondary)
+                                .padding(.horizontal, 8)
+                                .padding(.vertical, 4)
+                                .background(Capsule().fill(AppColor.track))
+                        }
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+
+                    RhythmNotationView(pattern: pattern, activeStepIndex: activeStepIndex)
+                        .frame(width: 92, height: 44)
                 }
+                .contentShape(Rectangle())
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
-
-            RhythmNotationView(pattern: pattern, activeStepIndex: activeStepIndex)
-                .frame(width: 92, height: 44)
+            .buttonStyle(.plain)
+            .accessibilityHint(Text("Ritmin ayrıntılarını açar"))
 
             Button(action: onToggleFavorite) {
                 Image(systemName: isFavorite ? "bookmark.fill" : "bookmark")

@@ -133,6 +133,16 @@
         }
       }
     },
+    "BPM · Önerilen" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BPM · Recommended"
+          }
+        }
+      }
+    },
     "Balad" : {
       "localizations" : {
         "en" : {
@@ -289,6 +299,26 @@
         }
       }
     },
+    "Kolun hiç durmasın. Soluk oklarda teli çalmadan aşağı yukarı hareket ettir." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keep your arm moving. On the faint arrows, swing down and up without hitting the strings."
+          }
+        }
+      }
+    },
+    "Nasıl çalışılır?" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "How to practice"
+          }
+        }
+      }
+    },
     "Pop" : {
       "localizations" : {
         "en" : {
@@ -319,12 +349,42 @@
         }
       }
     },
+    "Ritim kalıbı" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Strumming pattern"
+          }
+        }
+      }
+    },
+    "Ritmin ayrıntılarını açar" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opens the rhythm's details"
+          }
+        }
+      }
+    },
     "Rock" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Rock"
+          }
+        }
+      }
+    },
+    "Sayarak çal: ızgaradaki sayıları sesli söyle." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Count as you play: say the numbers in the grid out loud."
           }
         }
       }
@@ -365,6 +425,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Basic"
+          }
+        }
+      }
+    },
+    "Temiz çalabildiğin bir tempoyla başla, rahatladıkça birkaç BPM artır." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Start at a tempo you can play cleanly and add a few BPM as it gets comfortable."
           }
         }
       }
@@ -1936,6 +2006,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Meter"
+          }
+        }
+      }
+    },
+    "Önce telleri susturup sadece ritme odaklan, sonra bir akorla çal." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mute the strings first and focus on the rhythm, then play it with a chord."
           }
         }
       }

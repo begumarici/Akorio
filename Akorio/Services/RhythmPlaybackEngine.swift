@@ -17,6 +17,7 @@ final class RhythmPlaybackEngine {
 
     @ObservationIgnored private var timer: Timer?
     @ObservationIgnored private var startDate = Date()
+    @ObservationIgnored private var lastFireDate = Date()
     @ObservationIgnored private var stepCount = 0
     @ObservationIgnored private lazy var toneEngine = ToneEngine()
 
@@ -45,12 +46,14 @@ final class RhythmPlaybackEngine {
         }
     }
 
+    /// Keeps the bar position: the next step lands one new-tempo step after the last one played.
     func changeTempo(to bpm: Int) {
-        guard let pattern, isPlaying else {
-            self.bpm = bpm
-            return
-        }
-        start(pattern, bpm: bpm)
+        self.bpm = bpm
+        guard let pattern, isPlaying else { return }
+
+        let interval = pattern.stepInterval(atBPM: bpm)
+        startDate = lastFireDate.addingTimeInterval(-Double(stepCount - 1) * interval)
+        schedule(after: interval)
     }
 
     private func fireStep() {
@@ -59,10 +62,15 @@ final class RhythmPlaybackEngine {
         let index = stepCount % pattern.steps.count
         activeStepIndex = index
         play(pattern.steps[index])
+        lastFireDate = startDate.addingTimeInterval(Double(stepCount) * pattern.stepInterval(atBPM: bpm))
         stepCount += 1
+        schedule(after: pattern.stepInterval(atBPM: bpm))
+    }
 
-        // Scheduled from the start time rather than the last tick, so timer lateness never accumulates.
-        let fireDate = startDate.addingTimeInterval(Double(stepCount) * pattern.stepInterval(atBPM: bpm))
+    // Scheduled from the start time rather than the last tick, so timer lateness never accumulates.
+    private func schedule(after interval: TimeInterval) {
+        timer?.invalidate()
+        let fireDate = startDate.addingTimeInterval(Double(stepCount) * interval)
         let next = Timer(fire: fireDate, interval: 0, repeats: false) { [weak self] _ in
             self?.fireStep()
         }
