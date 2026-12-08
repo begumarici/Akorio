@@ -10,6 +10,7 @@ struct RhythmSessionView: View {
     let viewModel: AppViewModel
 
     @State private var session: RhythmSessionController
+    @Query(PracticeSession.rhythmHistory) private var rhythmSessions: [PracticeSession]
     @Environment(AppDialogCenter.self) private var dialogs
     @Environment(\.modelContext) private var modelContext
     @Environment(\.scenePhase) private var scenePhase
@@ -29,14 +30,13 @@ struct RhythmSessionView: View {
         }
         .onAppear {
             session.attach(modelContext)
-            UIApplication.shared.isIdleTimerDisabled = true
         }
+        .keepsScreenAwake(true)
         .onChange(of: scenePhase) { _, phase in
             if phase != .active { session.pause() }
         }
         .onDisappear {
             session.abandon()
-            UIApplication.shared.isIdleTimerDisabled = false
         }
     }
 
@@ -107,11 +107,19 @@ struct RhythmSessionView: View {
         let step = session.step
 
         return VStack(alignment: .leading, spacing: 6) {
-            Text(eyebrow(for: step))
-                .textCase(.uppercase)
-                .font(.akorio(12, .bold))
-                .tracking(0.6)
-                .foregroundColor(AppColor.accentText)
+            HStack(spacing: AppSpacing.xs) {
+                Text(eyebrow(for: step))
+                    .textCase(.uppercase)
+                    .font(.akorio(12, .bold))
+                    .tracking(0.6)
+                    .foregroundColor(AppColor.accentText)
+
+                Spacer(minLength: 0)
+
+                if step.isFocus {
+                    targetLabel
+                }
+            }
 
             HStack(alignment: .firstTextBaseline, spacing: AppSpacing.xs) {
                 Text(step.pattern.title)
@@ -136,6 +144,27 @@ struct RhythmSessionView: View {
                 .foregroundColor(AppColor.textSecondary)
                 .fixedSize(horizontal: false, vertical: true)
         }
+    }
+
+    private var targetLabel: some View {
+        let target = session.plan.focus.suggestedBPM
+        let isAtTarget = session.currentBPM >= target
+
+        return Group {
+            if isAtTarget {
+                Label("Hedef tempodasın", systemImage: "flag.checkered")
+            } else {
+                Text(String(format: String(localized: "Hedef %lld BPM"), target))
+            }
+        }
+        .font(.akorio(12, .semibold))
+        .foregroundColor(isAtTarget ? AppColor.textOnAccent : AppColor.textSecondary)
+        .padding(.horizontal, 8)
+        .padding(.vertical, 3)
+        .background(
+            Capsule().fill(isAtTarget ? AnyShapeStyle(AppGradient.accent) : AnyShapeStyle(AppColor.track))
+        )
+        .akorioAnimation(.easeInOut(duration: 0.25), value: isAtTarget)
     }
 
     private func eyebrow(for step: RhythmSessionStep) -> String {
@@ -195,7 +224,7 @@ struct RhythmSessionView: View {
             .buttonStyle(AppPrimaryButtonStyle())
 
             Button {
-                session.skip()
+                requestSkip()
             } label: {
                 Image(systemName: "forward.end.fill")
             }
@@ -224,8 +253,8 @@ struct RhythmSessionView: View {
                 .accessibilityAddTraits(.isHeader)
 
             Text(isLastRound
-                 ? LocalizedStringKey("Bir sonraki seansın temposu cevabına göre ayarlanır.")
-                 : LocalizedStringKey("Sonraki turun temposu cevabına göre ayarlanır."))
+                 ? LocalizedStringKey("Bir sonraki seansın temposu zorlanmana bağlı olarak ayarlanır.")
+                 : LocalizedStringKey("Sonraki turun temposu zorlanmana bağlı olarak ayarlanır."))
                 .font(.akorio(14))
                 .foregroundColor(AppColor.textSecondary)
                 .fixedSize(horizontal: false, vertical: true)
@@ -248,13 +277,13 @@ struct RhythmSessionView: View {
 
     private var summary: some View {
         let plan = session.plan
-        let reachedSuggested = session.focusBPM >= plan.focus.suggestedBPM
+        let completedStop = session.targetReached && plan.isCurrentStop
         let seconds = session.completedSeconds
 
         return VStack(spacing: AppSpacing.lg) {
             Spacer(minLength: 0)
 
-            Image(systemName: reachedSuggested ? "trophy.fill" : "checkmark")
+            Image(systemName: completedStop ? "trophy.fill" : "checkmark")
                 .font(.system(size: 38, weight: .bold))
                 .foregroundColor(AppColor.accent)
                 .frame(width: 104, height: 104)
@@ -290,27 +319,89 @@ struct RhythmSessionView: View {
                 ),
             ])
 
-            Text(reachedSuggested
-                 ? String(localized: "Önerilen tempoya ulaştın. Sonraki seansta yeni bir ritme geçeceksin.")
-                 : String(format: String(localized: "Sonraki seansta %lld BPM'den devam edeceksin."), session.focusBPM))
+            Text(summaryMessage(completedStop: completedStop))
                 .font(.akorio(14, .medium))
-                .foregroundColor(reachedSuggested ? AppColor.accentText : AppColor.textSecondary)
+                .foregroundColor(completedStop || session.targetReached ? AppColor.accentText : AppColor.textSecondary)
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
 
             Spacer(minLength: 0)
 
-            Button("Bitti") {
-                viewModel.router.closeRhythmSession()
-            }
-            .buttonStyle(AppPrimaryButtonStyle())
+            summaryActions
         }
         .padding(.horizontal, AppSpacing.screenMargin)
         .padding(.vertical, AppSpacing.sm)
         .akorioContentWidth()
     }
 
+    /// Leads on to wherever the path now stands, which is the next pattern once this one is complete.
+    private var summaryActions: some View {
+        let currentStop = RhythmSessionPlanner.plan(records: rhythmSessions.compactMap(\.rhythmRecord)).focus
+
+        return VStack(spacing: 1) {
+            Button {
+                viewModel.router.returnToRhythmExercises(openingPatternID: currentStop.id)
+            } label: {
+                HStack(spacing: 8) {
+                    Image(systemName: "play.fill")
+                    Text(String(format: String(localized: "Devam et: %@"), currentStop.title))
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.8)
+                }
+            }
+            .buttonStyle(AppPrimaryButtonStyle())
+
+            Button {
+                viewModel.router.returnToRhythmExercises()
+            } label: {
+                Text("Ritim Egzersizlerine dön")
+                    .font(.akorio(14, .semibold))
+                    .foregroundColor(AppColor.accentText)
+                    .frame(maxWidth: .infinity, minHeight: 40)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+        }
+    }
+
+    private func summaryMessage(completedStop: Bool) -> String {
+        let plan = session.plan
+        if completedStop {
+            guard let next = plan.nextStop else {
+                return String(format: String(localized: "%@ tamamlandı. Yolun sonuna ulaştın."), plan.focus.title)
+            }
+            return String(format: String(localized: "%@ tamamlandı. Sırada %@ var."), plan.focus.title, next.title)
+        }
+        if session.targetReached {
+            return String(localized: "Bu ritmi hedef tempoda çalabiliyorsun.")
+        }
+        if session.focusBPM >= plan.focus.suggestedBPM {
+            return String(localized: "Hedef tempoya ulaştın. Sonraki seansta bu tempoda zorlanmadan çalarsan ritim biter.")
+        }
+        return String(format: String(localized: "Sonraki seansta %lld BPM'den devam edeceksin."), session.focusBPM)
+    }
+
     // MARK: - Leaving
+
+    private func requestSkip() {
+        guard session.isTargetRound else {
+            session.skip()
+            return
+        }
+
+        session.pause()
+        dialogs.present(AppDialog(
+            icon: "forward.end.fill",
+            title: String(localized: "Hedef tur atlansın mı?"),
+            message: String(localized: "Hedef tempodaki turu atlarsan ritim tamamlanmamış sayılır."),
+            actions: [
+                AppDialogAction(title: String(localized: "Yine de atla"), role: .destructive) { _ in
+                    session.skip()
+                },
+                AppDialogAction(title: String(localized: "Devam Et"), role: .cancel),
+            ]
+        ))
+    }
 
     private func requestExit() {
         guard session.practicedSeconds > 0 else {

@@ -17,6 +17,38 @@
         }
       }
     },
+    "%@ tamamlandı. Sırada %@ var." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ complete. Up next: %@."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ tamamlandı. Sırada %@ var."
+          }
+        }
+      }
+    },
+    "%@ tamamlandı. Yolun sonuna ulaştın." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ complete. You've reached the end of the path."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ tamamlandı. Yolun sonuna ulaştın."
+          }
+        }
+      }
+    },
     "%@ · %lld gün" : {
       "localizations" : {
         "en" : {
@@ -29,22 +61,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@ · %2$lld gün"
-          }
-        }
-      }
-    },
-    "%lld / %lld BPM · ~%lld dk" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld / %lld BPM · ~%lld min"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld / %lld BPM · ~%lld dk"
           }
         }
       }
@@ -77,6 +93,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%lld BPM"
+          }
+        }
+      }
+    },
+    "%lld BPM · Hedef %lld · ~%lld dk" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld BPM · Target %lld · ~%lld min"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld BPM · Hedef %lld · ~%lld dk"
           }
         }
       }
@@ -257,6 +289,16 @@
         }
       }
     },
+    "Atladığın turlar temponu ve ilerlemeni etkilemez." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rounds you skip don't change your tempo or progress."
+          }
+        }
+      }
+    },
     "Açık" : {
       "localizations" : {
         "en" : {
@@ -317,12 +359,12 @@
         }
       }
     },
-    "Bir sonraki seansın temposu cevabına göre ayarlanır." : {
+    "Bir sonraki seansın temposu zorlanmana bağlı olarak ayarlanır." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Your next session's tempo is set by your answer."
+            "value" : "Your next session's tempo is set by how hard it felt."
           }
         }
       }
@@ -349,6 +391,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "No rhythms match these filters."
+          }
+        }
+      }
+    },
+    "Bu ritmi hedef tempoda çalabiliyorsun." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You can play this rhythm at its target tempo."
           }
         }
       }
@@ -393,6 +445,22 @@
         }
       }
     },
+    "Devam et: %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Continue: %@"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Devam et: %@"
+          }
+        }
+      }
+    },
     "Değişim 1" : {
       "localizations" : {
         "en" : {
@@ -433,22 +501,22 @@
         }
       }
     },
-    "Ekrandaki akoru bas ve aynı ritmi çal. Kolun hiç durmasın." : {
+    "Ekrandaki akoru bas ve ritmi çal. Çalmadığın yerlerde de elini aşağı yukarı sallamaya devam et, sadece tellere dokunma." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hold the chord on screen and play the same rhythm. Keep your arm moving."
+            "value" : "Hold the chord on screen and play the rhythm. Keep your hand moving up and down in the gaps too, just don't touch the strings."
           }
         }
       }
     },
-    "Farklı ritim kalıplarıyla çalımını geliştir, ritim duygunu güçlendir." : {
+    "Elin hiç durmasın. Soluk okların olduğu yerlerde de elini aşağı yukarı salla, sadece tellere dokunma." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Improve your playing with different strumming patterns and strengthen your sense of rhythm."
+            "value" : "Keep your hand moving. Where the arrows are faint, swing it up and down anyway, just don't touch the strings."
           }
         }
       }
@@ -459,6 +527,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Improve your playing with different strumming patterns."
+          }
+        }
+      }
+    },
+    "Farklı ritim kalıplarıyla çalış ve ritim duygunu güçlendir." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Practice different strumming patterns and strengthen your sense of rhythm."
           }
         }
       }
@@ -543,6 +621,72 @@
         }
       }
     },
+    "Hedef %lld BPM" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Target %lld BPM"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hedef %lld BPM"
+          }
+        }
+      }
+    },
+    "Hedef tempoda çal ve ritmi tamamla." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Play at the target tempo to complete the rhythm."
+          }
+        }
+      }
+    },
+    "Hedef tempodaki turu atlarsan ritim tamamlanmamış sayılır." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "If you skip the round at the target tempo, the rhythm won't count as complete."
+          }
+        }
+      }
+    },
+    "Hedef tempodasın" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "At target tempo"
+          }
+        }
+      }
+    },
+    "Hedef tempoya ulaştın. Sonraki seansta bu tempoda zorlanmadan çalarsan ritim biter." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You've reached the target tempo. Play comfortably at this tempo next session to finish the rhythm."
+          }
+        }
+      }
+    },
+    "Hedef tur atlansın mı?" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skip the target round?"
+          }
+        }
+      }
+    },
     "Henüz favori ritmin yok. Beğendiğin ritimleri kalp simgesine dokunarak favorilerine ekle." : {
       "localizations" : {
         "en" : {
@@ -553,32 +697,42 @@
         }
       }
     },
-    "Her tur bir zorluk ekler: susturulmuş teller, tek akor, akor değişimi." : {
+    "Her ritmin kendine ait hedef temposunu zorlanmadan çaldığında o ritim tamamlanır ve bir sonrakine geçersin." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Each round adds one challenge: muted strings, one chord, then chord changes."
+            "value" : "When you play a rhythm comfortably at its own target tempo, it's complete and you move on to the next one."
           }
         }
       }
     },
-    "Her turdan sonra nasıl geçtiğini seçersin, tempo buna göre ayarlanır." : {
+    "Her turda zorluk biraz artar." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "After each round you pick how it went, and the tempo adjusts to match."
+            "value" : "Each round adds one challenge."
           }
         }
       }
     },
-    "Her ölçünün başında sıradaki akora geç. Geçişte ritmi bozma." : {
+    "Her turdaki zorlanmana bağlı olarak sıradaki turun temposu ayarlanır." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Move to the next chord at the start of each bar. Keep the rhythm steady through the change."
+            "value" : "The next round's tempo is set by how hard each round felt."
+          }
+        }
+      }
+    },
+    "Her ölçünün başında ritmi bozmadan sıradaki akora geç." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Switch to the next chord at the start of each bar without breaking the rhythm."
           }
         }
       }
@@ -633,6 +787,16 @@
         }
       }
     },
+    "Ritim Egzersizlerine dön" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Back to Rhythm Exercises"
+          }
+        }
+      }
+    },
     "Ritim Metronomu" : {
       "localizations" : {
         "en" : {
@@ -659,16 +823,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Get to your saved rhythms quickly."
-          }
-        }
-      }
-    },
-    "Kolun hiç durmasın. Soluk oklarda teli çalmadan aşağı yukarı hareket ettir." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Keep your arm moving. On the faint arrows, swing down and up without hitting the strings."
           }
         }
       }
@@ -759,12 +913,12 @@
         }
       }
     },
-    "Ritme odaklanmak için kolay akorlar önerilir." : {
+    "Ritme daha rahat odaklanmak için kolay akorlar önerilir." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Easy chords are recommended so you can focus on the rhythm."
+            "value" : "Easy chords are suggested so you can focus on the rhythm more easily."
           }
         }
       }
@@ -875,12 +1029,12 @@
         }
       }
     },
-    "Sonraki turun temposu cevabına göre ayarlanır." : {
+    "Sonraki turun temposu zorlanmana bağlı olarak ayarlanır." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The next round's tempo is set by your answer."
+            "value" : "The next round's tempo is set by how hard it felt."
           }
         }
       }
@@ -955,12 +1109,12 @@
         }
       }
     },
-    "Telleri sol elinle sustur ve kolunu ritimle birlikte rahatça salla." : {
+    "Telleri sol elinle sustur ve elini ritimle birlikte salla." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mute the strings with your fretting hand and swing your arm loosely with the beat."
+            "value" : "Mute the strings with your fretting hand and move your hand along with the rhythm."
           }
         }
       }
@@ -995,18 +1149,18 @@
         }
       }
     },
-    "Tempo %lld BPM'den başlar, her turdan sonra verdiğin cevaba göre ayarlanır." : {
+    "Tempo %lld BPM'den başlar, her turdan sonra zorlanmana bağlı olarak değişir. Hedef tempo %lld BPM: bu tempoda zorlanmadan çaldığında ritim tamamlanır." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The tempo starts at %lld BPM and adjusts after each round based on your answer."
+            "value" : "The tempo starts at %lld BPM and changes after each round depending on how hard it felt. Target tempo is %lld BPM: play comfortably at this tempo to complete the rhythm."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tempo %lld BPM'den başlar, her turdan sonra verdiğin cevaba göre ayarlanır."
+            "value" : "Tempo %lld BPM'den başlar, her turdan sonra zorlanmana bağlı olarak değişir. Hedef tempo %lld BPM: bu tempoda zorlanmadan çaldığında ritim tamamlanır."
           }
         }
       }
@@ -1093,6 +1247,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Slowest first"
+          }
+        }
+      }
+    },
+    "Yine de atla" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skip anyway"
           }
         }
       }
@@ -1327,9 +1491,7 @@
         }
       }
     },
-    "·" : {
-
-    },
+    "·" : {},
     "\"%@\" silinsin mi?" : {
       "localizations" : {
         "en" : {
@@ -1491,9 +1653,7 @@
         }
       }
     },
-    "%lld/4" : {
-
-    },
+    "%lld/4" : {},
     "5" : {
       "localizations" : {
         "en" : {
@@ -2145,9 +2305,7 @@
     "BPM" : {
       "shouldTranslate" : false
     },
-    "BPM · %@" : {
-
-    },
+    "BPM · %@" : {},
     "Bu akor tipi için pozisyon henüz eklenmedi" : {
       "localizations" : {
         "en" : {
@@ -2690,16 +2848,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Recommended"
-          }
-        }
-      }
-    },
-    "Önerilen tempoya ulaştın. Sonraki seansta yeni bir ritme geçeceksin." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "You reached the suggested tempo. Your next session moves on to a new rhythm."
           }
         }
       }

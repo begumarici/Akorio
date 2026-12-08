@@ -20,7 +20,7 @@ struct RhythmExercisesView: View {
                     viewModel.router.goBack()
                 }
 
-                Text("Farklı ritim kalıplarıyla çalımını geliştir, ritim duygunu güçlendir.")
+                Text("Farklı ritim kalıplarıyla çalış ve ritim duygunu güçlendir.")
                     .font(.akorio(15))
                     .foregroundColor(AppColor.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
@@ -63,9 +63,6 @@ private struct RhythmContinueCard: View {
     let plan: RhythmSessionPlan
     let onContinue: () -> Void
 
-    private var minutes: Int { Int((Double(plan.totalSeconds) / 60).rounded()) }
-    private var progress: Double { min(Double(plan.startBPM) / Double(plan.focus.suggestedBPM), 1) }
-
     var body: some View {
         VStack(alignment: .leading, spacing: AppSpacing.sm) {
             Text("Kaldığın yerden devam et")
@@ -78,7 +75,7 @@ private struct RhythmContinueCard: View {
                 ZStack {
                     Circle().stroke(AppColor.track, lineWidth: 6)
                     Circle()
-                        .trim(from: 0, to: progress)
+                        .trim(from: 0, to: plan.targetProgress)
                         .stroke(AppColor.accent, style: StrokeStyle(lineWidth: 6, lineCap: .round))
                         .rotationEffect(.degrees(-90))
                     Text(verbatim: "\(plan.startBPM)")
@@ -96,11 +93,18 @@ private struct RhythmContinueCard: View {
                         .lineLimit(1)
                         .minimumScaleFactor(0.75)
                     Text(String(
-                        format: String(localized: "%lld / %lld BPM · ~%lld dk"),
-                        plan.startBPM, plan.focus.suggestedBPM, minutes
+                        format: String(localized: "%lld BPM · Hedef %lld · ~%lld dk"),
+                        plan.startBPM, plan.focus.suggestedBPM, plan.totalMinutes
                     ))
                     .font(.akorio(13))
                     .foregroundColor(AppColor.textSecondary)
+
+                    if plan.startsAtTarget && plan.isCurrentStop {
+                        Text("Hedef tempoda çal ve ritmi tamamla.")
+                            .font(.akorio(13, .semibold))
+                            .foregroundColor(AppColor.accentText)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
                 }
 
                 Spacer(minLength: 0)

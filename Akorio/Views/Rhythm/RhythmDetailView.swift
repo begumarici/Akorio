@@ -103,13 +103,11 @@ struct RhythmDetailView: View {
     }
 
     private func sessionSection(_ plan: RhythmSessionPlan) -> some View {
-        let minutes = Int((Double(plan.totalSeconds) / 60).rounded())
-
-        return VStack(alignment: .leading, spacing: AppSpacing.xs) {
+        VStack(alignment: .leading, spacing: AppSpacing.xs) {
             HStack {
                 RhythmSectionTitle(text: "Bu seansta")
                 Spacer()
-                Label(String(format: String(localized: "~%lld dk"), minutes), systemImage: "clock")
+                Label(String(format: String(localized: "~%lld dk"), plan.totalMinutes), systemImage: "clock")
                     .font(.akorio(13, .semibold))
                     .foregroundColor(AppColor.textSecondary)
             }
@@ -127,7 +125,10 @@ struct RhythmDetailView: View {
             }
             .appCard(padding: AppSpacing.sm)
 
-            Text(String(format: String(localized: "Tempo %lld BPM'den başlar, her turdan sonra verdiğin cevaba göre ayarlanır."), plan.startBPM))
+            Text(String(
+                format: String(localized: "Tempo %lld BPM'den başlar, her turdan sonra zorlanmana bağlı olarak değişir. Hedef tempo %lld BPM: bu tempoda zorlanmadan çaldığında ritim tamamlanır."),
+                plan.startBPM, pattern.suggestedBPM
+            ))
                 .font(.akorio(13))
                 .foregroundColor(AppColor.textSecondary)
                 .fixedSize(horizontal: false, vertical: true)

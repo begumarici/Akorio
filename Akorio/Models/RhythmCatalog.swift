@@ -35,4 +35,11 @@ enum RhythmCatalog {
     static func pattern(id: String) -> RhythmPattern? {
         patterns.first { $0.id == id }
     }
+
+    /// Steps through the catalog, wrapping around at either end.
+    static func pattern(offsetBy offset: Int, from pattern: RhythmPattern) -> RhythmPattern {
+        guard let index = patterns.firstIndex(of: pattern) else { return pattern }
+        let count = patterns.count
+        return patterns[((index + offset) % count + count) % count]
+    }
 }

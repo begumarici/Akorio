@@ -25,7 +25,6 @@ struct RhythmChordPickerSheet: View {
     @State private var chords: RhythmSessionChords
     @State private var slot: Slot = .single
     @State private var expandedGroups: Set<String>
-    @Environment(\.dismiss) private var dismiss
 
     init(chords: RhythmSessionChords, onChange: @escaping (RhythmSessionChords) -> Void) {
         self.onChange = onChange
@@ -47,19 +46,9 @@ struct RhythmChordPickerSheet: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: AppSpacing.lg) {
                     VStack(alignment: .leading, spacing: 4) {
-                        HStack {
-                            Text("Akorlar")
-                                .font(.akorio(AppTypography.Size.title, .bold))
-                                .foregroundColor(AppColor.textPrimary)
-                                .accessibilityAddTraits(.isHeader)
-                            Spacer()
-                            Button("Bitti") { dismiss() }
-                                .font(.akorio(AppTypography.Size.headline, .semibold))
-                                .foregroundColor(AppColor.accentText)
-                                .frame(minWidth: 44, minHeight: 44)
-                        }
+                        AppSheetHeader(title: "Akorlar")
 
-                        Text("Ritme odaklanmak için kolay akorlar önerilir.")
+                        Text("Ritme daha rahat odaklanmak için kolay akorlar önerilir.")
                             .font(.akorio(14))
                             .foregroundColor(AppColor.textSecondary)
                     }

@@ -217,7 +217,7 @@ extension AppDialog {
             title: String(localized: "Nasıl çalışılır?"),
             bullets: [
                 String(localized: "Sayarak çal: ızgaradaki sayıları sesli söyle."),
-                String(localized: "Kolun hiç durmasın. Soluk oklarda teli çalmadan aşağı yukarı hareket ettir."),
+                String(localized: "Elin hiç durmasın. Soluk okların olduğu yerlerde de elini aşağı yukarı salla, sadece tellere dokunma."),
                 String(localized: "Önce telleri susturup sadece ritme odaklan, sonra bir akorla çal."),
                 String(localized: "Temiz çalabildiğin bir tempoyla başla, rahatladıkça birkaç BPM artır."),
             ],
@@ -231,8 +231,10 @@ extension AppDialog {
             title: String(localized: "Seans nasıl işler?"),
             bullets: [
                 String(localized: "Kısa bir ısınmadan sonra ritmi üç turda çalışırsın."),
-                String(localized: "Her tur bir zorluk ekler: susturulmuş teller, tek akor, akor değişimi."),
-                String(localized: "Her turdan sonra nasıl geçtiğini seçersin, tempo buna göre ayarlanır."),
+                String(localized: "Her turda zorluk biraz artar."),
+                String(localized: "Her turdaki zorlanmana bağlı olarak sıradaki turun temposu ayarlanır."),
+                String(localized: "Atladığın turlar temponu ve ilerlemeni etkilemez."),
+                String(localized: "Her ritmin kendine ait hedef temposunu zorlanmadan çaldığında o ritim tamamlanır ve bir sonrakine geçersin."),
                 String(localized: "Akorları değiştirmek için listedeki akorlara dokun."),
             ],
             actions: [AppDialogAction(title: String(localized: "Anladım"))]

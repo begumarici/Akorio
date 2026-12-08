@@ -22,8 +22,8 @@ enum RhythmFocusRound: Int, CaseIterable, Hashable {
     var instruction: String {
         switch self {
         case .muted: String(localized: "Telleri sol elinle sustur, sadece sağ elin ritmine odaklan. Sayıları sesli say.")
-        case .oneChord: String(localized: "Ekrandaki akoru bas ve aynı ritmi çal. Kolun hiç durmasın.")
-        case .chordChange: String(localized: "Her ölçünün başında sıradaki akora geç. Geçişte ritmi bozma.")
+        case .oneChord: String(localized: "Ekrandaki akoru bas ve ritmi çal. Çalmadığın yerlerde de elini aşağı yukarı sallamaya devam et, sadece tellere dokunma.")
+        case .chordChange: String(localized: "Her ölçünün başında ritmi bozmadan sıradaki akora geç.")
         }
     }
 }
@@ -43,7 +43,7 @@ enum RhythmSessionStepKind: Hashable {
 
     var instruction: String {
         switch self {
-        case .warmUp: String(localized: "Telleri sol elinle sustur ve kolunu ritimle birlikte rahatça salla.")
+        case .warmUp: String(localized: "Telleri sol elinle sustur ve elini ritimle birlikte salla.")
         case .focus(let round): round.instruction
         case .review: String(localized: "Daha önce çalıştığın bu ritmi akorları değiştirerek çal, unutmaman için.")
         }
@@ -97,18 +97,15 @@ struct RhythmSessionChords: Hashable {
         }
     }
 
-    init(single: String, change: [String]) {
-        self.single = single
-        self.change = change
-    }
+    var stored: [String] { [single] + change }
+}
 
+extension RhythmSessionChords {
     /// Stored as `[single, change1, change2]`.
     init?(stored: [String]) {
         guard stored.count == 3 else { return nil }
         self.init(single: stored[0], change: Array(stored[1...]))
     }
-
-    var stored: [String] { [single] + change }
 }
 
 struct RhythmSessionStep: Hashable {
@@ -161,6 +158,8 @@ struct RhythmPracticeRecord: Equatable {
     let patternID: String
     let bpm: Int
     let completedAt: Date
+    /// A focus round was played at the suggested tempo and not rated hard.
+    var targetReached = false
 }
 
 struct RhythmSessionPlan: Hashable {
@@ -168,8 +167,20 @@ struct RhythmSessionPlan: Hashable {
     let startBPM: Int
     let chords: RhythmSessionChords
     let steps: [RhythmSessionStep]
+    /// The focus is the path's current stop, so confirming its target tempo moves the path on.
+    let isCurrentStop: Bool
+    let nextStop: RhythmPattern?
+
+    /// How far the starting tempo has climbed from a new pattern's first tempo to its suggested one.
+    var targetProgress: Double {
+        let floor = focus.suggestedBPM - RhythmSessionPlanner.firstTimeSlowdown
+        return min(max(Double(startBPM - floor) / Double(RhythmSessionPlanner.firstTimeSlowdown), 0), 1)
+    }
+
+    var startsAtTarget: Bool { startBPM >= focus.suggestedBPM }
 
     var totalSeconds: Int { steps.reduce(0) { $0 + $1.durationSeconds } }
+    var totalMinutes: Int { Int((Double(totalSeconds) / 60).rounded()) }
     var focusRoundCount: Int { steps.filter(\.isFocus).count }
 }
 
@@ -269,7 +280,16 @@ enum RhythmSessionPlanner {
             ))
         }
 
-        return RhythmSessionPlan(focus: focus, startBPM: startBPM, chords: chords, steps: steps)
+        let passedCount = passedStopCount(records: records, catalog: catalog)
+        let isCurrentStop = passedCount < catalog.count && catalog[passedCount].id == focus.id
+        return RhythmSessionPlan(
+            focus: focus,
+            startBPM: startBPM,
+            chords: chords,
+            steps: steps,
+            isCurrentStop: isCurrentStop,
+            nextStop: isCurrentStop && passedCount + 1 < catalog.count ? catalog[passedCount + 1] : nil
+        )
     }
 
     private static func focus(records: [RhythmPracticeRecord], catalog: [RhythmPattern]) -> RhythmPattern {
@@ -277,12 +297,11 @@ enum RhythmSessionPlanner {
         return passedCount < catalog.count ? catalog[passedCount] : leastRecentlyPractised(catalog, records: records)
     }
 
-    /// Replays history in order: a session moves the path on only if it was on the current stop and reached its suggested tempo.
+    /// Replays history in order: a session moves the path on only if it was on the current stop and confirmed its target tempo.
     private static func passedStopCount(records: [RhythmPracticeRecord], catalog: [RhythmPattern]) -> Int {
         var count = 0
         for record in records.sorted(by: { $0.completedAt < $1.completedAt }) where count < catalog.count {
-            let stop = catalog[count]
-            if record.patternID == stop.id, record.bpm >= stop.suggestedBPM {
+            if record.targetReached, record.patternID == catalog[count].id {
                 count += 1
             }
         }

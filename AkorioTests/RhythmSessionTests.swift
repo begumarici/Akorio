@@ -3,8 +3,13 @@ import Testing
 @testable import Akorio
 
 struct RhythmSessionTests {
-    private func record(_ id: String, bpm: Int, daysAgo: Int = 0) -> RhythmPracticeRecord {
-        RhythmPracticeRecord(patternID: id, bpm: bpm, completedAt: Date(timeIntervalSince1970: 1_000_000 - Double(daysAgo) * 86_400))
+    private func record(_ id: String, bpm: Int, daysAgo: Int = 0, targetReached: Bool = false) -> RhythmPracticeRecord {
+        RhythmPracticeRecord(
+            patternID: id,
+            bpm: bpm,
+            completedAt: Date(timeIntervalSince1970: 1_000_000 - Double(daysAgo) * 86_400),
+            targetReached: targetReached
+        )
     }
 
     @Test("A first session focuses on the first pattern, below its suggested tempo, with no warm-up or review")
@@ -16,18 +21,68 @@ struct RhythmSessionTests {
         #expect(plan.steps.map(\.kind) == [.focus(.muted), .focus(.oneChord), .focus(.chordChange)])
     }
 
-    @Test("Focus moves on once a pattern reaches its suggested tempo, and resumes from the last tempo")
+    @Test("Focus moves on once the target tempo is confirmed, and resumes from the last tempo")
     func focusProgresses() {
         let basic1 = RhythmCatalog.pattern(id: "basic-1")!
         let records = [
             record("basic-2", bpm: 60),
-            record("basic-1", bpm: basic1.suggestedBPM, daysAgo: 1),
+            record("basic-1", bpm: basic1.suggestedBPM + 5, daysAgo: 1, targetReached: true),
         ]
 
         let plan = RhythmSessionPlanner.plan(records: records)
 
         #expect(plan.focus.id == "basic-2")
         #expect(plan.startBPM == 60)
+        #expect(plan.isCurrentStop)
+        #expect(plan.nextStop?.id == "basic-3")
+    }
+
+    @Test("Climbing to the target tempo isn't enough: the stop stays until a round at that tempo is confirmed")
+    func targetNeedsConfirmation() {
+        let basic1 = RhythmCatalog.pattern(id: "basic-1")!
+        let records = [record("basic-1", bpm: basic1.suggestedBPM)]
+
+        let plan = RhythmSessionPlanner.plan(records: records)
+
+        #expect(plan.focus.id == "basic-1")
+        #expect(plan.startsAtTarget)
+        #expect(plan.targetProgress == 1)
+    }
+
+    @Test("The ring starts empty on a new pattern and fills as the starting tempo climbs")
+    func targetProgress() {
+        let basic1 = RhythmCatalog.pattern(id: "basic-1")!
+        let fresh = RhythmSessionPlanner.plan(records: [])
+        let halfway = RhythmSessionPlanner.plan(records: [record("basic-1", bpm: basic1.suggestedBPM - 10)])
+        let slowedDown = RhythmSessionPlanner.plan(records: [record("basic-1", bpm: basic1.suggestedBPM - 25)])
+
+        #expect(fresh.targetProgress == 0)
+        #expect(abs(halfway.targetProgress - 1.0 / 3) < 0.001)
+        #expect(slowedDown.targetProgress == 0)
+    }
+
+    @Test("A skipped round isn't rated: the tempo stays and the target isn't confirmed")
+    @MainActor
+    func skippedTargetRound() {
+        let basic1 = RhythmCatalog.pattern(id: "basic-1")!
+        let plan = RhythmSessionPlanner.plan(records: [record("basic-1", bpm: basic1.suggestedBPM)])
+        let session = RhythmSessionController(plan: plan)
+
+        #expect(session.isTargetRound)
+        session.skip()
+
+        #expect(session.phase == .ready)
+        #expect(session.stepIndex == 1)
+        #expect(session.focusBPM == plan.startBPM)
+        #expect(!session.targetReached)
+    }
+
+    @Test("A pattern opened off the path isn't its current stop")
+    func offPathPlan() {
+        let plan = RhythmSessionPlanner.plan(focus: RhythmCatalog.pattern(id: "pop-1")!, records: [])
+
+        #expect(!plan.isCurrentStop)
+        #expect(plan.nextStop == nil)
     }
 
     @Test("The path only moves on from its current stop, so passing a later pattern early doesn't skip it")
@@ -35,8 +90,8 @@ struct RhythmSessionTests {
         let basic1 = RhythmCatalog.pattern(id: "basic-1")!
         let ballad1 = RhythmCatalog.pattern(id: "ballad-1")!
         let records = [
-            record("basic-1", bpm: basic1.suggestedBPM),
-            record("ballad-1", bpm: ballad1.suggestedBPM, daysAgo: 1),
+            record("basic-1", bpm: basic1.suggestedBPM, targetReached: true),
+            record("ballad-1", bpm: ballad1.suggestedBPM, daysAgo: 1, targetReached: true),
         ]
 
         let path = RhythmSessionPlanner.path(records: records)
@@ -85,7 +140,7 @@ struct RhythmSessionTests {
     func allMastered() {
         let patterns = RhythmCatalog.patterns
         let records = patterns.enumerated().map { index, pattern in
-            record(pattern.id, bpm: pattern.suggestedBPM, daysAgo: patterns.count - index)
+            record(pattern.id, bpm: pattern.suggestedBPM, daysAgo: patterns.count - index, targetReached: true)
         }
 
         #expect(RhythmSessionPlanner.plan(records: records).focus.id == patterns[0].id)

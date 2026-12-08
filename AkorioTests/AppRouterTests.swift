@@ -13,6 +13,23 @@ struct AppRouterTests {
         #expect(router.path == [.settings, .saved])
     }
 
+    @Test("Ending a rhythm session returns to the hub and can open the next pattern")
+    func returnToRhythmExercises() {
+        let router = AppRouter()
+        router.goToRhythmExercises()
+        router.goToRhythmExplore()
+        router.goToRhythmDetail(id: "basic-1")
+        router.goToRhythmSession(RhythmSessionPlanner.plan(records: []))
+
+        router.returnToRhythmExercises(openingPatternID: "basic-2")
+
+        #expect(router.rhythmSession == nil)
+        #expect(router.path == [.rhythmExercises, .rhythmDetail(id: "basic-2")])
+
+        router.returnToRhythmExercises()
+        #expect(router.path == [.rhythmExercises])
+    }
+
     @Test("Going back pops one screen at a time")
     func goBackPopsOne() {
         let router = AppRouter()

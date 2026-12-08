@@ -230,7 +230,7 @@ struct RhythmPatternRow: View {
                             .lineLimit(1)
                             .minimumScaleFactor(0.75)
 
-                        Text(verbatim: "\(pattern.level.title) · \(pattern.meter.label)")
+                        Text(verbatim: pattern.levelAndMeter)
                             .font(.akorio(13))
                             .foregroundColor(AppColor.textSecondary)
                     }

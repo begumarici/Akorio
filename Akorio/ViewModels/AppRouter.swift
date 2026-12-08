@@ -64,6 +64,20 @@ final class AppRouter {
     func goToRhythmDetail(id: String) { path.append(.rhythmDetail(id: id)) }
     func goToRhythmSession(_ plan: RhythmSessionPlan) { rhythmSession = plan }
     func closeRhythmSession() { rhythmSession = nil }
+
+    /// Ends a session back on the rhythm hub, optionally with a pattern's prep screen on top.
+    func returnToRhythmExercises(openingPatternID patternID: String? = nil) {
+        rhythmSession = nil
+        selectedTab = .home
+        if let hub = path.lastIndex(of: .rhythmExercises) {
+            path.removeSubrange(path.index(after: hub)...)
+        } else {
+            path = [.rhythmExercises]
+        }
+        if let patternID {
+            path.append(.rhythmDetail(id: patternID))
+        }
+    }
     /// Opens in whichever tab asked, so back returns to where the user came from.
     func goToRhythmPlayer(patternID: String? = nil) {
         if selectedTab == .tools {

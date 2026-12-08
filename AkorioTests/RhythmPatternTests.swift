@@ -4,6 +4,16 @@ import Testing
 struct RhythmPatternTests {
     private let patterns = RhythmCatalog.patterns
 
+    @Test("Stepping through the catalog wraps around at both ends")
+    func stepWraps() {
+        let first = patterns[0]
+        let last = patterns[patterns.count - 1]
+
+        #expect(RhythmCatalog.pattern(offsetBy: 1, from: first) == patterns[1])
+        #expect(RhythmCatalog.pattern(offsetBy: -1, from: first) == last)
+        #expect(RhythmCatalog.pattern(offsetBy: 1, from: last) == first)
+    }
+
     @Test("Every pattern fills exactly one bar")
     func patternsFillOneBar() {
         for pattern in patterns {

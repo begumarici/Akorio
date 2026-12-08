@@ -26,6 +26,7 @@ final class RhythmSessionController {
     private(set) var focusBPM: Int
     private(set) var stepElapsed: TimeInterval = 0
     private(set) var completedSeconds = 0
+    private(set) var targetReached = false
 
     @ObservationIgnored private var context: ModelContext?
     @ObservationIgnored private var playStartDate: Date?
@@ -46,6 +47,8 @@ final class RhythmSessionController {
     var remainingSeconds: Int { max(0, step.durationSeconds - Int(stepElapsed.rounded(.down))) }
     var stepProgress: Double { min(1, stepElapsed / Double(step.durationSeconds)) }
     var practicedSeconds: Int { completedSeconds + Int(stepElapsed) }
+    /// A focus round at the suggested tempo; played to the end and not rated hard, it completes the pattern.
+    var isTargetRound: Bool { step.isFocus && focusBPM >= plan.focus.suggestedBPM }
     var focusRoundNumber: Int? {
         guard case .focus(let round) = step.kind else { return nil }
         return round.rawValue + 1
@@ -75,14 +78,15 @@ final class RhythmSessionController {
         phase == .playing ? pause() : start()
     }
 
-    /// Ends the step early; the time already played still counts.
+    /// Ends the step early. The time played still counts, but a skipped round isn't rated, so it can't move the tempo or complete the pattern.
     func skip() {
         guard phase != .rating, phase != .finished else { return }
-        completeStep()
+        completeStep(skipped: true)
     }
 
     func rate(_ rating: RhythmRating) {
         guard phase == .rating else { return }
+        if isTargetRound, rating != .hard { targetReached = true }
         focusBPM = RhythmSessionPlanner.nextBPM(focusBPM, after: rating)
         advance()
     }
@@ -102,13 +106,13 @@ final class RhythmSessionController {
         }
     }
 
-    private func completeStep() {
+    private func completeStep(skipped: Bool = false) {
         stopClock()
         completedSeconds += min(Int(stepElapsed), step.durationSeconds)
         stepElapsed = 0
         elapsedBeforePlay = 0
 
-        if step.isFocus {
+        if step.isFocus && !skipped {
             phase = .rating
         } else {
             advance()
@@ -144,7 +148,8 @@ final class RhythmSessionController {
             bpm: focusBPM,
             beatsPerChord: 0,
             chordLabels: [],
-            rhythmPatternID: plan.focus.id
+            rhythmPatternID: plan.focus.id,
+            rhythmTargetReached: targetReached
         ))
         try? context.save()
     }

@@ -168,6 +168,11 @@ struct RhythmPattern: Identifiable, Hashable, Sendable {
         String(localized: "\(style.title) Ritim – \(number)")
     }
 
+    /// "Başlangıç · 4/4"
+    var levelAndMeter: String {
+        "\(level.title) · \(meter.label)"
+    }
+
     var countLabels: [String] {
         subdivision.countLabels(for: meter)
     }

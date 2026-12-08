@@ -15,8 +15,8 @@ final class RhythmPlaybackEngine {
     /// Bars completed since `start`, so chord changes can follow the bar line.
     private(set) var barIndex = 0
     private(set) var pattern: RhythmPattern?
-    private(set) var bpm = 0
 
+    @ObservationIgnored private var bpm = 0
     @ObservationIgnored private var timer: Timer?
     @ObservationIgnored private var startDate = Date()
     @ObservationIgnored private var lastFireDate = Date()

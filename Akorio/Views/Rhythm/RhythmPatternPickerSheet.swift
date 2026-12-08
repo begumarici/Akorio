@@ -23,17 +23,7 @@ struct RhythmPatternPickerSheet: View {
             ScrollViewReader { proxy in
                 ScrollView {
                     VStack(alignment: .leading, spacing: AppSpacing.lg) {
-                        HStack {
-                            Text("Ritim seç")
-                                .font(.akorio(AppTypography.Size.title, .bold))
-                                .foregroundColor(AppColor.textPrimary)
-                                .accessibilityAddTraits(.isHeader)
-                            Spacer()
-                            Button("Bitti") { dismiss() }
-                                .font(.akorio(AppTypography.Size.headline, .semibold))
-                                .foregroundColor(AppColor.accentText)
-                                .frame(minWidth: 44, minHeight: 44)
-                        }
+                        AppSheetHeader(title: "Ritim seç")
 
                         if !favorites.isEmpty {
                             section(title: String(localized: "Favoriler"), patterns: favorites, idPrefix: "favorite")

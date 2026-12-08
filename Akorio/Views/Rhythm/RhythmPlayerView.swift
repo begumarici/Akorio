@@ -90,15 +90,12 @@ struct RhythmPlayerView: View {
         .onChange(of: bpm) { _, newValue in
             playback.changeTempo(to: newValue)
         }
-        .onChange(of: playback.isPlaying) { _, isPlaying in
-            UIApplication.shared.isIdleTimerDisabled = isPlaying
-        }
+        .keepsScreenAwake(playback.isPlaying)
         .onChange(of: scenePhase) { _, phase in
             if phase != .active { playback.stop() }
         }
         .onDisappear {
             playback.stop()
-            UIApplication.shared.isIdleTimerDisabled = false
         }
     }
 
@@ -142,7 +139,7 @@ struct RhythmPlayerView: View {
                             .foregroundColor(AppColor.accent)
                             .accessibilityHidden(true)
                     }
-                    Text(verbatim: "\(pattern.level.title) · \(pattern.meter.label)")
+                    Text(verbatim: pattern.levelAndMeter)
                         .font(.akorio(13))
                         .foregroundColor(AppColor.textSecondary)
                 }
@@ -160,10 +157,8 @@ struct RhythmPlayerView: View {
 
     private func stepButton(by offset: Int, icon: String, label: LocalizedStringKey) -> some View {
         Button {
-            let patterns = RhythmCatalog.patterns
-            guard let index = patterns.firstIndex(of: pattern) else { return }
             AkorioHaptics.selection(enabled: settings.hapticEnabled)
-            select(patterns[(index + offset + patterns.count) % patterns.count])
+            select(RhythmCatalog.pattern(offsetBy: offset, from: pattern))
         } label: {
             Image(systemName: icon)
                 .font(.akorio(15, .bold))
