@@ -57,15 +57,12 @@ struct MetronomeView: View {
             metronome.hapticEnabled = viewModel.settings.hapticEnabled
             metronome.sound = viewModel.settings.metronomeSound
         }
-        .onChange(of: metronome.isPlaying) { _, isPlaying in
-            UIApplication.shared.isIdleTimerDisabled = isPlaying
-        }
+        .keepsScreenAwake(metronome.isPlaying)
         .onChange(of: scenePhase) { _, phase in
             if phase != .active { metronome.stop() }
         }
         .onDisappear {
             metronome.stop()
-            UIApplication.shared.isIdleTimerDisabled = false
         }
     }
 
