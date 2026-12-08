@@ -6,6 +6,12 @@
 import Foundation
 import Observation
 
+/// One-time explanations that open by themselves only until the user has seen them.
+enum AppTip: String, Hashable {
+    case rhythmPlayer
+    case rhythmSession
+}
+
 /// The user's app-wide preferences. Values are mirrored here so screens can
 /// read them before the database is ready (previews, tests); every change
 /// is written straight through to the attached `AppSettings` row.
@@ -20,6 +26,7 @@ final class SettingsStore {
     private(set) var favoriteRhythmIDs: Set<String> = []
     /// `nil` until the user picks their own; sessions then use each level's defaults.
     private(set) var rhythmSessionChords: RhythmSessionChords?
+    private(set) var seenTips: Set<AppTip> = []
 
     @ObservationIgnored private var record: AppSettings?
 
@@ -33,6 +40,12 @@ final class SettingsStore {
         dailyGoalMinutes = record.dailyGoalMinutes
         favoriteRhythmIDs = Set(record.favoriteRhythmIDs)
         rhythmSessionChords = RhythmSessionChords(stored: record.rhythmSessionChords)
+        seenTips = Set(record.seenTipIDs.compactMap { AppTip(rawValue: $0) })
+    }
+
+    func markTipSeen(_ tip: AppTip) {
+        seenTips.insert(tip)
+        record?.seenTipIDs = seenTips.map(\.rawValue).sorted()
     }
 
     func selectRhythmSessionChords(_ chords: RhythmSessionChords) {

@@ -17,22 +17,6 @@
         }
       }
     },
-    "%@ · %lld BPM'den başla" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ · start at %lld BPM"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ · %lld BPM'den başla"
-          }
-        }
-      }
-    },
     "%@ · %lld gün" : {
       "localizations" : {
         "en" : {
@@ -45,6 +29,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@ · %2$lld gün"
+          }
+        }
+      }
+    },
+    "%lld / %lld BPM · ~%lld dk" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld / %lld BPM · ~%lld min"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld / %lld BPM · ~%lld dk"
           }
         }
       }
@@ -139,22 +139,6 @@
         }
       }
     },
-    "%lld tur" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld rounds"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld tur"
-          }
-        }
-      }
-    },
     "/ %lld Dakika" : {
       "localizations" : {
         "en" : {
@@ -243,12 +227,32 @@
         }
       }
     },
+    "Akorları değiştirmek için listedeki akorlara dokun." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tap the chords in the list to change them."
+          }
+        }
+      }
+    },
     "Akustik" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Acoustic"
+          }
+        }
+      }
+    },
+    "Anladım" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Got it"
           }
         }
       }
@@ -299,6 +303,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Pick a strumming pattern and let it play along at any tempo."
+          }
+        }
+      }
+    },
+    "Bir ritim seç, kendi temponla çal." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pick a rhythm and play at your own tempo."
           }
         }
       }
@@ -365,6 +379,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Play this rhythm you practised before, switching chords, so it sticks."
+          }
+        }
+      }
+    },
+    "Devam et" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Continue"
           }
         }
       }
@@ -459,6 +483,16 @@
         }
       }
     },
+    "Favoriler" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Favourites"
+          }
+        }
+      }
+    },
     "Favorilerden çıkar" : {
       "localizations" : {
         "en" : {
@@ -499,16 +533,6 @@
         }
       }
     },
-    "Günün Seansı" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Today's Session"
-          }
-        }
-      }
-    },
     "Hangi tur için?" : {
       "localizations" : {
         "en" : {
@@ -519,12 +543,32 @@
         }
       }
     },
-    "Henüz favori ritmin yok. Beğendiğin ritimleri yer imi simgesine dokunarak kaydet." : {
+    "Henüz favori ritmin yok. Beğendiğin ritimleri kalp simgesine dokunarak favorilerine ekle." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No favourite rhythms yet. Tap the bookmark on a rhythm you like to save it."
+            "value" : "No favourite rhythms yet. Tap the heart on a rhythm you like to add it to your favourites."
+          }
+        }
+      }
+    },
+    "Her tur bir zorluk ekler: susturulmuş teller, tek akor, akor değişimi." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Each round adds one challenge: muted strings, one chord, then chord changes."
+          }
+        }
+      }
+    },
+    "Her turdan sonra nasıl geçtiğini seçersin, tempo buna göre ayarlanır." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "After each round you pick how it went, and the tempo adjusts to match."
           }
         }
       }
@@ -549,12 +593,42 @@
         }
       }
     },
+    "Kaldığın yerden devam et" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pick up where you left off"
+          }
+        }
+      }
+    },
     "Kapalı" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Collapsed"
+          }
+        }
+      }
+    },
+    "Kilitli" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Locked"
+          }
+        }
+      }
+    },
+    "Kısa bir ısınmadan sonra ritmi üç turda çalışırsın." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "After a short warm-up you practise the rhythm in three rounds."
           }
         }
       }
@@ -725,12 +799,12 @@
         }
       }
     },
-    "Seans bitirilsin mi?" : {
+    "Seans nasıl işler?" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "End the session?"
+            "value" : "How does the session work?"
           }
         }
       }
@@ -755,12 +829,12 @@
         }
       }
     },
-    "Seansı Bitir" : {
+    "Seanstan çıkılsın mı?" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "End Session"
+            "value" : "Leave the session?"
           }
         }
       }
@@ -771,6 +845,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Play freely"
+          }
+        }
+      }
+    },
+    "Sonraki ritim" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Next rhythm"
           }
         }
       }
@@ -827,6 +911,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sort:"
+          }
+        }
+      }
+    },
+    "Tamamlandı" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Completed"
           }
         }
       }
@@ -983,12 +1077,32 @@
         }
       }
     },
+    "Yarım kalan seans kaydedilmez ve seriye sayılmaz." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "An unfinished session isn't saved and doesn't count towards your streak."
+          }
+        }
+      }
+    },
     "Yavaştan hızlıya" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Slowest first"
+          }
+        }
+      }
+    },
+    "Yolun" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your path"
           }
         }
       }
@@ -2530,6 +2644,16 @@
         }
       }
     },
+    "Çık" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Leave"
+          }
+        }
+      }
+    },
     "Ölçü" : {
       "localizations" : {
         "en" : {
@@ -2546,6 +2670,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mute the strings first and focus on the rhythm, then play it with a chord."
+          }
+        }
+      }
+    },
+    "Önceki ritim" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Previous rhythm"
           }
         }
       }
@@ -3830,12 +3964,12 @@
         }
       }
     },
-    "Şimdiye kadar çalıştığın süre kaydedilir." : {
+    "Şu an burada" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The time you've practised so far will be saved."
+            "value" : "You are here"
           }
         }
       }

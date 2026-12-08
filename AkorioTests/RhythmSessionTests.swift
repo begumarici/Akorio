@@ -30,6 +30,26 @@ struct RhythmSessionTests {
         #expect(plan.startBPM == 60)
     }
 
+    @Test("The path only moves on from its current stop, so passing a later pattern early doesn't skip it")
+    func pathStates() {
+        let basic1 = RhythmCatalog.pattern(id: "basic-1")!
+        let ballad1 = RhythmCatalog.pattern(id: "ballad-1")!
+        let records = [
+            record("basic-1", bpm: basic1.suggestedBPM),
+            record("ballad-1", bpm: ballad1.suggestedBPM, daysAgo: 1),
+        ]
+
+        let path = RhythmSessionPlanner.path(records: records)
+        let state = Dictionary(uniqueKeysWithValues: path.map { ($0.id, $0.state) })
+
+        #expect(path.map(\.id) == RhythmCatalog.patterns.map(\.id))
+        #expect(state["basic-1"] == .passed)
+        #expect(state["basic-2"] == .current)
+        #expect(state["ballad-1"] == .upcoming)
+        #expect(path.filter { $0.state == .current }.count == 1)
+        #expect(RhythmSessionPlanner.plan(records: records).focus.id == "basic-2")
+    }
+
     @Test("Warm-up uses plain strums and review brings back the latest other pattern")
     func warmUpAndReview() {
         let records = [
@@ -63,11 +83,13 @@ struct RhythmSessionTests {
 
     @Test("Once every pattern is mastered, the longest-unpractised one comes back")
     func allMastered() {
-        let records = RhythmCatalog.patterns.enumerated().map { index, pattern in
-            record(pattern.id, bpm: pattern.suggestedBPM, daysAgo: index == 4 ? 30 : 1)
+        let patterns = RhythmCatalog.patterns
+        let records = patterns.enumerated().map { index, pattern in
+            record(pattern.id, bpm: pattern.suggestedBPM, daysAgo: patterns.count - index)
         }
 
-        #expect(RhythmSessionPlanner.plan(records: records).focus.id == RhythmCatalog.patterns[4].id)
+        #expect(RhythmSessionPlanner.plan(records: records).focus.id == patterns[0].id)
+        #expect(RhythmSessionPlanner.path(records: records).filter { $0.state == .upcoming }.isEmpty)
     }
 
     @Test("Chord rounds carry the level's default chords, or the user's own when set")

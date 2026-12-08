@@ -5,31 +5,6 @@
 
 import SwiftUI
 
-struct RhythmLevelBadge: View {
-    let level: RhythmLevel
-
-    private var barValue: Double {
-        switch level {
-        case .beginner: 0.33
-        case .intermediate: 0.66
-        case .advanced: 1
-        }
-    }
-
-    var body: some View {
-        HStack(spacing: 4) {
-            Image(systemName: "cellularbars", variableValue: barValue)
-                .font(.akorio(10, .bold))
-            Text(level.title)
-                .font(.akorio(12, .semibold))
-        }
-        .foregroundColor(AppColor.accentText)
-        .padding(.horizontal, 8)
-        .padding(.vertical, 4)
-        .background(Capsule().fill(AppColor.accentSoft))
-    }
-}
-
 /// Strokes over a beat ruler: long ticks on beats, short ticks on subdivisions.
 struct RhythmNotationView: View {
     let pattern: RhythmPattern
@@ -46,7 +21,7 @@ struct RhythmNotationView: View {
                 HStack(spacing: 0) {
                     ForEach(Array(pattern.steps.enumerated()), id: \.offset) { index, step in
                         glyph(for: step)
-                            .font(.akorioFixed(glyphSize, step.isAccented ? .heavy : .semibold))
+                            .font(.system(size: glyphSize, weight: .bold))
                             .foregroundColor(index == activeStepIndex ? AppColor.accent : AppColor.textPrimary)
                             .frame(width: stepWidth)
                     }
@@ -100,19 +75,6 @@ struct RhythmSectionTitle: View {
     }
 }
 
-struct RhythmTagChip: View {
-    let text: String
-
-    var body: some View {
-        Text(text)
-            .font(.akorio(12, .semibold))
-            .foregroundColor(AppColor.textSecondary)
-            .padding(.horizontal, 8)
-            .padding(.vertical, 4)
-            .background(Capsule().fill(AppColor.track))
-    }
-}
-
 /// The stroke to play right now, large enough to follow from a music stand.
 struct RhythmCurrentStroke: View {
     let pattern: RhythmPattern
@@ -125,7 +87,7 @@ struct RhythmCurrentStroke: View {
 
         VStack(spacing: AppSpacing.xs) {
             RhythmStrokeGlyph(stroke: step.stroke, restDirection: restDirection(at: index))
-                .font(.akorioFixed(88, step.isAccented ? .heavy : .bold))
+                .font(.system(size: 88, weight: .bold))
                 .foregroundColor(
                     !isPlaying ? AppColor.textTertiary.opacity(0.5)
                         : step.stroke == .rest ? AppColor.textTertiary.opacity(0.4)
@@ -186,7 +148,7 @@ struct RhythmStepGrid: View {
 
                 VStack(spacing: AppSpacing.xs) {
                     RhythmStrokeGlyph(stroke: step.stroke, restDirection: stepsPerBeat > 1 ? (index % 2 == 0 ? .down : .up) : nil)
-                        .font(.akorioFixed(glyphSize, step.isAccented ? .heavy : .semibold))
+                        .font(.system(size: glyphSize, weight: .bold))
                         .foregroundColor(glyphColor(step, isActive: isActive))
                         .frame(height: 30)
 
@@ -215,6 +177,25 @@ struct RhythmStepGrid: View {
     }
 }
 
+/// Plays a pattern as a preview; the waves animate while it sounds.
+struct RhythmListenButton: View {
+    let isPlaying: Bool
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            Image(systemName: isPlaying ? "speaker.wave.2.fill" : "speaker.wave.2")
+                .font(.akorio(16, .semibold))
+                .symbolEffect(.variableColor.iterative, isActive: isPlaying)
+                .foregroundColor(isPlaying ? AppColor.accent : AppColor.textSecondary)
+                .frame(width: 32, height: 32)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(isPlaying ? Text("Durdur") : Text("Dinle"))
+    }
+}
+
 private extension RhythmPattern {
     var spokenNotation: String {
         steps.compactMap { step -> String? in
@@ -226,5 +207,35 @@ private extension RhythmPattern {
             }
         }
         .joined(separator: ", ")
+    }
+}
+
+extension AppDialog {
+    static var rhythmPlayerTips: AppDialog {
+        AppDialog(
+            icon: "lightbulb",
+            title: String(localized: "Nasıl çalışılır?"),
+            bullets: [
+                String(localized: "Sayarak çal: ızgaradaki sayıları sesli söyle."),
+                String(localized: "Kolun hiç durmasın. Soluk oklarda teli çalmadan aşağı yukarı hareket ettir."),
+                String(localized: "Önce telleri susturup sadece ritme odaklan, sonra bir akorla çal."),
+                String(localized: "Temiz çalabildiğin bir tempoyla başla, rahatladıkça birkaç BPM artır."),
+            ],
+            actions: [AppDialogAction(title: String(localized: "Anladım"))]
+        )
+    }
+
+    static var rhythmSessionTips: AppDialog {
+        AppDialog(
+            icon: "list.bullet.clipboard",
+            title: String(localized: "Seans nasıl işler?"),
+            bullets: [
+                String(localized: "Kısa bir ısınmadan sonra ritmi üç turda çalışırsın."),
+                String(localized: "Her tur bir zorluk ekler: susturulmuş teller, tek akor, akor değişimi."),
+                String(localized: "Her turdan sonra nasıl geçtiğini seçersin, tempo buna göre ayarlanır."),
+                String(localized: "Akorları değiştirmek için listedeki akorlara dokun."),
+            ],
+            actions: [AppDialogAction(title: String(localized: "Anladım"))]
+        )
     }
 }

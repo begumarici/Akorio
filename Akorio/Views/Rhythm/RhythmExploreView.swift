@@ -26,7 +26,7 @@ struct RhythmExploreView: View {
         let patterns = patterns
 
         ScrollView {
-            VStack(alignment: .leading, spacing: AppSpacing.md) {
+            VStack(alignment: .leading, spacing: AppSpacing.lg) {
                 AppNavHeader(
                     title: filter.favoritesOnly
                         ? String(localized: "Favori Ritimlerim")
@@ -85,7 +85,7 @@ struct RhythmExploreView: View {
 
     private var filterBar: some View {
         HStack(spacing: AppSpacing.xs) {
-            RhythmFilterMenu(icon: "cellularbars", title: "Zorluk", value: filter.level?.title) {
+            RhythmFilterMenu(icon: "gauge.with.dots.needle.33percent", title: "Zorluk", value: filter.level?.title) {
                 Picker("Zorluk", selection: $filter.level) {
                     Text("Tümü").tag(RhythmLevel?.none)
                     ForEach(RhythmLevel.allCases, id: \.self) { Text($0.title).tag(Optional($0)) }
@@ -136,12 +136,12 @@ struct RhythmExploreView: View {
     @ViewBuilder
     private var emptyState: some View {
         VStack(spacing: AppSpacing.sm) {
-            Image(systemName: filter.favoritesOnly && !filter.isFiltering ? "bookmark" : "line.3.horizontal.decrease")
+            Image(systemName: filter.favoritesOnly && !filter.isFiltering ? "heart" : "line.3.horizontal.decrease")
                 .font(.akorio(28, .semibold))
                 .foregroundColor(AppColor.accent)
 
             if filter.favoritesOnly && !filter.isFiltering {
-                Text("Henüz favori ritmin yok. Beğendiğin ritimleri yer imi simgesine dokunarak kaydet.")
+                Text("Henüz favori ritmin yok. Beğendiğin ritimleri kalp simgesine dokunarak favorilerine ekle.")
             } else {
                 Text("Bu filtrelere uyan ritim yok.")
                 Button("Filtreleri temizle") {
@@ -220,59 +220,43 @@ struct RhythmPatternRow: View {
     private var isPlaying: Bool { activeStepIndex != nil }
 
     var body: some View {
-        HStack(spacing: AppSpacing.xs) {
-            Button(action: onPlay) {
-                Image(systemName: isPlaying ? "stop.fill" : "play.fill")
-                    .font(.akorio(18, .bold))
-                    .foregroundColor(AppColor.textOnAccent)
-                    .frame(width: 44, height: 44)
-                    .background(
-                        RoundedRectangle(cornerRadius: AppRadius.small, style: .continuous)
-                            .fill(AppGradient.accent)
-                    )
-            }
-            .buttonStyle(.plain)
-            .accessibilityLabel(isPlaying ? Text("Durdur") : Text("Dinle"))
-
+        HStack(spacing: AppSpacing.sm) {
             Button(action: onOpen) {
-                HStack(spacing: AppSpacing.xs) {
-                    VStack(alignment: .leading, spacing: 6) {
+                HStack(spacing: AppSpacing.sm) {
+                    VStack(alignment: .leading, spacing: 4) {
                         Text(pattern.title)
-                            .font(.akorio(15, .bold))
+                            .font(.akorio(16, .semibold))
                             .foregroundColor(AppColor.textPrimary)
                             .lineLimit(1)
                             .minimumScaleFactor(0.75)
 
-                        HStack(spacing: 6) {
-                            RhythmLevelBadge(level: pattern.level)
-                            Text(pattern.meter.label)
-                                .font(.akorio(12, .semibold))
-                                .foregroundColor(AppColor.textSecondary)
-                                .padding(.horizontal, 8)
-                                .padding(.vertical, 4)
-                                .background(Capsule().fill(AppColor.track))
-                        }
+                        Text(verbatim: "\(pattern.level.title) · \(pattern.meter.label)")
+                            .font(.akorio(13))
+                            .foregroundColor(AppColor.textSecondary)
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
 
                     RhythmNotationView(pattern: pattern, activeStepIndex: activeStepIndex)
-                        .frame(width: 92, height: 44)
+                        .frame(width: 92, height: 40)
                 }
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
             .accessibilityHint(Text("Ritmin ayrıntılarını açar"))
 
+            RhythmListenButton(isPlaying: isPlaying, action: onPlay)
+
             Button(action: onToggleFavorite) {
-                Image(systemName: isFavorite ? "bookmark.fill" : "bookmark")
-                    .font(.akorio(18, .semibold))
-                    .foregroundColor(isFavorite ? AppColor.accent : AppColor.textSecondary)
+                Image(systemName: isFavorite ? "heart.fill" : "heart")
+                    .font(.akorio(16, .semibold))
+                    .foregroundColor(isFavorite ? AppColor.accent : AppColor.textTertiary)
                     .frame(width: 28, height: 44)
                     .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
             .accessibilityLabel(isFavorite ? Text("Favorilerden çıkar") : Text("Favorilere ekle"))
         }
+        .padding(.leading, AppSpacing.xs)
         .appCard(padding: AppSpacing.sm)
     }
 }

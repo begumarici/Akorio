@@ -173,6 +173,15 @@ struct RhythmSessionPlan: Hashable {
     var focusRoundCount: Int { steps.filter(\.isFocus).count }
 }
 
+struct RhythmPathStop: Identifiable, Equatable {
+    enum State { case passed, current, upcoming }
+
+    let pattern: RhythmPattern
+    let state: State
+
+    var id: String { pattern.id }
+}
+
 enum RhythmSessionPlanner {
     static let tempoStep = 5
     static let bpmRange = 40...200
@@ -182,18 +191,32 @@ enum RhythmSessionPlanner {
     /// A new pattern starts this far below its suggested tempo.
     static let firstTimeSlowdown = 15
 
-    /// Focus: the first pattern not yet played at its suggested tempo, else the longest-unpractised one.
+    /// Focus: the current stop on the path, else (path finished) the longest-unpractised pattern.
     static func plan(
         records: [RhythmPracticeRecord],
         chords: RhythmSessionChords? = nil,
         catalog: [RhythmPattern] = RhythmCatalog.patterns
     ) -> RhythmSessionPlan {
-        let lastBPM = lastBPMByPattern(records)
-        let bestBPM = records.reduce(into: [String: Int]()) { $0[$1.patternID] = max($0[$1.patternID] ?? 0, $1.bpm) }
+        plan(focus: focus(records: records, catalog: catalog), records: records, chords: chords, catalog: catalog)
+    }
 
-        let focus = catalog.first { (bestBPM[$0.id] ?? 0) < $0.suggestedBPM }
-            ?? leastRecentlyPractised(catalog, records: records)
-        return plan(focus: focus, records: records, chords: chords, lastBPM: lastBPM, catalog: catalog)
+    /// Patterns in catalog order; only the current stop can be passed, so practice elsewhere never skips ahead.
+    static func path(
+        records: [RhythmPracticeRecord],
+        catalog: [RhythmPattern] = RhythmCatalog.patterns
+    ) -> [RhythmPathStop] {
+        let passedCount = passedStopCount(records: records, catalog: catalog)
+        let current = focus(records: records, catalog: catalog)
+        return catalog.enumerated().map { index, pattern in
+            let state: RhythmPathStop.State = if pattern.id == current.id {
+                .current
+            } else if index < passedCount {
+                .passed
+            } else {
+                .upcoming
+            }
+            return RhythmPathStop(pattern: pattern, state: state)
+        }
     }
 
     static func plan(
@@ -247,6 +270,23 @@ enum RhythmSessionPlanner {
         }
 
         return RhythmSessionPlan(focus: focus, startBPM: startBPM, chords: chords, steps: steps)
+    }
+
+    private static func focus(records: [RhythmPracticeRecord], catalog: [RhythmPattern]) -> RhythmPattern {
+        let passedCount = passedStopCount(records: records, catalog: catalog)
+        return passedCount < catalog.count ? catalog[passedCount] : leastRecentlyPractised(catalog, records: records)
+    }
+
+    /// Replays history in order: a session moves the path on only if it was on the current stop and reached its suggested tempo.
+    private static func passedStopCount(records: [RhythmPracticeRecord], catalog: [RhythmPattern]) -> Int {
+        var count = 0
+        for record in records.sorted(by: { $0.completedAt < $1.completedAt }) where count < catalog.count {
+            let stop = catalog[count]
+            if record.patternID == stop.id, record.bpm >= stop.suggestedBPM {
+                count += 1
+            }
+        }
+        return count
     }
 
     private static func lastBPMByPattern(_ records: [RhythmPracticeRecord]) -> [String: Int] {

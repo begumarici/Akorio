@@ -216,3 +216,18 @@ private struct AppDialogButtonStyle: ButtonStyle {
         }
     }
 }
+
+// MARK: - One-time tips
+
+extension View {
+    /// Shows `dialog` the first time this screen opens, then never by itself again.
+    func appTip(_ tip: AppTip, settings: SettingsStore, dialogs: AppDialogCenter, dialog: @escaping () -> AppDialog) -> some View {
+        task {
+            guard !settings.seenTips.contains(tip) else { return }
+            // Wait for the push animation so the popup doesn't appear over the previous screen.
+            guard (try? await Task.sleep(for: .milliseconds(350))) != nil else { return }
+            settings.markTipSeen(tip)
+            dialogs.present(dialog())
+        }
+    }
+}

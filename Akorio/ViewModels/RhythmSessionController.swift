@@ -31,7 +31,6 @@ final class RhythmSessionController {
     @ObservationIgnored private var playStartDate: Date?
     @ObservationIgnored private var elapsedBeforePlay: TimeInterval = 0
     @ObservationIgnored private var ticker: Timer?
-    @ObservationIgnored private var isRecorded = false
 
     init(plan: RhythmSessionPlan) {
         self.plan = plan
@@ -88,12 +87,9 @@ final class RhythmSessionController {
         advance()
     }
 
-    /// Saves what was played when leaving before the end.
+    /// Leaving before the end saves nothing, so an unfinished session never counts towards the streak.
     func abandon() {
         stopClock()
-        if phase != .rating { completedSeconds += Int(stepElapsed) }
-        stepElapsed = 0
-        record()
     }
 
     // MARK: - Steps
@@ -141,8 +137,7 @@ final class RhythmSessionController {
     }
 
     private func record() {
-        guard !isRecorded, completedSeconds > 0, let context else { return }
-        isRecorded = true
+        guard completedSeconds > 0, let context else { return }
         context.insert(PracticeSession(
             durationSeconds: completedSeconds,
             chordTransitionCount: 0,

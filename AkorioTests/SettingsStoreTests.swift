@@ -123,4 +123,20 @@ struct SettingsStoreTests {
         reloaded.attach(record)
         #expect(reloaded.rhythmSessionChords == RhythmSessionChords(single: "D", change: ["D", "A"]))
     }
+
+    @Test("Seen tips are written through to the row and read back")
+    func seenTipsWriteThrough() throws {
+        let context = try makeContext()
+        let record = AppSettings.fetchOrCreate(in: context)
+        let store = SettingsStore()
+        store.attach(record)
+        #expect(store.seenTips.isEmpty)
+
+        store.markTipSeen(.rhythmSession)
+        #expect(record.seenTipIDs == ["rhythmSession"])
+
+        let reloaded = SettingsStore()
+        reloaded.attach(record)
+        #expect(reloaded.seenTips == [.rhythmSession])
+    }
 }

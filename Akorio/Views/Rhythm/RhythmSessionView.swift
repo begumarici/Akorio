@@ -301,7 +301,7 @@ struct RhythmSessionView: View {
             Spacer(minLength: 0)
 
             Button("Bitti") {
-                viewModel.router.goBack()
+                viewModel.router.closeRhythmSession()
             }
             .buttonStyle(AppPrimaryButtonStyle())
         }
@@ -314,18 +314,18 @@ struct RhythmSessionView: View {
 
     private func requestExit() {
         guard session.practicedSeconds > 0 else {
-            viewModel.router.goBack()
+            viewModel.router.closeRhythmSession()
             return
         }
 
         session.pause()
         dialogs.present(AppDialog(
             icon: "flag.checkered",
-            title: String(localized: "Seans bitirilsin mi?"),
-            message: String(localized: "Şimdiye kadar çalıştığın süre kaydedilir."),
+            title: String(localized: "Seanstan çıkılsın mı?"),
+            message: String(localized: "Yarım kalan seans kaydedilmez ve seriye sayılmaz."),
             actions: [
-                AppDialogAction(title: String(localized: "Seansı Bitir")) { _ in
-                    viewModel.router.goBack()
+                AppDialogAction(title: String(localized: "Çık"), role: .destructive) { _ in
+                    viewModel.router.closeRhythmSession()
                 },
                 AppDialogAction(title: String(localized: "Devam Et"), role: .cancel),
             ]

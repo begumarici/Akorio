@@ -11,9 +11,7 @@ struct RhythmExercisesView: View {
 
     @Query(PracticeSession.rhythmHistory) private var rhythmSessions: [PracticeSession]
 
-    private var plan: RhythmSessionPlan {
-        RhythmSessionPlanner.plan(records: rhythmSessions.compactMap(\.rhythmRecord))
-    }
+    private var records: [RhythmPracticeRecord] { rhythmSessions.compactMap(\.rhythmRecord) }
 
     var body: some View {
         ScrollView {
@@ -27,8 +25,14 @@ struct RhythmExercisesView: View {
                     .foregroundColor(AppColor.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
 
-                RhythmDailySessionCard(plan: plan) {
-                    viewModel.router.goToRhythmSession(plan)
+                let history = records
+                let plan = RhythmSessionPlanner.plan(records: history)
+                RhythmContinueCard(plan: plan) {
+                    viewModel.router.goToRhythmDetail(id: plan.focus.id)
+                }
+
+                RhythmPathStrip(stops: RhythmSessionPlanner.path(records: history)) { pattern in
+                    viewModel.router.goToRhythmDetail(id: pattern.id)
                 }
 
                 RhythmHubCard(
@@ -55,65 +59,182 @@ struct RhythmExercisesView: View {
     }
 }
 
-private struct RhythmDailySessionCard: View {
+private struct RhythmContinueCard: View {
     let plan: RhythmSessionPlan
-    let onStart: () -> Void
+    let onContinue: () -> Void
 
     private var minutes: Int { Int((Double(plan.totalSeconds) / 60).rounded()) }
-
-    private var contents: String {
-        let hasWarmUp = plan.steps.contains { $0.kind == .warmUp }
-        let hasReview = plan.steps.contains { $0.kind == .review }
-        let rounds = String(format: String(localized: "%lld tur"), plan.focusRoundCount)
-        let parts = [hasWarmUp ? String(localized: "Isınma") : nil, rounds, hasReview ? String(localized: "Tekrar") : nil]
-        return parts.compactMap { $0 }.joined(separator: " · ")
-    }
+    private var progress: Double { min(Double(plan.startBPM) / Double(plan.focus.suggestedBPM), 1) }
 
     var body: some View {
         VStack(alignment: .leading, spacing: AppSpacing.sm) {
-            HStack {
-                Text("Günün Seansı")
-                    .textCase(.uppercase)
-                    .font(.akorio(12, .bold))
-                    .tracking(0.6)
-                    .foregroundColor(AppColor.accentText)
-                Spacer()
-                Label(String(format: String(localized: "~%lld dk"), minutes), systemImage: "clock")
-                    .font(.akorio(13, .semibold))
-                    .foregroundColor(AppColor.textSecondary)
-            }
+            Text("Kaldığın yerden devam et")
+                .textCase(.uppercase)
+                .font(.akorio(12, .bold))
+                .tracking(0.6)
+                .foregroundColor(AppColor.accentText)
 
-            HStack(alignment: .center, spacing: AppSpacing.sm) {
-                VStack(alignment: .leading, spacing: 6) {
+            HStack(spacing: 14) {
+                ZStack {
+                    Circle().stroke(AppColor.track, lineWidth: 6)
+                    Circle()
+                        .trim(from: 0, to: progress)
+                        .stroke(AppColor.accent, style: StrokeStyle(lineWidth: 6, lineCap: .round))
+                        .rotationEffect(.degrees(-90))
+                    Text(verbatim: "\(plan.startBPM)")
+                        .font(.akorio(15, .bold))
+                        .foregroundColor(AppColor.textPrimary)
+                        .monospacedDigit()
+                }
+                .frame(width: 58, height: 58)
+                .accessibilityHidden(true)
+
+                VStack(alignment: .leading, spacing: 4) {
                     Text(plan.focus.title)
-                        .font(.akorio(20, .bold))
+                        .font(.akorio(19, .bold))
                         .foregroundColor(AppColor.textPrimary)
                         .lineLimit(1)
                         .minimumScaleFactor(0.75)
-                    RhythmLevelBadge(level: plan.focus.level)
+                    Text(String(
+                        format: String(localized: "%lld / %lld BPM · ~%lld dk"),
+                        plan.startBPM, plan.focus.suggestedBPM, minutes
+                    ))
+                    .font(.akorio(13))
+                    .foregroundColor(AppColor.textSecondary)
                 }
 
-                Spacer(minLength: AppSpacing.xs)
-
-                RhythmNotationView(pattern: plan.focus)
-                    .frame(width: 110, height: 44)
+                Spacer(minLength: 0)
             }
 
-            Text(String(format: String(localized: "%@ · %lld BPM'den başla"), contents, plan.startBPM))
-                .font(.akorio(13))
-                .foregroundColor(AppColor.textSecondary)
-                .fixedSize(horizontal: false, vertical: true)
-
-            Button(action: onStart) {
+            Button(action: onContinue) {
                 HStack(spacing: 8) {
                     Image(systemName: "play.fill")
-                    Text("Seansa Başla")
+                    Text("Devam et")
                 }
             }
             .buttonStyle(AppPrimaryButtonStyle())
             .padding(.top, AppSpacing.xxs)
         }
         .appCard()
+    }
+}
+
+private struct RhythmPathStrip: View {
+    let stops: [RhythmPathStop]
+    let onSelect: (RhythmPattern) -> Void
+
+    private static let nodeSize: CGFloat = 48
+    private static let spacing: CGFloat = 18
+
+    private var passedCount: Int { stops.filter { $0.state == .passed }.count }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: AppSpacing.sm) {
+            HStack(alignment: .firstTextBaseline) {
+                RhythmSectionTitle(text: "Yolun")
+                Spacer()
+                Text(verbatim: "\(passedCount) / \(stops.count)")
+                    .font(.akorio(13, .semibold))
+                    .foregroundColor(AppColor.textSecondary)
+                    .monospacedDigit()
+            }
+
+            ScrollViewReader { proxy in
+                ScrollView(.horizontal, showsIndicators: false) {
+                    HStack(alignment: .top, spacing: Self.spacing) {
+                        ForEach(Array(stops.enumerated()), id: \.element.id) { index, stop in
+                            Button { onSelect(stop.pattern) } label: {
+                                RhythmPathNode(stop: stop, size: Self.nodeSize)
+                            }
+                            .buttonStyle(.plain)
+                            .disabled(stop.state == .upcoming)
+                            .background(alignment: .top) {
+                                if index < stops.count - 1 {
+                                    Capsule()
+                                        .fill(stop.state == .passed ? AppColor.accent : AppColor.track)
+                                        .frame(width: Self.nodeSize + Self.spacing, height: 4)
+                                        .offset(x: (Self.nodeSize + Self.spacing) / 2, y: Self.nodeSize / 2 - 2)
+                                }
+                            }
+                            .id(stop.id)
+                        }
+                    }
+                    .padding(.horizontal, AppSpacing.screenMargin)
+                    .padding(.vertical, 6)
+                }
+                .padding(.horizontal, -AppSpacing.screenMargin)
+                .onAppear {
+                    if let current = stops.first(where: { $0.state == .current }) {
+                        proxy.scrollTo(current.id, anchor: .center)
+                    }
+                }
+            }
+        }
+    }
+}
+
+private struct RhythmPathNode: View {
+    let stop: RhythmPathStop
+    let size: CGFloat
+
+    private var icon: String {
+        switch stop.state {
+        case .passed: "checkmark"
+        case .current: "play.fill"
+        case .upcoming: "lock.fill"
+        }
+    }
+
+    private var shortTitle: String {
+        "\(stop.pattern.style.title) \(stop.pattern.number)"
+    }
+
+    var body: some View {
+        VStack(spacing: 6) {
+            Image(systemName: icon)
+                .font(.akorio(17, .bold))
+                .foregroundColor(iconColor)
+                .frame(width: size, height: size)
+                .background(Circle().fill(fill))
+                .background(
+                    Circle()
+                        .fill(AppColor.accentSoft)
+                        .padding(stop.state == .current ? -5 : 0)
+                )
+            Text(verbatim: shortTitle)
+                .font(.akorio(11, stop.state == .current ? .bold : .medium))
+                .foregroundColor(stop.state == .current ? AppColor.accentText : AppColor.textSecondary)
+                .lineLimit(1)
+                .fixedSize()
+        }
+        .frame(width: size)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(stop.pattern.title)
+        .accessibilityValue(accessibilityState)
+    }
+
+    private var fill: AnyShapeStyle {
+        switch stop.state {
+        case .passed: AnyShapeStyle(AppGradient.accent)
+        case .current: AnyShapeStyle(AppColor.surface)
+        case .upcoming: AnyShapeStyle(AppColor.track)
+        }
+    }
+
+    private var iconColor: Color {
+        switch stop.state {
+        case .passed: AppColor.textOnAccent
+        case .current: AppColor.accent
+        case .upcoming: AppColor.textTertiary
+        }
+    }
+
+    private var accessibilityState: String {
+        switch stop.state {
+        case .passed: String(localized: "Tamamlandı")
+        case .current: String(localized: "Şu an burada")
+        case .upcoming: String(localized: "Kilitli")
+        }
     }
 }
 

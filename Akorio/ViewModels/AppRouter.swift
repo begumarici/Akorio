@@ -17,7 +17,6 @@ enum AppScreen: Hashable {
     case rhythmExercises
     case rhythmExplore(favoritesOnly: Bool)
     case rhythmDetail(id: String)
-    case rhythmSession(RhythmSessionPlan)
     case rhythmPlayer(patternID: String?)
 }
 
@@ -50,6 +49,9 @@ final class AppRouter {
     /// The Tools tab's own stack (tuner, metronome).
     var toolsPath: [AppScreen] = []
 
+    /// Shown full screen above the tabs, like the practice flow.
+    var rhythmSession: RhythmSessionPlan?
+
     @ObservationIgnored var onReturnedHome: (() -> Void)?
 
     func goToSettings() { path.append(.settings) }
@@ -60,7 +62,8 @@ final class AppRouter {
     func goToRhythmExercises() { path.append(.rhythmExercises) }
     func goToRhythmExplore(favoritesOnly: Bool = false) { path.append(.rhythmExplore(favoritesOnly: favoritesOnly)) }
     func goToRhythmDetail(id: String) { path.append(.rhythmDetail(id: id)) }
-    func goToRhythmSession(_ plan: RhythmSessionPlan) { path.append(.rhythmSession(plan)) }
+    func goToRhythmSession(_ plan: RhythmSessionPlan) { rhythmSession = plan }
+    func closeRhythmSession() { rhythmSession = nil }
     /// Opens in whichever tab asked, so back returns to where the user came from.
     func goToRhythmPlayer(patternID: String? = nil) {
         if selectedTab == .tools {
@@ -92,6 +95,7 @@ final class AppRouter {
 
     func goHome() {
         selectedTab = .home
+        rhythmSession = nil
         path = []
         toolsPath = []
     }

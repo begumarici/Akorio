@@ -13,7 +13,6 @@ struct RhythmDetailView: View {
     @Query(PracticeSession.rhythmHistory) private var rhythmSessions: [PracticeSession]
 
     @State private var playback = RhythmPlaybackEngine()
-    @State private var hasSeenTips = false
     @State private var isChordPickerPresented = false
     @Environment(AppDialogCenter.self) private var dialogs
 
@@ -32,14 +31,7 @@ struct RhythmDetailView: View {
 
         ScrollView {
             VStack(alignment: .leading, spacing: AppSpacing.lg) {
-                VStack(alignment: .leading, spacing: AppSpacing.xs) {
-                    header
-                    HStack(spacing: 6) {
-                        RhythmLevelBadge(level: pattern.level)
-                        RhythmTagChip(text: pattern.meter.label)
-                        RhythmTagChip(text: pattern.style.title)
-                    }
-                }
+                header
 
                 patternSection
                 sessionSection(plan)
@@ -59,11 +51,7 @@ struct RhythmDetailView: View {
                 .presentationDetents([.large])
                 .presentationDragIndicator(.visible)
         }
-        .task {
-            // Wait for the push animation so the popup doesn't appear over the previous screen.
-            guard (try? await Task.sleep(for: .milliseconds(350))) != nil else { return }
-            presentTips()
-        }
+        .appTip(.rhythmSession, settings: settings, dialogs: dialogs) { .rhythmSessionTips }
         .onDisappear {
             playback.stop()
         }
@@ -78,10 +66,18 @@ struct RhythmDetailView: View {
             Spacer(minLength: AppSpacing.xs)
 
             Button {
+                dialogs.present(.rhythmSessionTips)
+            } label: {
+                Image(systemName: "info")
+            }
+            .buttonStyle(AppIconButtonStyle())
+            .accessibilityLabel(Text("Seans nasıl işler?"))
+
+            Button {
                 AkorioHaptics.selection(enabled: settings.hapticEnabled)
                 settings.toggleFavoriteRhythm(id: pattern.id)
             } label: {
-                Image(systemName: isFavorite ? "bookmark.fill" : "bookmark")
+                Image(systemName: isFavorite ? "heart.fill" : "heart")
                     .foregroundColor(isFavorite ? AppColor.accent : AppColor.textSecondary)
             }
             .buttonStyle(AppIconButtonStyle())
@@ -93,16 +89,13 @@ struct RhythmDetailView: View {
         VStack(alignment: .leading, spacing: AppSpacing.xs) {
             HStack {
                 RhythmSectionTitle(text: "Ritim kalıbı")
+                Text(verbatim: pattern.meter.label)
+                    .font(.akorio(12, .bold))
+                    .foregroundColor(AppColor.textTertiary)
                 Spacer()
-                Button {
+                RhythmListenButton(isPlaying: playback.isPlaying) {
                     playback.toggle(pattern, bpm: pattern.suggestedBPM)
-                } label: {
-                    Label(
-                        playback.isPlaying ? LocalizedStringKey("Durdur") : LocalizedStringKey("Dinle"),
-                        systemImage: playback.isPlaying ? "stop.fill" : "speaker.wave.2.fill"
-                    )
                 }
-                .buttonStyle(AppSecondaryButtonStyle())
             }
 
             RhythmStepGrid(pattern: pattern, activeStepIndex: playback.activeStepIndex)
@@ -205,7 +198,7 @@ struct RhythmDetailView: View {
     }
 
     private func actionBar(_ plan: RhythmSessionPlan) -> some View {
-        VStack(spacing: 2) {
+        VStack(spacing: 1) {
             Button {
                 playback.stop()
                 viewModel.router.goToRhythmSession(plan)
@@ -224,32 +217,32 @@ struct RhythmDetailView: View {
                 Text("Serbest çal")
                     .font(.akorio(14, .semibold))
                     .foregroundColor(AppColor.accentText)
-                    .frame(maxWidth: .infinity, minHeight: 44)
+                    .frame(maxWidth: .infinity, minHeight: 40)
+                    .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
         }
         .padding(.horizontal, AppSpacing.screenMargin)
         .padding(.top, 10)
         .akorioContentWidth()
-        .background(AppColor.background.opacity(0.96))
+        .background {
+            // The fade lets content visibly slide under the bar, so it's clear the page scrolls.
+            VStack(spacing: 0) {
+                LinearGradient(
+                    colors: [AppColor.background.opacity(0), AppColor.background],
+                    startPoint: .top,
+                    endPoint: .bottom
+                )
+                .frame(height: Self.fadeHeight)
+                AppColor.background
+            }
+            .padding(.top, -Self.fadeHeight)
+            .ignoresSafeArea(edges: .bottom)
+            .allowsHitTesting(false)
+        }
     }
 
-    private func presentTips() {
-        guard !hasSeenTips else { return }
-        hasSeenTips = true
-
-        dialogs.present(AppDialog(
-            icon: "lightbulb",
-            title: String(localized: "Nasıl çalışılır?"),
-            bullets: [
-                String(localized: "Sayarak çal: ızgaradaki sayıları sesli söyle."),
-                String(localized: "Kolun hiç durmasın. Soluk oklarda teli çalmadan aşağı yukarı hareket ettir."),
-                String(localized: "Önce telleri susturup sadece ritme odaklan, sonra bir akorla çal."),
-                String(localized: "Temiz çalabildiğin bir tempoyla başla, rahatladıkça birkaç BPM artır."),
-            ],
-            actions: [AppDialogAction(title: String(localized: "Devam Et"))]
-        ))
-    }
+    private static let fadeHeight: CGFloat = 32
 }
 
 #Preview {

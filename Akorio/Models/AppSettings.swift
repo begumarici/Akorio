@@ -33,6 +33,7 @@ final class AppSettings {
     var dailyGoalMinutes: Int = DailyGoal.defaultMinutes
     var favoriteRhythmIDs: [String] = []
     var rhythmSessionChords: [String] = []
+    var seenTipIDs: [String] = []
 
     init(
         metronomeSound: MetronomeSound = .click,
