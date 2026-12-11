@@ -19,6 +19,9 @@ final class PracticeSession {
     var chordLabels: [String]
     var targetDurationMinutes: Int? = nil
     var goalCompleted: Bool = false
+    /// Set for guided rhythm sessions; `bpm` then holds the tempo the next session starts from.
+    var rhythmPatternID: String? = nil
+    var rhythmTargetReached: Bool = false
 
     init(
         completedAt: Date = Date(),
@@ -28,7 +31,9 @@ final class PracticeSession {
         beatsPerChord: Int,
         chordLabels: [String],
         targetDurationMinutes: Int? = nil,
-        goalCompleted: Bool = false
+        goalCompleted: Bool = false,
+        rhythmPatternID: String? = nil,
+        rhythmTargetReached: Bool = false
     ) {
         self.id = UUID()
         self.completedAt = completedAt
@@ -39,6 +44,19 @@ final class PracticeSession {
         self.chordLabels = chordLabels
         self.targetDurationMinutes = targetDurationMinutes
         self.goalCompleted = goalCompleted
+        self.rhythmPatternID = rhythmPatternID
+        self.rhythmTargetReached = rhythmTargetReached
+    }
+
+    static var rhythmHistory: FetchDescriptor<PracticeSession> {
+        FetchDescriptor(
+            predicate: #Predicate { $0.rhythmPatternID != nil },
+            sortBy: [SortDescriptor(\.completedAt, order: .reverse)]
+        )
+    }
+
+    var rhythmRecord: RhythmPracticeRecord? {
+        rhythmPatternID.map { RhythmPracticeRecord(patternID: $0, bpm: bpm, completedAt: completedAt, targetReached: rhythmTargetReached) }
     }
 }
 

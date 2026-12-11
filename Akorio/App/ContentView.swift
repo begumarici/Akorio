@@ -47,6 +47,17 @@ struct ContentView: View {
                     .zIndex(1)
             }
 
+            if let plan = viewModel.router.rhythmSession {
+                RhythmSessionView(viewModel: viewModel, plan: plan)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    .background {
+                        AppBackground()
+                            .ignoresSafeArea()
+                    }
+                    .transition(.move(edge: .trailing))
+                    .zIndex(1)
+            }
+
             // Above everything, tab bar and practice flow included.
             AppDialogHost(center: dialogs)
                 .zIndex(2)
@@ -56,6 +67,7 @@ struct ContentView: View {
             .easeInOut(duration: 0.28),
             value: viewModel.session.isPresented
         )
+        .animation(.easeInOut(duration: 0.28), value: viewModel.router.rhythmSession)
         // Light only for now; dark mode returns once its palette is defined.
         .preferredColorScheme(.light)
         .onAppear {
@@ -137,6 +149,16 @@ struct ContentView: View {
                 TunerView(viewModel: viewModel, onBack: { viewModel.router.goBack() })
             case .metronome:
                 MetronomeView(viewModel: viewModel)
+            case .rhythmExercises:
+                RhythmExercisesView(viewModel: viewModel)
+            case .rhythmExplore(let favoritesOnly):
+                RhythmExploreView(viewModel: viewModel, favoritesOnly: favoritesOnly)
+            case .rhythmDetail(let id):
+                if let pattern = RhythmCatalog.pattern(id: id) {
+                    RhythmDetailView(viewModel: viewModel, pattern: pattern)
+                }
+            case .rhythmPlayer(let patternID):
+                RhythmPlayerView(viewModel: viewModel, patternID: patternID)
             }
         }
         .toolbar(.hidden, for: .navigationBar)

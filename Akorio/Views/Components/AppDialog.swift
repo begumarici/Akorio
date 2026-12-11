@@ -38,6 +38,7 @@ struct AppDialog {
     var tone: Tone = .accent
     let title: String
     var message: String?
+    var bullets: [String] = []
     var textField: AppDialogTextField?
     let actions: [AppDialogAction]
 }
@@ -123,6 +124,25 @@ struct AppDialogHost: View {
                 }
             }
 
+            if !dialog.bullets.isEmpty {
+                VStack(alignment: .leading, spacing: 10) {
+                    ForEach(dialog.bullets, id: \.self) { bullet in
+                        HStack(alignment: .firstTextBaseline, spacing: 10) {
+                            Circle()
+                                .fill(AppColor.accent)
+                                .frame(width: 6, height: 6)
+                                .alignmentGuide(.firstTextBaseline) { $0[.bottom] - 1 }
+                                .accessibilityHidden(true)
+                            Text(bullet)
+                                .font(.akorio(14))
+                                .foregroundColor(AppColor.textSecondary)
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
+                    }
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+            }
+
             if let textField = dialog.textField {
                 TextField(textField.placeholder, text: $center.input)
                     .font(.akorio(16, .medium))
@@ -193,6 +213,21 @@ private struct AppDialogButtonStyle: ButtonStyle {
             Capsule()
                 .fill(isPressed ? AppColor.accentSoft : AppColor.surface)
                 .shadow(color: AppColor.brown.opacity(0.08), radius: 8, y: 3)
+        }
+    }
+}
+
+// MARK: - One-time tips
+
+extension View {
+    /// Shows `dialog` the first time this screen opens, then never by itself again.
+    func appTip(_ tip: AppTip, settings: SettingsStore, dialogs: AppDialogCenter, dialog: @escaping () -> AppDialog) -> some View {
+        task {
+            guard !settings.seenTips.contains(tip) else { return }
+            // Wait for the push animation so the popup doesn't appear over the previous screen.
+            guard (try? await Task.sleep(for: .milliseconds(350))) != nil else { return }
+            settings.markTipSeen(tip)
+            dialogs.present(dialog())
         }
     }
 }

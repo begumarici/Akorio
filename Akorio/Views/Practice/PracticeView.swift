@@ -78,14 +78,8 @@ struct PracticeView: View {
                 .presentationDetents([.medium, .large])
                 .presentationDragIndicator(.visible)
         }
-        .onAppear {
-            UIApplication.shared.isIdleTimerDisabled = keepsScreenAwake
-        }
-        .onChange(of: keepsScreenAwake) { _, awake in
-            UIApplication.shared.isIdleTimerDisabled = awake
-        }
+        .keepsScreenAwake(keepsScreenAwake)
         .onDisappear {
-            UIApplication.shared.isIdleTimerDisabled = false
             session.metronome.stop()
             viewModel.persistLastPracticeSession()
         }

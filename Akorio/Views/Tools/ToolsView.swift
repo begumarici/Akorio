@@ -32,6 +32,14 @@ struct ToolsView: View {
                     ) {
                         viewModel.router.goToMetronome()
                     }
+
+                    ToolCard(
+                        icon: "waveform.path",
+                        title: "Ritim Metronomu",
+                        subtitle: "Bir ritim kalıbı seç, istediğin tempoda eşlik etsin."
+                    ) {
+                        viewModel.router.goToRhythmPlayer()
+                    }
                 }
             }
             .padding(20)

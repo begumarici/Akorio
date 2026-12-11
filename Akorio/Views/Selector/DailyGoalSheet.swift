@@ -7,25 +7,13 @@ import SwiftUI
 
 struct DailyGoalSheet: View {
     let settings: SettingsStore
-    @Environment(\.dismiss) private var dismiss
 
     var body: some View {
         ZStack {
             AppBackground()
 
             VStack(alignment: .leading, spacing: AppSpacing.md) {
-                HStack {
-                    Text("Günlük hedef")
-                        .font(.akorio(AppTypography.Size.title, .bold))
-                        .foregroundColor(AppColor.textPrimary)
-
-                    Spacer()
-
-                    Button("Bitti") { dismiss() }
-                        .font(.akorio(AppTypography.Size.headline, .semibold))
-                        .foregroundColor(AppColor.accentText)
-                        .frame(minWidth: 44, minHeight: 44)
-                }
+                AppSheetHeader(title: "Günlük hedef")
 
                 Text("Her gün kaç dakika pratik yapmak istersin?")
                     .font(.akorio(15))

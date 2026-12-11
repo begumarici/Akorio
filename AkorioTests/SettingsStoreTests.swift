@@ -90,4 +90,53 @@ struct SettingsStoreTests {
         #expect(store.dailyGoalMinutes == 20)
         #expect(record.dailyGoalMinutes == 20)
     }
+
+    @Test("Favourite rhythms toggle and are written through to the row")
+    func toggleFavoriteRhythmWritesThrough() throws {
+        let context = try makeContext()
+        let record = AppSettings.fetchOrCreate(in: context)
+        let store = SettingsStore()
+        store.attach(record)
+
+        store.toggleFavoriteRhythm(id: "pop-1")
+        store.toggleFavoriteRhythm(id: "basic-2")
+        #expect(store.favoriteRhythmIDs == ["pop-1", "basic-2"])
+        #expect(record.favoriteRhythmIDs == ["basic-2", "pop-1"])
+
+        store.toggleFavoriteRhythm(id: "pop-1")
+        #expect(store.favoriteRhythmIDs == ["basic-2"])
+        #expect(record.favoriteRhythmIDs == ["basic-2"])
+    }
+
+    @Test("Chosen session chords are written through to the row and read back")
+    func rhythmSessionChordsWriteThrough() throws {
+        let context = try makeContext()
+        let record = AppSettings.fetchOrCreate(in: context)
+        let store = SettingsStore()
+        store.attach(record)
+        #expect(store.rhythmSessionChords == nil)
+
+        store.selectRhythmSessionChords(RhythmSessionChords(single: "D", change: ["D", "A"]))
+        #expect(record.rhythmSessionChords == ["D", "D", "A"])
+
+        let reloaded = SettingsStore()
+        reloaded.attach(record)
+        #expect(reloaded.rhythmSessionChords == RhythmSessionChords(single: "D", change: ["D", "A"]))
+    }
+
+    @Test("Seen tips are written through to the row and read back")
+    func seenTipsWriteThrough() throws {
+        let context = try makeContext()
+        let record = AppSettings.fetchOrCreate(in: context)
+        let store = SettingsStore()
+        store.attach(record)
+        #expect(store.seenTips.isEmpty)
+
+        store.markTipSeen(.rhythmSession)
+        #expect(record.seenTipIDs == ["rhythmSession"])
+
+        let reloaded = SettingsStore()
+        reloaded.attach(record)
+        #expect(reloaded.seenTips == [.rhythmSession])
+    }
 }

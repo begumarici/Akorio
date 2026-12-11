@@ -14,6 +14,10 @@ enum AppScreen: Hashable {
     case practicePlan
     case tuner
     case metronome
+    case rhythmExercises
+    case rhythmExplore(favoritesOnly: Bool)
+    case rhythmDetail(id: String)
+    case rhythmPlayer(patternID: String?)
 }
 
 enum AppTab: Hashable {
@@ -45,6 +49,9 @@ final class AppRouter {
     /// The Tools tab's own stack (tuner, metronome).
     var toolsPath: [AppScreen] = []
 
+    /// Shown full screen above the tabs, like the practice flow.
+    var rhythmSession: RhythmSessionPlan?
+
     @ObservationIgnored var onReturnedHome: (() -> Void)?
 
     func goToSettings() { path.append(.settings) }
@@ -52,6 +59,33 @@ final class AppRouter {
     func goToPracticeHistory() { path.append(.practiceHistory) }
     func goToLevelDetail(_ level: ChordLevel) { path.append(.levelDetail(level)) }
     func goToPracticePlan() { path.append(.practicePlan) }
+    func goToRhythmExercises() { path.append(.rhythmExercises) }
+    func goToRhythmExplore(favoritesOnly: Bool = false) { path.append(.rhythmExplore(favoritesOnly: favoritesOnly)) }
+    func goToRhythmDetail(id: String) { path.append(.rhythmDetail(id: id)) }
+    func goToRhythmSession(_ plan: RhythmSessionPlan) { rhythmSession = plan }
+    func closeRhythmSession() { rhythmSession = nil }
+
+    /// Ends a session back on the rhythm hub, optionally with a pattern's prep screen on top.
+    func returnToRhythmExercises(openingPatternID patternID: String? = nil) {
+        rhythmSession = nil
+        selectedTab = .home
+        if let hub = path.lastIndex(of: .rhythmExercises) {
+            path.removeSubrange(path.index(after: hub)...)
+        } else {
+            path = [.rhythmExercises]
+        }
+        if let patternID {
+            path.append(.rhythmDetail(id: patternID))
+        }
+    }
+    /// Opens in whichever tab asked, so back returns to where the user came from.
+    func goToRhythmPlayer(patternID: String? = nil) {
+        if selectedTab == .tools {
+            toolsPath.append(.rhythmPlayer(patternID: patternID))
+        } else {
+            path.append(.rhythmPlayer(patternID: patternID))
+        }
+    }
     func goToTuner() { toolsPath.append(.tuner) }
     func goToMetronome() { toolsPath.append(.metronome) }
 
@@ -75,6 +109,7 @@ final class AppRouter {
 
     func goHome() {
         selectedTab = .home
+        rhythmSession = nil
         path = []
         toolsPath = []
     }
