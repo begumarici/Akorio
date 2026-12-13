@@ -907,6 +907,16 @@
         }
       }
     },
+    "Parmak Egzersizleri" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Finger Exercises"
+          }
+        }
+      }
+    },
     "Parmak sırası 1-3-2-4" : {
       "localizations" : {
         "en" : {
@@ -923,6 +933,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Finger order 1-4-2-3"
+          }
+        }
+      }
+    },
+    "Parmaklarını güçlendir, hızını artır ve klavyede daha rahat hareket et." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Strengthen your fingers, build speed and move around the neck more easily."
+          }
+        }
+      }
+    },
+    "Parmaklarını ısıt, el becerini geliştir." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Warm up your fingers and build dexterity."
           }
         }
       }

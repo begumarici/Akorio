@@ -143,6 +143,43 @@ struct FingerFretboardView: View {
     }
 }
 
+/// A small picture of the exercise's shape for list rows: the same slice of the neck, dots only.
+/// Drawn for a dark, neck-coloured tile.
+struct FingerFretboardThumbnail: View {
+    let exercise: FingerExercise
+
+    var body: some View {
+        Canvas { context, size in
+            let used = exercise.notes.map(\.fret)
+            let first = used.min() ?? 1
+            let fretCount = (used.max() ?? 1) - first + 1
+            let fretWidth = size.width / CGFloat(fretCount)
+            let stringGap = size.height / 6
+            let stringY = { (string: Int) in stringGap * (CGFloat(string) - 0.5) }
+
+            var grid = Path()
+            for string in 1...6 {
+                grid.move(to: CGPoint(x: 0, y: stringY(string)))
+                grid.addLine(to: CGPoint(x: size.width, y: stringY(string)))
+            }
+            for index in 0...fretCount {
+                let x = CGFloat(index) * fretWidth
+                grid.move(to: CGPoint(x: x, y: stringY(1)))
+                grid.addLine(to: CGPoint(x: x, y: stringY(6)))
+            }
+            context.stroke(grid, with: .color(AppColor.accentText.opacity(0.3)), lineWidth: 1)
+
+            let radius = min(stringGap, fretWidth) * 0.38
+            for note in exercise.notes {
+                let center = CGPoint(x: (CGFloat(note.fret - first) + 0.5) * fretWidth, y: stringY(note.string))
+                let dot = Path(ellipseIn: CGRect(x: center.x - radius, y: center.y - radius, width: radius * 2, height: radius * 2))
+                context.fill(dot, with: .color(AppColor.accent))
+            }
+        }
+        .accessibilityHidden(true)
+    }
+}
+
 #Preview {
     ZStack {
         AppBackground()
