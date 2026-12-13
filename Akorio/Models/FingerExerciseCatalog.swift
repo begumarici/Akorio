@@ -21,7 +21,7 @@ enum FingerExerciseCatalog {
             title: String(localized: "Kromatik 1-2-3-4 · Altı tel"),
             hint: String(localized: "Kalın telden ince tele doğru her telde 1-2-3-4."),
             level: .beginner, suggestedBPM: 60,
-            notes: run(strings: [6, 5, 4, 3, 2, 1], frets: [5, 6, 7, 8], fingers: [1, 2, 3, 4])
+            notes: run(strings: roundTrip([6, 5, 4, 3, 2, 1]), frets: [5, 6, 7, 8], fingers: [1, 2, 3, 4])
         ),
         FingerExercise(
             id: "trill-1-2",
@@ -57,7 +57,7 @@ enum FingerExerciseCatalog {
             title: String(localized: "Parmak sırası 1-3-2-4"),
             hint: String(localized: "Her telde 1-3-2-4 sırasıyla bas."),
             level: .intermediate, suggestedBPM: 60,
-            notes: run(strings: [6, 5, 4, 3, 2, 1], frets: [5, 7, 6, 8], fingers: [1, 3, 2, 4])
+            notes: run(strings: roundTrip([6, 5, 4, 3, 2, 1]), frets: [5, 7, 6, 8], fingers: [1, 3, 2, 4])
         ),
         FingerExercise(
             id: "hammer-on",
@@ -102,7 +102,7 @@ enum FingerExerciseCatalog {
             title: String(localized: "Parmak sırası 1-4-2-3"),
             hint: String(localized: "Her telde 1-4-2-3 sırasıyla bas."),
             level: .advanced, suggestedBPM: 60,
-            notes: run(strings: [6, 5, 4, 3, 2, 1], frets: [5, 8, 6, 7], fingers: [1, 4, 2, 3])
+            notes: run(strings: roundTrip([6, 5, 4, 3, 2, 1]), frets: [5, 8, 6, 7], fingers: [1, 4, 2, 3])
         ),
         FingerExercise(
             id: "trill-3-4",
@@ -116,7 +116,7 @@ enum FingerExerciseCatalog {
             title: String(localized: "Esneme"),
             hint: String(localized: "1. ve 2. parmak arasında bir perde boşluk var. Elin ağrırsa dur."),
             level: .advanced, suggestedBPM: 50,
-            notes: run(strings: [6, 5, 4, 3, 2, 1], frets: [12, 14, 15, 16], fingers: [1, 2, 3, 4])
+            notes: run(strings: roundTrip([6, 5, 4, 3, 2, 1]), frets: [12, 14, 15, 16], fingers: [1, 2, 3, 4])
         ),
     ]
 
@@ -148,10 +148,15 @@ enum FingerExerciseCatalog {
         }
     }
 
-    /// Fingers alternate between neighbouring strings, climbing one string pair at a time.
+    /// Climbs to the high string and back down without playing the top step twice.
+    private static func roundTrip<T>(_ way: [T]) -> [T] {
+        way + way.reversed().dropFirst()
+    }
+
+    /// Fingers alternate between neighbouring strings, climbing one string pair at a time and back.
     /// Fingers at even positions in `fingers` play the lower string of the pair.
     private static func spider(fingers: [Int]) -> [FingerNote] {
-        [(6, 5), (5, 4), (4, 3), (3, 2), (2, 1)].flatMap { low, high in
+        roundTrip([(6, 5), (5, 4), (4, 3), (3, 2), (2, 1)]).flatMap { low, high in
             fingers.enumerated().map { index, finger in
                 FingerNote(string: index.isMultiple(of: 2) ? low : high, fret: 4 + finger, finger: finger, technique: .pick)
             }

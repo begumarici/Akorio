@@ -36,4 +36,16 @@ struct FingerExercise: Identifiable, Hashable, Sendable {
     let level: RhythmLevel
     let suggestedBPM: Int
     let notes: [FingerNote]
+
+    /// Enough passes for about 64 notes, so every session takes a similar time.
+    var repetitions: Int {
+        max(1, Int((Double(Self.notesPerSession) / Double(max(notes.count, 1))).rounded(.up)))
+    }
+
+    /// One note per beat.
+    func duration(atBPM bpm: Int) -> TimeInterval {
+        Double(notes.count * repetitions) * 60 / Double(max(bpm, 1))
+    }
+
+    private static let notesPerSession = 64
 }

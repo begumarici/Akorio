@@ -161,6 +161,10 @@ struct ContentView: View {
                 RhythmPlayerView(viewModel: viewModel, patternID: patternID)
             case .fingerExercises:
                 FingerExercisesView(viewModel: viewModel)
+            case .fingerExercise(let id):
+                if let exercise = FingerExerciseCatalog.exercise(id: id) {
+                    FingerExerciseView(viewModel: viewModel, exercise: exercise)
+                }
             }
         }
         .toolbar(.hidden, for: .navigationBar)

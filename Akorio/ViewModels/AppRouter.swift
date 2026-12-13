@@ -19,6 +19,7 @@ enum AppScreen: Hashable {
     case rhythmDetail(id: String)
     case rhythmPlayer(patternID: String?)
     case fingerExercises
+    case fingerExercise(id: String)
 }
 
 enum AppTab: Hashable {
@@ -64,6 +65,7 @@ final class AppRouter {
     func goToRhythmExplore(favoritesOnly: Bool = false) { path.append(.rhythmExplore(favoritesOnly: favoritesOnly)) }
     func goToRhythmDetail(id: String) { path.append(.rhythmDetail(id: id)) }
     func goToFingerExercises() { path.append(.fingerExercises) }
+    func goToFingerExercise(id: String) { path.append(.fingerExercise(id: id)) }
     func goToRhythmSession(_ plan: RhythmSessionPlan) { rhythmSession = plan }
     func closeRhythmSession() { rhythmSession = nil }
 

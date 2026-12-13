@@ -22,7 +22,12 @@ struct FingerExercisesView: View {
 
                 VStack(spacing: AppSpacing.sm) {
                     ForEach(FingerExerciseCatalog.exercises) { exercise in
-                        FingerExerciseRow(exercise: exercise)
+                        Button {
+                            viewModel.router.goToFingerExercise(id: exercise.id)
+                        } label: {
+                            FingerExerciseRow(exercise: exercise)
+                        }
+                        .buttonStyle(AppPressableCardStyle())
                     }
                 }
             }

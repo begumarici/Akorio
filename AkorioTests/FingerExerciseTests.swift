@@ -38,4 +38,24 @@ struct FingerExerciseTests {
         let firstPair = spider.notes.prefix(4).map { [$0.string, $0.fret, $0.finger] }
         #expect(firstPair == [[6, 5, 1], [5, 7, 3], [6, 6, 2], [5, 8, 4]])
     }
+
+    @Test func sixStringRunsComeBackDown() throws {
+        let chromatic = try #require(FingerExerciseCatalog.exercise(id: "chromatic-up"))
+        let strings = stride(from: 0, to: chromatic.notes.count, by: 4).map { chromatic.notes[$0].string }
+        #expect(strings == [6, 5, 4, 3, 2, 1, 2, 3, 4, 5, 6])
+    }
+
+    @Test func sessionsHaveSimilarLength() {
+        for exercise in FingerExerciseCatalog.exercises {
+            let notes = exercise.notes.count * exercise.repetitions
+            #expect((64...96).contains(notes), "\(exercise.id)")
+        }
+    }
+
+    @Test func durationFollowsTempo() throws {
+        let trill = try #require(FingerExerciseCatalog.exercise(id: "trill-1-2"))
+        #expect(trill.repetitions == 8)
+        #expect(trill.duration(atBPM: 60) == 64)
+        #expect(trill.duration(atBPM: 120) == 32)
+    }
 }
