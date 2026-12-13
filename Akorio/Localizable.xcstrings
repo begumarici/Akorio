@@ -917,6 +917,16 @@
         }
       }
     },
+    "Parmak Egzersizlerine dön" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Back to Finger Exercises"
+          }
+        }
+      }
+    },
     "Parmak sırası 1-3-2-4" : {
       "localizations" : {
         "en" : {
@@ -933,6 +943,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Finger order 1-4-2-3"
+          }
+        }
+      }
+    },
+    "Parmak · %@ · %lld BPM" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Finger · %@ · %lld BPM"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Parmak · %@ · %lld BPM"
           }
         }
       }

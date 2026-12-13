@@ -168,11 +168,21 @@ struct PracticeHistoryView: View {
     }
 
     private func sessionTitle(_ session: PracticeSession) -> String {
+        if let id = session.fingerExerciseID {
+            return FingerExerciseCatalog.exercise(id: id)?.title ?? String(localized: "Parmak Egzersizleri")
+        }
         guard let id = session.rhythmPatternID else { return session.chordLabels.joined(separator: ", ") }
         return RhythmCatalog.pattern(id: id)?.title ?? String(localized: "Ritim Seansı")
     }
 
     private func sessionDetail(_ session: PracticeSession) -> String {
+        if session.fingerExerciseID != nil {
+            return String(
+                format: String(localized: "Parmak · %@ · %lld BPM"),
+                formattedDuration(session.durationSeconds),
+                session.bpm
+            )
+        }
         if session.rhythmPatternID != nil {
             return String(
                 format: String(localized: "Ritim · %@ · %lld BPM"),

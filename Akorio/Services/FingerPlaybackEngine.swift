@@ -11,9 +11,13 @@ import Observation
 @Observable
 final class FingerPlaybackEngine {
     private(set) var isPlaying = false
+    private(set) var isFinished = false
     private(set) var activeNoteIndex: Int?
     /// When the last note ends, while playing; moves when the tempo changes.
     private(set) var endDate: Date?
+    private(set) var pausedRemaining: TimeInterval?
+    /// Time actually spent playing, pauses left out.
+    private(set) var playedTime: TimeInterval = 0
 
     @ObservationIgnored private var exercise: FingerExercise?
     @ObservationIgnored private var bpm = 0
@@ -21,40 +25,66 @@ final class FingerPlaybackEngine {
     @ObservationIgnored private var startDate = Date()
     @ObservationIgnored private var lastFireDate = Date()
     @ObservationIgnored private var beatCount = 0
+    @ObservationIgnored private var segmentStart: Date?
     @ObservationIgnored private lazy var toneEngine = ToneEngine()
 
     private static let beatsPerBar = 4
+
+    var hasStarted: Bool { isPlaying || pausedRemaining != nil || isFinished }
+
+    /// Time left in the session, or nil before it starts.
+    func remaining(at date: Date) -> TimeInterval? {
+        if let endDate { return max(0, endDate.timeIntervalSince(date)) }
+        return pausedRemaining
+    }
 
     func start(_ exercise: FingerExercise, bpm: Int) {
         stop()
         self.exercise = exercise
         self.bpm = bpm
-        isPlaying = true
-        startDate = Date()
         beatCount = 0
+        playedTime = 0
+        isFinished = false
+        resume()
+    }
+
+    /// Keeps the place: resuming plays the next note straight away.
+    func pause() {
+        guard isPlaying else { return }
+        closeSegment()
+        timer?.invalidate()
+        timer = nil
+        isPlaying = false
+        endDate = nil
+        pausedRemaining = remainingBeatsTime()
+    }
+
+    func resume() {
+        guard !isPlaying, exercise != nil else { return }
+        isPlaying = true
+        pausedRemaining = nil
+        segmentStart = Date()
+        startDate = Date().addingTimeInterval(-Double(beatCount) * Self.interval(atBPM: bpm))
         updateEndDate()
         fireBeat()
     }
 
     func stop() {
+        closeSegment()
         timer?.invalidate()
         timer = nil
         isPlaying = false
         activeNoteIndex = nil
         endDate = nil
-    }
-
-    func toggle(_ exercise: FingerExercise, bpm: Int) {
-        if isPlaying {
-            stop()
-        } else {
-            start(exercise, bpm: bpm)
-        }
+        pausedRemaining = nil
     }
 
     /// The next note lands one new-tempo beat after the last one played.
     func changeTempo(to bpm: Int) {
         self.bpm = bpm
+        if pausedRemaining != nil {
+            pausedRemaining = remainingBeatsTime()
+        }
         guard isPlaying else { return }
 
         let interval = Self.interval(atBPM: bpm)
@@ -65,9 +95,9 @@ final class FingerPlaybackEngine {
 
     private func fireBeat() {
         guard isPlaying, let exercise, !exercise.notes.isEmpty else { return }
-        let totalBeats = exercise.notes.count * exercise.repetitions
         guard beatCount < totalBeats else {
             stop()
+            isFinished = true
             return
         }
 
@@ -90,9 +120,22 @@ final class FingerPlaybackEngine {
         RunLoop.main.add(next, forMode: .common)
     }
 
+    private func closeSegment() {
+        guard let segmentStart else { return }
+        playedTime += Date().timeIntervalSince(segmentStart)
+        self.segmentStart = nil
+    }
+
+    private var totalBeats: Int {
+        guard let exercise else { return 0 }
+        return exercise.notes.count * exercise.repetitions
+    }
+
+    private func remainingBeatsTime() -> TimeInterval {
+        Double(totalBeats - beatCount) * Self.interval(atBPM: bpm)
+    }
+
     private func updateEndDate() {
-        guard let exercise else { return }
-        let totalBeats = exercise.notes.count * exercise.repetitions
         endDate = startDate.addingTimeInterval(Double(totalBeats) * Self.interval(atBPM: bpm))
     }
 

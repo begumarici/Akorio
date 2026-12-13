@@ -19,7 +19,6 @@ enum AppScreen: Hashable {
     case rhythmDetail(id: String)
     case rhythmPlayer(patternID: String?)
     case fingerExercises
-    case fingerExercise(id: String)
 }
 
 enum AppTab: Hashable {
@@ -53,6 +52,7 @@ final class AppRouter {
 
     /// Shown full screen above the tabs, like the practice flow.
     var rhythmSession: RhythmSessionPlan?
+    var fingerSession: FingerExercise?
 
     @ObservationIgnored var onReturnedHome: (() -> Void)?
 
@@ -65,7 +65,8 @@ final class AppRouter {
     func goToRhythmExplore(favoritesOnly: Bool = false) { path.append(.rhythmExplore(favoritesOnly: favoritesOnly)) }
     func goToRhythmDetail(id: String) { path.append(.rhythmDetail(id: id)) }
     func goToFingerExercises() { path.append(.fingerExercises) }
-    func goToFingerExercise(id: String) { path.append(.fingerExercise(id: id)) }
+    func goToFingerSession(_ exercise: FingerExercise) { fingerSession = exercise }
+    func closeFingerSession() { fingerSession = nil }
     func goToRhythmSession(_ plan: RhythmSessionPlan) { rhythmSession = plan }
     func closeRhythmSession() { rhythmSession = nil }
 
@@ -114,6 +115,7 @@ final class AppRouter {
     func goHome() {
         selectedTab = .home
         rhythmSession = nil
+        fingerSession = nil
         path = []
         toolsPath = []
     }

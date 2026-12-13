@@ -58,6 +58,17 @@ struct ContentView: View {
                     .zIndex(1)
             }
 
+            if let exercise = viewModel.router.fingerSession {
+                FingerExerciseView(viewModel: viewModel, exercise: exercise)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    .background {
+                        AppBackground()
+                            .ignoresSafeArea()
+                    }
+                    .transition(.move(edge: .trailing))
+                    .zIndex(1)
+            }
+
             // Above everything, tab bar and practice flow included.
             AppDialogHost(center: dialogs)
                 .zIndex(2)
@@ -68,6 +79,7 @@ struct ContentView: View {
             value: viewModel.session.isPresented
         )
         .animation(.easeInOut(duration: 0.28), value: viewModel.router.rhythmSession)
+        .animation(.easeInOut(duration: 0.28), value: viewModel.router.fingerSession)
         // Light only for now; dark mode returns once its palette is defined.
         .preferredColorScheme(.light)
         .onAppear {
@@ -161,10 +173,6 @@ struct ContentView: View {
                 RhythmPlayerView(viewModel: viewModel, patternID: patternID)
             case .fingerExercises:
                 FingerExercisesView(viewModel: viewModel)
-            case .fingerExercise(let id):
-                if let exercise = FingerExerciseCatalog.exercise(id: id) {
-                    FingerExerciseView(viewModel: viewModel, exercise: exercise)
-                }
             }
         }
         .toolbar(.hidden, for: .navigationBar)

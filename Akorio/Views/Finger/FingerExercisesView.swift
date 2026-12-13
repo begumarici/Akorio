@@ -23,7 +23,7 @@ struct FingerExercisesView: View {
                 VStack(spacing: AppSpacing.sm) {
                     ForEach(FingerExerciseCatalog.exercises) { exercise in
                         Button {
-                            viewModel.router.goToFingerExercise(id: exercise.id)
+                            viewModel.router.goToFingerSession(exercise)
                         } label: {
                             FingerExerciseRow(exercise: exercise)
                         }
