@@ -58,4 +58,15 @@ struct FingerExerciseTests {
         #expect(trill.duration(atBPM: 60) == 64)
         #expect(trill.duration(atBPM: 120) == 32)
     }
+
+    @Test func startsAtTheLatestSavedTempo() throws {
+        let trill = try #require(FingerExerciseCatalog.exercise(id: "trill-1-2"))
+        let sessions = [
+            PracticeSession(durationSeconds: 60, chordTransitionCount: 0, bpm: 90, beatsPerChord: 0, chordLabels: [], fingerExerciseID: "spider-1"),
+            PracticeSession(durationSeconds: 60, chordTransitionCount: 0, bpm: 72, beatsPerChord: 0, chordLabels: [], fingerExerciseID: "trill-1-2"),
+            PracticeSession(durationSeconds: 60, chordTransitionCount: 0, bpm: 64, beatsPerChord: 0, chordLabels: [], fingerExerciseID: "trill-1-2"),
+        ]
+        #expect(trill.startingBPM(from: sessions) == 72)
+        #expect(trill.startingBPM(from: []) == trill.suggestedBPM)
+    }
 }

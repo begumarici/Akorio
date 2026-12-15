@@ -18,13 +18,11 @@ struct FingerExerciseView: View {
     @Environment(\.modelContext) private var modelContext
     @Environment(\.scenePhase) private var scenePhase
 
-    private static let bpmRange = 30...200
-
-    init(viewModel: AppViewModel, exercise: FingerExercise) {
+    init(viewModel: AppViewModel, plan: FingerSessionPlan) {
         self.viewModel = viewModel
-        self.exercise = exercise
-        _bpm = State(initialValue: exercise.suggestedBPM)
-        _startBPM = State(initialValue: exercise.suggestedBPM)
+        self.exercise = plan.exercise
+        _bpm = State(initialValue: plan.startBPM)
+        _startBPM = State(initialValue: plan.startBPM)
     }
 
     private var settings: SettingsStore { viewModel.settings }
@@ -234,7 +232,7 @@ struct FingerExerciseView: View {
         VStack(spacing: 6) {
             AppWheelPicker(
                 value: bpm,
-                range: Self.bpmRange,
+                range: FingerExercise.bpmRange,
                 title: "BPM",
                 hapticEnabled: settings.hapticEnabled,
                 itemWidth: 104,
@@ -254,7 +252,10 @@ struct FingerExerciseView: View {
 #Preview {
     ZStack {
         AppBackground()
-        FingerExerciseView(viewModel: AppViewModel(), exercise: FingerExerciseCatalog.exercises[5])
+        FingerExerciseView(
+            viewModel: AppViewModel(),
+            plan: FingerSessionPlan(exercise: FingerExerciseCatalog.exercises[5], startBPM: 60)
+        )
     }
     .environment(AppDialogCenter())
     .modelContainer(for: [PracticeSession.self], inMemory: true)

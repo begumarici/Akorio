@@ -52,7 +52,7 @@ final class AppRouter {
 
     /// Shown full screen above the tabs, like the practice flow.
     var rhythmSession: RhythmSessionPlan?
-    var fingerSession: FingerExercise?
+    var fingerSession: FingerSessionPlan?
 
     @ObservationIgnored var onReturnedHome: (() -> Void)?
 
@@ -65,7 +65,7 @@ final class AppRouter {
     func goToRhythmExplore(favoritesOnly: Bool = false) { path.append(.rhythmExplore(favoritesOnly: favoritesOnly)) }
     func goToRhythmDetail(id: String) { path.append(.rhythmDetail(id: id)) }
     func goToFingerExercises() { path.append(.fingerExercises) }
-    func goToFingerSession(_ exercise: FingerExercise) { fingerSession = exercise }
+    func goToFingerSession(_ plan: FingerSessionPlan) { fingerSession = plan }
     func closeFingerSession() { fingerSession = nil }
     func goToRhythmSession(_ plan: RhythmSessionPlan) { rhythmSession = plan }
     func closeRhythmSession() { rhythmSession = nil }

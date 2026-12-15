@@ -3,10 +3,13 @@
 //  Akorio
 //
 
+import SwiftData
 import SwiftUI
 
 struct FingerExercisesView: View {
     let viewModel: AppViewModel
+
+    @Query(PracticeSession.fingerHistory) private var fingerSessions: [PracticeSession]
 
     var body: some View {
         ScrollView {
@@ -23,7 +26,10 @@ struct FingerExercisesView: View {
                 VStack(spacing: AppSpacing.sm) {
                     ForEach(FingerExerciseCatalog.exercises) { exercise in
                         Button {
-                            viewModel.router.goToFingerSession(exercise)
+                            viewModel.router.goToFingerSession(FingerSessionPlan(
+                                exercise: exercise,
+                                startBPM: exercise.startingBPM(from: fingerSessions)
+                            ))
                         } label: {
                             FingerExerciseRow(exercise: exercise)
                         }
@@ -78,4 +84,5 @@ private struct FingerExerciseRow: View {
         AppBackground()
         FingerExercisesView(viewModel: AppViewModel())
     }
+    .modelContainer(for: [PracticeSession.self], inMemory: true)
 }

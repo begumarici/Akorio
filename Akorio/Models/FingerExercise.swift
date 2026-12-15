@@ -48,4 +48,18 @@ struct FingerExercise: Identifiable, Hashable, Sendable {
     }
 
     private static let notesPerSession = 64
+
+    static let bpmRange = 30...200
+
+    /// Picks up at the tempo of the latest saved session, else the suggested one.
+    /// `sessions` is newest first.
+    func startingBPM(from sessions: [PracticeSession]) -> Int {
+        let last = sessions.first { $0.fingerExerciseID == id }?.bpm ?? suggestedBPM
+        return min(max(last, Self.bpmRange.lowerBound), Self.bpmRange.upperBound)
+    }
+}
+
+struct FingerSessionPlan: Hashable {
+    let exercise: FingerExercise
+    let startBPM: Int
 }

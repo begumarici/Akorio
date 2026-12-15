@@ -59,6 +59,13 @@ final class PracticeSession {
         )
     }
 
+    static var fingerHistory: FetchDescriptor<PracticeSession> {
+        FetchDescriptor(
+            predicate: #Predicate { $0.fingerExerciseID != nil },
+            sortBy: [SortDescriptor(\.completedAt, order: .reverse)]
+        )
+    }
+
     var rhythmRecord: RhythmPracticeRecord? {
         rhythmPatternID.map { RhythmPracticeRecord(patternID: $0, bpm: bpm, completedAt: completedAt, targetReached: rhythmTargetReached) }
     }
