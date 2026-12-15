@@ -9,6 +9,11 @@ import SwiftUI
 struct FingerExercisesView: View {
     let viewModel: AppViewModel
 
+    private static let columns = [
+        GridItem(.flexible(), spacing: AppSpacing.sm),
+        GridItem(.flexible(), spacing: AppSpacing.sm),
+    ]
+
     @Query(PracticeSession.fingerHistory) private var fingerSessions: [PracticeSession]
 
     var body: some View {
@@ -23,7 +28,7 @@ struct FingerExercisesView: View {
                     .foregroundColor(AppColor.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
 
-                VStack(spacing: AppSpacing.sm) {
+                LazyVGrid(columns: Self.columns, spacing: AppSpacing.sm) {
                     ForEach(FingerExerciseCatalog.exercises) { exercise in
                         Button {
                             viewModel.router.goToFingerSession(FingerSessionPlan(
@@ -31,7 +36,7 @@ struct FingerExercisesView: View {
                                 startBPM: exercise.startingBPM(from: fingerSessions)
                             ))
                         } label: {
-                            FingerExerciseRow(exercise: exercise)
+                            FingerExerciseCard(exercise: exercise)
                         }
                         .buttonStyle(AppPressableCardStyle())
                     }
@@ -45,14 +50,14 @@ struct FingerExercisesView: View {
     }
 }
 
-private struct FingerExerciseRow: View {
+private struct FingerExerciseCard: View {
     let exercise: FingerExercise
 
     var body: some View {
-        HStack(spacing: AppSpacing.sm) {
+        VStack(alignment: .leading, spacing: AppSpacing.sm) {
             FingerFretboardThumbnail(exercise: exercise)
                 .padding(AppSpacing.xs)
-                .frame(width: 76, height: 56)
+                .frame(height: 88)
                 .background(
                     RoundedRectangle(cornerRadius: AppRadius.small)
                         .fill(AppColor.accentSoft)
@@ -60,20 +65,16 @@ private struct FingerExerciseRow: View {
 
             VStack(alignment: .leading, spacing: 4) {
                 Text(verbatim: exercise.title)
-                    .font(.akorio(16, .semibold))
+                    .font(.akorio(15, .semibold))
                     .foregroundColor(AppColor.textPrimary)
-                    .lineLimit(1)
+                    .multilineTextAlignment(.leading)
+                    .lineLimit(2, reservesSpace: true)
                     .minimumScaleFactor(0.8)
                 Text(verbatim: exercise.level.title)
                     .font(.akorio(13))
                     .foregroundColor(AppColor.textSecondary)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
-
-            Image(systemName: "chevron.right")
-                .font(.akorio(14, .semibold))
-                .foregroundColor(AppColor.textTertiary)
-                .accessibilityHidden(true)
         }
         .appCard(padding: AppSpacing.sm)
     }
