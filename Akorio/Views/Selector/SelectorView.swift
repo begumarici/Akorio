@@ -66,6 +66,7 @@ struct SelectorView: View {
                     continueSection
                 }
                 rhythmCard
+                fingerCard
                 levelSection
             }
             .padding(20)
@@ -300,42 +301,23 @@ struct SelectorView: View {
         .buttonStyle(AppPressableCardStyle())
     }
 
-    // MARK: - Rhythm
+    // MARK: - Exercises
     private var rhythmCard: some View {
-        Button {
-            viewModel.router.goToRhythmExercises()
-        } label: {
-            HStack(spacing: 14) {
-                Image(systemName: "music.note")
-                    .font(.akorio(22, .semibold))
-                    .foregroundColor(AppColor.textOnAccent)
-                    .frame(width: 56, height: 56)
-                    .background(
-                        RoundedRectangle(cornerRadius: AppRadius.medium)
-                            .fill(AppGradient.accent)
-                    )
-                    .accessibilityHidden(true)
+        ExerciseEntryCard(
+            icon: "music.note",
+            title: "Ritim Egzersizleri",
+            subtitle: "Farklı ritim kalıplarıyla çalımını geliştir.",
+            action: viewModel.router.goToRhythmExercises
+        )
+    }
 
-                VStack(alignment: .leading, spacing: 4) {
-                    Text("Ritim Egzersizleri")
-                        .font(.akorio(16, .semibold))
-                        .foregroundColor(AppColor.textPrimary)
-                    Text("Farklı ritim kalıplarıyla çalımını geliştir.")
-                        .font(.akorio(13))
-                        .foregroundColor(AppColor.textSecondary)
-                        .multilineTextAlignment(.leading)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-                .frame(maxWidth: .infinity, alignment: .leading)
-
-                Image(systemName: "chevron.right")
-                    .font(.akorio(14, .semibold))
-                    .foregroundColor(AppColor.textTertiary)
-                    .accessibilityHidden(true)
-            }
-            .appCard()
-        }
-        .buttonStyle(AppPressableCardStyle())
+    private var fingerCard: some View {
+        ExerciseEntryCard(
+            icon: "hand.raised.fingers.spread",
+            title: "Parmak Egzersizleri",
+            subtitle: "Parmaklarını ısıt, el becerini geliştir.",
+            action: viewModel.router.goToFingerExercises
+        )
     }
 
     // MARK: - Level picker
@@ -352,6 +334,49 @@ struct SelectorView: View {
                 }
             }
         }
+    }
+}
+
+// MARK: - Exercise entry card
+private struct ExerciseEntryCard: View {
+    let icon: String
+    let title: LocalizedStringKey
+    let subtitle: LocalizedStringKey
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            HStack(spacing: 14) {
+                Image(systemName: icon)
+                    .font(.akorio(22, .semibold))
+                    .foregroundColor(AppColor.textOnAccent)
+                    .frame(width: 56, height: 56)
+                    .background(
+                        RoundedRectangle(cornerRadius: AppRadius.medium)
+                            .fill(AppGradient.accent)
+                    )
+                    .accessibilityHidden(true)
+
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(title)
+                        .font(.akorio(16, .semibold))
+                        .foregroundColor(AppColor.textPrimary)
+                    Text(subtitle)
+                        .font(.akorio(13))
+                        .foregroundColor(AppColor.textSecondary)
+                        .multilineTextAlignment(.leading)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+
+                Image(systemName: "chevron.right")
+                    .font(.akorio(14, .semibold))
+                    .foregroundColor(AppColor.textTertiary)
+                    .accessibilityHidden(true)
+            }
+            .appCard()
+        }
+        .buttonStyle(AppPressableCardStyle())
     }
 }
 

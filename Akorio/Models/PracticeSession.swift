@@ -22,6 +22,8 @@ final class PracticeSession {
     /// Set for guided rhythm sessions; `bpm` then holds the tempo the next session starts from.
     var rhythmPatternID: String? = nil
     var rhythmTargetReached: Bool = false
+    /// Set for finished finger exercise sessions.
+    var fingerExerciseID: String? = nil
 
     init(
         completedAt: Date = Date(),
@@ -33,7 +35,8 @@ final class PracticeSession {
         targetDurationMinutes: Int? = nil,
         goalCompleted: Bool = false,
         rhythmPatternID: String? = nil,
-        rhythmTargetReached: Bool = false
+        rhythmTargetReached: Bool = false,
+        fingerExerciseID: String? = nil
     ) {
         self.id = UUID()
         self.completedAt = completedAt
@@ -46,11 +49,19 @@ final class PracticeSession {
         self.goalCompleted = goalCompleted
         self.rhythmPatternID = rhythmPatternID
         self.rhythmTargetReached = rhythmTargetReached
+        self.fingerExerciseID = fingerExerciseID
     }
 
     static var rhythmHistory: FetchDescriptor<PracticeSession> {
         FetchDescriptor(
             predicate: #Predicate { $0.rhythmPatternID != nil },
+            sortBy: [SortDescriptor(\.completedAt, order: .reverse)]
+        )
+    }
+
+    static var fingerHistory: FetchDescriptor<PracticeSession> {
+        FetchDescriptor(
+            predicate: #Predicate { $0.fingerExerciseID != nil },
             sortBy: [SortDescriptor(\.completedAt, order: .reverse)]
         )
     }

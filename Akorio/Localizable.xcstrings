@@ -187,6 +187,16 @@
         }
       }
     },
+    "1. ve 2. parmak arasında bir perde boşluk var. Elin ağrırsa dur." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "There's a one-fret gap between fingers 1 and 2. Stop if your hand hurts."
+          }
+        }
+      }
+    },
     "Adım %lld / %lld" : {
       "localizations" : {
         "en" : {
@@ -521,6 +531,16 @@
         }
       }
     },
+    "Esneme" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stretch"
+          }
+        }
+      }
+    },
     "Farklı ritim kalıplarıyla çalımını geliştir." : {
       "localizations" : {
         "en" : {
@@ -611,6 +631,16 @@
         }
       }
     },
+    "Hammer-on 1-2-3-4" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hammer-on 1-2-3-4"
+          }
+        }
+      }
+    },
     "Hangi tur için?" : {
       "localizations" : {
         "en" : {
@@ -697,12 +727,52 @@
         }
       }
     },
+    "Her 1-2-3-4'ten sonra elini bir perde yukarı kaydır." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "After each 1-2-3-4, move your hand up one fret."
+          }
+        }
+      }
+    },
+    "Her parmak bir perdeye basar." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Each finger presses one fret."
+          }
+        }
+      }
+    },
     "Her ritmin kendine ait hedef temposunu zorlanmadan çaldığında o ritim tamamlanır ve bir sonrakine geçersin." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "When you play a rhythm comfortably at its own target tempo, it's complete and you move on to the next one."
+          }
+        }
+      }
+    },
+    "Her telde 1-3-2-4 sırasıyla bas." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Press 1-3-2-4 in order on each string."
+          }
+        }
+      }
+    },
+    "Her telde 1-4-2-3 sırasıyla bas." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Press 1-4-2-3 in order on each string."
           }
         }
       }
@@ -757,12 +827,32 @@
         }
       }
     },
+    "Kalın telden ince tele doğru her telde 1-2-3-4." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Play 1-2-3-4 on each string, from the thickest to the thinnest."
+          }
+        }
+      }
+    },
     "Kapalı" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Collapsed"
+          }
+        }
+      }
+    },
+    "Kayan kromatik" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shifting chromatic"
           }
         }
       }
@@ -777,12 +867,128 @@
         }
       }
     },
+    "Kromatik 1-2-3-4 · Altı tel" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chromatic 1-2-3-4 · Six strings"
+          }
+        }
+      }
+    },
+    "Kromatik 1-2-3-4 · Tek tel" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chromatic 1-2-3-4 · One string"
+          }
+        }
+      }
+    },
+    "Kromatik 4-3-2-1 · Ters" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chromatic 4-3-2-1 · Reverse"
+          }
+        }
+      }
+    },
     "Kısa bir ısınmadan sonra ritmi üç turda çalışırsın." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "After a short warm-up you practise the rhythm in three rounds."
+          }
+        }
+      }
+    },
+    "Parmak Egzersizleri" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Finger Exercises"
+          }
+        }
+      }
+    },
+    "Parmak Egzersizlerine dön" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Back to Finger Exercises"
+          }
+        }
+      }
+    },
+    "Parmak sırası 1-3-2-4" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Finger order 1-3-2-4"
+          }
+        }
+      }
+    },
+    "Parmak sırası 1-4-2-3" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Finger order 1-4-2-3"
+          }
+        }
+      }
+    },
+    "Parmak · %@ · %lld BPM" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Finger · %@ · %lld BPM"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Parmak · %@ · %lld BPM"
+          }
+        }
+      }
+    },
+    "Parmaklarını güçlendir, hızını artır ve klavyede daha rahat hareket et." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Strengthen your fingers, build speed and move around the neck more easily."
+          }
+        }
+      }
+    },
+    "Parmaklarını ısıt, el becerini geliştir." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Warm up your fingers and build dexterity."
+          }
+        }
+      }
+    },
+    "Pull-off 4-3-2-1" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pull-off 4-3-2-1"
           }
         }
       }
@@ -1161,6 +1367,46 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tempo %lld BPM'den başlar, her turdan sonra zorlanmana bağlı olarak değişir. Hedef tempo %lld BPM: bu tempoda zorlanmadan çaldığında ritim tamamlanır."
+          }
+        }
+      }
+    },
+    "Tril 1-2" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trill 1-2"
+          }
+        }
+      }
+    },
+    "Tril 1-3" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trill 1-3"
+          }
+        }
+      }
+    },
+    "Tril 2-4" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trill 2-4"
+          }
+        }
+      }
+    },
+    "Tril 3-4" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trill 3-4"
           }
         }
       }
@@ -2852,12 +3098,52 @@
         }
       }
     },
+    "Örümcek 1-3 / 2-4" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spider 1-3 / 2-4"
+          }
+        }
+      }
+    },
+    "Örümcek 1-4 / 2-3" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spider 1-4 / 2-3"
+          }
+        }
+      }
+    },
     "İdare eder" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Okay"
+          }
+        }
+      }
+    },
+    "İki parmak bir telde, iki parmak yan telde. Parmakları sadece sırası gelince kaldır." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Two fingers on one string, two on the next. Lift a finger only when it's its turn."
+          }
+        }
+      }
+    },
+    "İki parmak sırayla basar, diğerleri telin yakınında bekler." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Two fingers take turns; the others wait close to the string."
           }
         }
       }
@@ -4108,6 +4394,36 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Önceki ay"
+          }
+        }
+      }
+    },
+    "İlk notaya pena vur, diğerlerinde parmağı tele çekiç gibi indir." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pick the first note, then bring each finger down on the string like a hammer."
+          }
+        }
+      }
+    },
+    "İlk notaya pena vur, diğerlerinde parmağı teli hafifçe çekerek kaldır." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pick the first note, then lift each finger off with a slight pull on the string."
+          }
+        }
+      }
+    },
+    "İnce telden kalın tele doğru serçe parmakla başla." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Go from the thinnest string to the thickest, starting with your little finger."
           }
         }
       }
