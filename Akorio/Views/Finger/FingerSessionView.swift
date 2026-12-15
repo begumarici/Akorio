@@ -1,12 +1,12 @@
 //
-//  FingerExerciseView.swift
+//  FingerSessionView.swift
 //  Akorio
 //
 
 import SwiftData
 import SwiftUI
 
-struct FingerExerciseView: View {
+struct FingerSessionView: View {
     let viewModel: AppViewModel
     let exercise: FingerExercise
 
@@ -252,7 +252,7 @@ struct FingerExerciseView: View {
 #Preview {
     ZStack {
         AppBackground()
-        FingerExerciseView(
+        FingerSessionView(
             viewModel: AppViewModel(),
             plan: FingerSessionPlan(exercise: FingerExerciseCatalog.exercises[5], startBPM: 60)
         )

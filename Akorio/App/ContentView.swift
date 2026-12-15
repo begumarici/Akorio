@@ -59,7 +59,7 @@ struct ContentView: View {
             }
 
             if let plan = viewModel.router.fingerSession {
-                FingerExerciseView(viewModel: viewModel, plan: plan)
+                FingerSessionView(viewModel: viewModel, plan: plan)
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
                     .background {
                         AppBackground()
