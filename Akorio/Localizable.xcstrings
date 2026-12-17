@@ -359,12 +359,32 @@
         }
       }
     },
+    "BUGÜNKÜ PLANIN" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "TODAY'S PLAN"
+          }
+        }
+      }
+    },
     "Balad" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ballad"
+          }
+        }
+      }
+    },
+    "Başla" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Start"
           }
         }
       }
@@ -461,6 +481,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "How did this round go?"
+          }
+        }
+      }
+    },
+    "Bugünkü planın tamam!" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Today's plan is done!"
+          }
+        }
+      }
+    },
+    "Daha fazla çalmak istersen diğer pratiklere göz at." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Want to keep playing? Browse the other exercises."
           }
         }
       }
@@ -1003,6 +1043,16 @@
         }
       }
     },
+    "Parmak ısınması" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Finger warm-up"
+          }
+        }
+      }
+    },
     "Parmaklarını güçlendir, hızını artır ve klavyede daha rahat hareket et." : {
       "localizations" : {
         "en" : {
@@ -1033,12 +1083,32 @@
         }
       }
     },
+    "Pratiklere Git" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Go to Exercises"
+          }
+        }
+      }
+    },
     "Pull-off 4-3-2-1" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Pull-off 4-3-2-1"
+          }
+        }
+      }
+    },
+    "Ritim" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rhythm"
           }
         }
       }
@@ -1731,22 +1801,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sonraki ay"
-          }
-        }
-      }
-    },
-    "TÜM ZAMANLAR" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ALL TIME"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "TÜM ZAMANLAR"
           }
         }
       }
@@ -3230,22 +3284,6 @@
         }
       }
     },
-    "İLERLEME" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "PROGRESS"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "İLERLEME"
-          }
-        }
-      }
-    },
     "Kalan süre" : {
       "localizations" : {
         "en" : {
@@ -3258,22 +3296,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Kalan süre"
-          }
-        }
-      }
-    },
-    "KALDIĞIN YERDEN DEVAM ET" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "CONTINUE WHERE YOU LEFT OFF"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "KALDIĞIN YERDEN DEVAM ET"
           }
         }
       }
@@ -3932,22 +3954,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sıradaki: %@"
-          }
-        }
-      }
-    },
-    "Son Pratik Seansı" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Last Practice Session"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Son Pratik Seansı"
           }
         }
       }

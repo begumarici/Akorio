@@ -327,7 +327,12 @@ struct RhythmSessionView: View {
 
             Spacer(minLength: 0)
 
-            summaryActions
+            if viewModel.router.sessionReturnsHome {
+                Button("Ana Sayfaya Dön") { viewModel.router.closeRhythmSession() }
+                    .buttonStyle(AppPrimaryButtonStyle())
+            } else {
+                summaryActions
+            }
         }
         .padding(.horizontal, AppSpacing.screenMargin)
         .padding(.vertical, AppSpacing.sm)

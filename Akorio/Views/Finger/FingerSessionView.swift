@@ -148,7 +148,7 @@ struct FingerSessionView: View {
                 Button {
                     viewModel.router.closeFingerSession()
                 } label: {
-                    Text("Parmak Egzersizlerine dön")
+                    Text(viewModel.router.sessionReturnsHome ? "Ana Sayfaya Dön" : "Parmak Egzersizlerine dön")
                         .font(.akorio(14, .semibold))
                         .foregroundColor(AppColor.accentText)
                         .frame(maxWidth: .infinity, minHeight: 40)

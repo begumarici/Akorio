@@ -52,6 +52,14 @@ struct DailyPlannerTests {
         #expect(isDone(.chord, in: plan(goal: 10, sessions: [first, second])) == true)
     }
 
+    @Test("Remaining minutes shrink with practice and round up")
+    func remainingMinutes() {
+        let sessions = [session(.chord, day: 17, seconds: 100), session(.rhythm, day: 17)]
+
+        #expect(plan(goal: 10, sessions: sessions).items.map(\.remainingMinutes) == [1, 2, 0])
+        #expect(plan(goal: 30, sessions: sessions).items.map(\.remainingMinutes) == [2, 15, 6])
+    }
+
     @Test("Finger and rhythm are done by finished sessions, not by minutes")
     func sessionsAreCounted() {
         let one = [session(.finger, day: 17, seconds: 50), session(.rhythm, day: 17, seconds: 270)]

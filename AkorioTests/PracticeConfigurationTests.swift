@@ -103,11 +103,12 @@ struct PracticeConfigurationTests {
         #expect(!PracticeGoalCalculator.isCompleted(elapsedSeconds: 3_600, goal: .unlimited))
     }
 
-    @Test("Stored duration values map back to supported goals")
+    @Test("Stored duration values map back to goals")
     func storedDurationMapping() {
         #expect(PracticeDurationGoal(minutes: 10) == .tenMinutes)
         #expect(PracticeDurationGoal(minutes: nil) == .unlimited)
-        #expect(PracticeDurationGoal(minutes: 7) == .unlimited)
+        #expect(PracticeDurationGoal(minutes: 7).seconds == 420)
+        #expect(PracticeDurationGoal(minutes: 0) == .unlimited)
     }
 
     @Test("Recorded duration preserves real elapsed practice time")

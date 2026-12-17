@@ -69,4 +69,22 @@ struct FingerExerciseTests {
         #expect(trill.startingBPM(from: sessions) == 72)
         #expect(trill.startingBPM(from: []) == trill.suggestedBPM)
     }
+
+    @Test("The warm-up moves to the next exercise on the same level and wraps around")
+    func nextWarmUp() throws {
+        let level = FingerExerciseCatalog.exercises.filter { $0.level == .intermediate }
+        let first = try #require(level.first)
+        let last = try #require(level.last)
+
+        #expect(FingerExerciseCatalog.nextWarmUp(after: []) == FingerExerciseCatalog.exercises[0])
+        #expect(FingerExerciseCatalog.nextWarmUp(after: [finished(first)]) == level[1])
+        #expect(FingerExerciseCatalog.nextWarmUp(after: [finished(last), finished(first)]) == first)
+    }
+
+    private func finished(_ exercise: FingerExercise) -> PracticeSession {
+        PracticeSession(
+            durationSeconds: 60, chordTransitionCount: 0, bpm: 60,
+            beatsPerChord: 0, chordLabels: [], fingerExerciseID: exercise.id
+        )
+    }
 }

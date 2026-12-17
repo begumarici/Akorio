@@ -8,6 +8,17 @@ import Foundation
 /// Built-in exercises, easiest first. Most sit around the 5th fret, where the frets
 /// are close enough for one finger per fret.
 enum FingerExerciseCatalog {
+    /// The exercise after the last practiced one, staying on its level.
+    /// `sessions` is newest first.
+    static func nextWarmUp(after sessions: [PracticeSession]) -> FingerExercise {
+        guard let lastID = sessions.lazy.compactMap(\.fingerExerciseID).first,
+              let last = exercise(id: lastID) else { return exercises[0] }
+
+        let sameLevel = exercises.filter { $0.level == last.level }
+        let index = sameLevel.firstIndex(of: last) ?? 0
+        return sameLevel[(index + 1) % sameLevel.count]
+    }
+
     static let exercises: [FingerExercise] = [
         FingerExercise(
             id: "chromatic-single",

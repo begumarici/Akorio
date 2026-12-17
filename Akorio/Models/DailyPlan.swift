@@ -14,7 +14,9 @@ enum PracticeKind: Hashable {
 struct DailyPlanItem: Equatable {
     let kind: PracticeKind
     let minutes: Int
-    let isDone: Bool
+    let remainingMinutes: Int
+
+    var isDone: Bool { remainingMinutes == 0 }
 }
 
 struct DailyPlan: Equatable {
@@ -40,30 +42,38 @@ enum DailyPlanner {
         let earlier = sessions.filter { $0.completedAt < startOfToday }
         let amounts = amounts(goalMinutes: goalMinutes, earlierSessions: earlier)
 
-        var items = [DailyPlanItem(
-            kind: .finger,
-            minutes: amounts.fingerSessions * fingerSessionMinutes,
-            isDone: today.count { $0.kind == .finger } >= amounts.fingerSessions
-        )]
+        var items = [sessionItem(.finger, count: amounts.fingerSessions, sessionMinutes: fingerSessionMinutes, today: today)]
 
         if amounts.chordMinutes > 0 {
             let practicedSeconds = today.filter { $0.kind == .chord }.reduce(0) { $0 + $1.durationSeconds }
+            let remainingSeconds = max(0, amounts.chordMinutes * 60 - practicedSeconds)
             items.append(DailyPlanItem(
                 kind: .chord,
                 minutes: amounts.chordMinutes,
-                isDone: practicedSeconds >= amounts.chordMinutes * 60
+                remainingMinutes: (remainingSeconds + 59) / 60
             ))
         }
 
         if amounts.rhythmSessions > 0 {
-            items.append(DailyPlanItem(
-                kind: .rhythm,
-                minutes: amounts.rhythmSessions * rhythmSessionMinutes,
-                isDone: today.count { $0.kind == .rhythm } >= amounts.rhythmSessions
-            ))
+            items.append(sessionItem(.rhythm, count: amounts.rhythmSessions, sessionMinutes: rhythmSessionMinutes, today: today))
         }
 
         return DailyPlan(items: items)
+    }
+
+    /// Counted in finished sessions, since their real length varies a little.
+    private static func sessionItem(
+        _ kind: PracticeKind,
+        count: Int,
+        sessionMinutes: Int,
+        today: [PracticeSession]
+    ) -> DailyPlanItem {
+        let remaining = max(0, count - today.count { $0.kind == kind })
+        return DailyPlanItem(
+            kind: kind,
+            minutes: count * sessionMinutes,
+            remainingMinutes: remaining * sessionMinutes
+        )
     }
 
     private struct Amounts {

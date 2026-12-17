@@ -55,17 +55,20 @@ struct AppRouterTests {
         #expect(router.practicePath == [.chordLevels])
     }
 
-    @Test("showChordLevels opens the levels on the Practice tab")
-    func showChordLevels() {
+    @Test("showPractice opens the exercise on the Practice tab", arguments: [
+        (PracticeKind.finger, AppScreen.fingerExercises),
+        (.chord, .chordLevels),
+        (.rhythm, .rhythmExercises),
+    ])
+    func showPractice(kind: PracticeKind, screen: AppScreen) {
         let router = AppRouter()
-        router.selectedTab = .tools
-        router.goToTuner()
+        router.goToRhythmExercises()
+        router.goToRhythmExplore()
 
-        router.showChordLevels()
+        router.showPractice(kind)
 
         #expect(router.selectedTab == .practice)
-        #expect(router.practicePath == [.chordLevels])
-        #expect(router.toolsPath.isEmpty)
+        #expect(router.practicePath == [screen])
     }
 
     @Test("Opening a level drops the previous chord selection")
@@ -77,6 +80,17 @@ struct AppRouterTests {
 
         #expect(viewModel.chords.isEmpty)
         #expect(viewModel.router.practicePath == [.levelDetail(.expert)])
+    }
+
+    @Test("showPracticeHub opens the Practice tab at its root")
+    func showPracticeHub() {
+        let router = AppRouter()
+        router.goToRhythmExercises()
+
+        router.showPracticeHub()
+
+        #expect(router.selectedTab == .practice)
+        #expect(router.practicePath.isEmpty)
     }
 
     @Test("goHome selects the Home tab and clears the stack")

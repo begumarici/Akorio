@@ -30,6 +30,13 @@ struct HomeView: View {
         )
     }
 
+    private var dailyPlan: DailyPlan {
+        DailyPlanner.plan(
+            goalMinutes: viewModel.settings.dailyGoalMinutes,
+            sessions: practiceSessions
+        )
+    }
+
     var body: some View {
         ZStack(alignment: .top) {
             heroImage
@@ -62,9 +69,7 @@ struct HomeView: View {
                 header
                 greetingSection
                 progressSection
-                if viewModel.hasLastPracticeSession {
-                    continueSection
-                }
+                planSection
             }
             .padding(20)
             .akorioContentWidth()
@@ -79,7 +84,7 @@ struct HomeView: View {
     private var progressSection: some View {
         VStack(alignment: .leading, spacing: 10) {
             HStack {
-                Text("İLERLEME")
+                Text("GÜNLÜK HEDEF")
                     .sectionHeaderStyle()
 
                 Spacer()
@@ -107,77 +112,35 @@ struct HomeView: View {
     }
 
     private var dailyGoalCard: some View {
-        HStack(spacing: AppSpacing.sm) {
+        HStack(spacing: AppSpacing.md) {
             DailyGoalRing(progress: dailyProgress, diameter: 80, lineWidth: 8)
 
-            HStack(alignment: .top, spacing: AppSpacing.sm) {
-                VStack(alignment: .leading, spacing: 6) {
-                    HStack(spacing: 4) {
-                        Text("GÜNLÜK HEDEF")
-                            .tracking(0.6)
-                        Image(systemName: "pencil")
-                            .accessibilityHidden(true)
-                    }
-                    .font(.akorio(11, .semibold))
-                    .foregroundColor(AppColor.textSecondary)
-
-                    HStack(alignment: .firstTextBaseline, spacing: 4) {
-                        Text("\(dailyProgress.todaySeconds / 60)")
-                            .font(.akorio(26, .bold))
-                            .foregroundColor(AppColor.textPrimary)
-                        Text("/ \(dailyProgress.goalMinutes) Dakika")
-                            .font(.akorio(15, .semibold))
-                            .foregroundColor(AppColor.textSecondary)
-                    }
-                    .monospacedDigit()
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.8)
-
-                    if practiceStatistics.currentStreak > 0 {
-                        streakPill
-                    }
-                }
-                .layoutPriority(1)
-
-                Spacer(minLength: 0)
-
-                Rectangle()
-                    .fill(AppColor.stroke)
-                    .frame(width: 1)
-                    .frame(maxHeight: .infinity)
-
-                VStack(alignment: .leading, spacing: AppSpacing.xs) {
-                    Text("TÜM ZAMANLAR")
-                        .font(.akorio(11, .semibold))
-                        .tracking(0.6)
+            VStack(alignment: .leading, spacing: 6) {
+                HStack(alignment: .firstTextBaseline, spacing: 4) {
+                    Text("\(dailyProgress.todaySeconds / 60)")
+                        .font(.akorio(26, .bold))
+                        .foregroundColor(AppColor.textPrimary)
+                    Text("/ \(dailyProgress.goalMinutes) Dakika")
+                        .font(.akorio(15, .semibold))
                         .foregroundColor(AppColor.textSecondary)
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.8)
-                    miniStat(value: formattedTotalDuration, title: String(localized: "Toplam süre"))
-                    miniStat(value: "\(practiceStatistics.completedSessionCount)", title: String(localized: "Seans"))
                 }
-                .frame(width: 84, alignment: .leading)
-            }
-            .fixedSize(horizontal: false, vertical: true)
-        }
-        .appCard(padding: AppSpacing.md, radius: AppRadius.large)
-    }
-
-    private func miniStat(value: String, title: String) -> some View {
-        VStack(alignment: .leading, spacing: 1) {
-            Text(value)
-                .font(.akorio(16, .bold))
-                .foregroundColor(AppColor.textPrimary)
                 .monospacedDigit()
                 .lineLimit(1)
-                .minimumScaleFactor(0.7)
-            Text(title)
-                .font(.akorio(11))
-                .foregroundColor(AppColor.textSecondary)
-                .lineLimit(1)
                 .minimumScaleFactor(0.8)
+
+                if practiceStatistics.currentStreak > 0 {
+                    streakPill
+                }
+            }
+
+            Spacer(minLength: 0)
+
+            Image(systemName: "pencil")
+                .font(.akorio(15, .semibold))
+                .foregroundColor(AppColor.textTertiary)
+                .accessibilityHidden(true)
         }
-        .accessibilityElement(children: .combine)
+        .appCard(padding: AppSpacing.md, radius: AppRadius.large)
     }
 
     private var streakPill: some View {
@@ -193,16 +156,55 @@ struct HomeView: View {
         .background(Capsule().fill(AppColor.accentSoft))
     }
 
-    private var formattedTotalDuration: String {
-        let totalMinutes = practiceStatistics.totalDurationSeconds / 60
-        let hours = totalMinutes / 60
-        let minutes = totalMinutes % 60
+    // MARK: - Daily plan
+    private var planSection: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Text("BUGÜNKÜ PLANIN")
+                .sectionHeaderStyle()
 
-        if hours > 0 {
-            return String(format: String(localized: "%lld sa %lld dk"), hours, minutes)
+            DailyPlanCard(
+                plan: dailyPlan,
+                content: planContent,
+                onSelect: openPlanItem,
+                onBrowse: viewModel.router.showPracticeHub
+            )
+        }
+    }
+
+    private var nextRhythmSession: RhythmSessionPlan {
+        RhythmSessionPlanner.plan(
+            records: practiceSessions.compactMap(\.rhythmRecord),
+            chords: viewModel.settings.rhythmSessionChords
+        )
+    }
+
+    private var planContent: DailyPlanContent {
+        DailyPlanContent(
+            fingerExercise: FingerExerciseCatalog.nextWarmUp(after: practiceSessions),
+            chordLabels: viewModel.planChordLabels,
+            rhythmPattern: nextRhythmSession.focus
+        )
+    }
+
+    /// Starts the exercise right away; a finished one opens its screen to practice more.
+    private func openPlanItem(_ item: DailyPlanItem) {
+        guard !item.isDone else {
+            viewModel.router.showPractice(item.kind)
+            return
         }
 
-        return String(format: String(localized: "%lld dk"), totalMinutes)
+        switch item.kind {
+        case .finger:
+            let exercise = FingerExerciseCatalog.nextWarmUp(after: practiceSessions)
+            viewModel.router.goToFingerSession(FingerSessionPlan(
+                exercise: exercise,
+                startBPM: exercise.startingBPM(from: practiceSessions)
+            ))
+        case .chord:
+            viewModel.startPlannedChordPractice(minutes: item.remainingMinutes)
+        case .rhythm:
+            viewModel.router.goToRhythmSession(nextRhythmSession)
+        }
     }
 
     // MARK: - Header
@@ -265,44 +267,11 @@ struct HomeView: View {
         .frame(maxWidth: 260, alignment: .leading)
         .frame(maxWidth: .infinity, alignment: .leading)
     }
-
-    // MARK: - Continue last practice
-    private var continueSection: some View {
-        Button {
-            viewModel.continueLastPractice()
-        } label: {
-            VStack(alignment: .leading, spacing: 12) {
-                HStack(spacing: 6) {
-                    Image(systemName: "clock.arrow.circlepath")
-                        .font(.akorio(13, .semibold))
-                    Text("KALDIĞIN YERDEN DEVAM ET")
-                        .font(.akorio(11, .semibold))
-                        .tracking(0.6)
-                }
-                .foregroundColor(AppColor.accentText)
-
-                Text("Son Pratik Seansı")
-                    .font(.akorio(20, .bold))
-                    .foregroundColor(AppColor.textPrimary)
-
-                Text(viewModel.lastPracticeSubtitle)
-                    .font(.akorio(14))
-                    .foregroundColor(AppColor.textSecondary)
-                    .lineLimit(1)
-
-                AppAccentPill(title: "Devam Et", systemImage: "play.fill")
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .appCard(padding: AppSpacing.lg)
-        }
-        .buttonStyle(AppPressableCardStyle())
-    }
 }
 
 #Preview {
     let viewModel = AppViewModel()
     viewModel.lastPracticeChordLabels = ["Am", "Em", "G"]
-    viewModel.lastPracticeBpm = 90
 
     return ZStack {
         AppBackground()

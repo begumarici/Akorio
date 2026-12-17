@@ -59,6 +59,8 @@ final class AppRouter {
     func goToRhythmDetail(id: String) { practicePath.append(.rhythmDetail(id: id)) }
     func goToFingerExercises() { practicePath.append(.fingerExercises) }
     func goToFingerSession(_ plan: FingerSessionPlan) { fingerSession = plan }
+    /// A session started from the daily plan goes back to it when it ends.
+    var sessionReturnsHome: Bool { selectedTab == .home }
     func closeFingerSession() { fingerSession = nil }
     func goToRhythmSession(_ plan: RhythmSessionPlan) { rhythmSession = plan }
     func closeRhythmSession() { rhythmSession = nil }
@@ -108,11 +110,19 @@ final class AppRouter {
         }
     }
 
-    /// Leaves whatever is open and shows the chord levels on the Practice tab.
-    func showChordLevels() {
-        goHome()
+    /// Switches to the Practice tab with the given exercise's screen open.
+    func showPractice(_ kind: PracticeKind) {
         selectedTab = .practice
-        practicePath = [.chordLevels]
+        practicePath = switch kind {
+        case .finger: [.fingerExercises]
+        case .chord: [.chordLevels]
+        case .rhythm: [.rhythmExercises]
+        }
+    }
+
+    func showPracticeHub() {
+        selectedTab = .practice
+        practicePath = []
     }
 
     func goHome() {

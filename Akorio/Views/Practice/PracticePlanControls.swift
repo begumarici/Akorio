@@ -47,7 +47,7 @@ struct PracticePlanControls: View {
             }
 
             HStack(spacing: 6) {
-                ForEach(PracticeDurationGoal.allCases) { goal in
+                ForEach(PracticeDurationGoal.options) { goal in
                     PracticeSettingOptionButton(
                         title: compactTitle(for: goal),
                         accessibilityLabel: goal.title,
@@ -115,7 +115,7 @@ struct PracticePlanControls: View {
     }
 
     private func compactTitle(for goal: PracticeDurationGoal) -> String {
-        goal == .unlimited ? "∞" : "\(goal.rawValue)"
+        goal.minutes.map(String.init) ?? "∞"
     }
 
     private func optionRow(

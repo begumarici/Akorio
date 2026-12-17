@@ -129,7 +129,8 @@ struct TunerView: View {
 
                     Button {
                         showAllTunedOverlay = false
-                        viewModel.router.showChordLevels()
+                        viewModel.router.goHome()
+                        viewModel.router.showPractice(.chord)
                     } label: {
                         Text("Akor Seç")
                             .frame(maxWidth: .infinity)
