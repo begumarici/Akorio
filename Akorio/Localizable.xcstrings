@@ -223,6 +223,16 @@
         }
       }
     },
+    "Akor Geçiş Egzersizleri" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chord Transitions"
+          }
+        }
+      }
+    },
     "Akor değişimi" : {
       "localizations" : {
         "en" : {
@@ -259,6 +269,16 @@
         }
       }
     },
+    "Akorlar arasında daha hızlı ve akıcı geçiş yap." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Move between chords faster and more smoothly."
+          }
+        }
+      }
+    },
     "Akorları değiştir" : {
       "localizations" : {
         "en" : {
@@ -275,6 +295,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tap the chords in the list to change them."
+          }
+        }
+      }
+    },
+    "Akorları seviyene göre seç, geçiş pratiğine en doğru yerden başla." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pick chords at your level and start practicing transitions from the right place."
           }
         }
       }
@@ -631,6 +661,16 @@
         }
       }
     },
+    "Gitar çalmanı geliştirmek için ihtiyacın olan pratikler." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The exercises you need to improve your playing."
+          }
+        }
+      }
+    },
     "Hammer-on 1-2-3-4" : {
       "localizations" : {
         "en" : {
@@ -979,6 +1019,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Warm up your fingers and build dexterity."
+          }
+        }
+      }
+    },
+    "Pratikler" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Exercises"
           }
         }
       }
@@ -3850,22 +3900,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Set adı"
-          }
-        }
-      }
-    },
-    "SEVİYE SEÇ" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "SELECT LEVEL"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "SEVİYE SEÇ"
           }
         }
       }

@@ -49,11 +49,6 @@ final class AppViewModel {
         session.willClose = { [weak self] in
             self?.persistLastPracticeSession()
         }
-        router.onReturnedHome = { [weak self] in
-            guard let self else { return }
-            session.reset()
-            resetPracticeForNewSession()
-        }
     }
 
     // MARK: - Setup
@@ -82,6 +77,12 @@ final class AppViewModel {
     }
 
     // MARK: - Practice flow
+    /// Every visit to a level starts with nothing selected.
+    func openLevel(_ level: ChordLevel) {
+        resetPracticeForNewSession()
+        router.goToLevelDetail(level)
+    }
+
     func goToPractice() {
         session.reset()
         persistLastPracticeSession()
