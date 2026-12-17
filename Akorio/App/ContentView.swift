@@ -111,7 +111,7 @@ struct ContentView: View {
         return NavigationStack(path: $router.path) {
             ZStack {
                 AppBackground()
-                SelectorView(viewModel: viewModel)
+                HomeView(viewModel: viewModel)
             }
             .toolbar(.hidden, for: .navigationBar)
             .enableSwipeBack()

@@ -52,6 +52,11 @@ final class PracticeSession {
         self.fingerExerciseID = fingerExerciseID
     }
 
+    var kind: PracticeKind {
+        if fingerExerciseID != nil { return .finger }
+        return rhythmPatternID != nil ? .rhythm : .chord
+    }
+
     static var rhythmHistory: FetchDescriptor<PracticeSession> {
         FetchDescriptor(
             predicate: #Predicate { $0.rhythmPatternID != nil },

@@ -1,5 +1,5 @@
 //
-//  SelectorView.swift
+//  HomeView.swift
 //  Akorio
 //
 //  Created by Begüm Arıcı on 26.07.2026.
@@ -8,7 +8,7 @@
 import SwiftUI
 import SwiftData
 
-struct SelectorView: View {
+struct HomeView: View {
     let viewModel: AppViewModel
 
     @Query(sort: \SavedChordSet.createdAt, order: .reverse)
@@ -306,7 +306,7 @@ struct SelectorView: View {
 
     return ZStack {
         AppBackground()
-        SelectorView(viewModel: viewModel)
+        HomeView(viewModel: viewModel)
     }
     .modelContainer(for: [SavedChordSet.self, AppSettings.self, PracticeSession.self], inMemory: true)
 }
