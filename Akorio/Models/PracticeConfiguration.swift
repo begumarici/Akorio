@@ -61,18 +61,20 @@ extension Comparable {
     }
 }
 
-enum PracticeDurationGoal: Int, CaseIterable, Identifiable {
-    case fiveMinutes = 5
-    case tenMinutes = 10
-    case fifteenMinutes = 15
-    case twentyMinutes = 20
-    case unlimited = 0
+struct PracticeDurationGoal: Hashable, Identifiable {
+    static let fiveMinutes = PracticeDurationGoal(minutes: 5)
+    static let tenMinutes = PracticeDurationGoal(minutes: 10)
+    static let fifteenMinutes = PracticeDurationGoal(minutes: 15)
+    static let twentyMinutes = PracticeDurationGoal(minutes: 20)
+    static let unlimited = PracticeDurationGoal(minutes: nil)
 
-    var id: Int { rawValue }
+    /// The choices on the practice screen. The daily plan can ask for other lengths.
+    static let options: [PracticeDurationGoal] = [.fiveMinutes, .tenMinutes, .fifteenMinutes, .twentyMinutes, .unlimited]
 
-    var minutes: Int? {
-        self == .unlimited ? nil : rawValue
-    }
+    /// `nil` means no time limit.
+    let minutes: Int?
+
+    var id: Self { self }
 
     var seconds: Int? {
         minutes.map { $0 * 60 }
@@ -84,7 +86,7 @@ enum PracticeDurationGoal: Int, CaseIterable, Identifiable {
     }
 
     init(minutes: Int?) {
-        self = minutes.flatMap(PracticeDurationGoal.init(rawValue:)) ?? .unlimited
+        self.minutes = minutes.flatMap { $0 > 0 ? $0 : nil }
     }
 }
 

@@ -81,6 +81,7 @@ final class FingerPlaybackEngine {
 
     /// The next note lands one new-tempo beat after the last one played.
     func changeTempo(to bpm: Int) {
+        guard bpm != self.bpm else { return }
         self.bpm = bpm
         if pausedRemaining != nil {
             pausedRemaining = remainingBeatsTime()

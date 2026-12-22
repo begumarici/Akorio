@@ -223,6 +223,16 @@
         }
       }
     },
+    "Akor Geçiş Egzersizleri" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chord Transitions"
+          }
+        }
+      }
+    },
     "Akor değişimi" : {
       "localizations" : {
         "en" : {
@@ -259,6 +269,16 @@
         }
       }
     },
+    "Akorlar arasında daha hızlı ve akıcı geçiş yap." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Move between chords faster and more smoothly."
+          }
+        }
+      }
+    },
     "Akorları değiştir" : {
       "localizations" : {
         "en" : {
@@ -275,6 +295,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tap the chords in the list to change them."
+          }
+        }
+      }
+    },
+    "Akorları seviyene göre seç, geçiş pratiğine en doğru yerden başla." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pick chords at your level and start practicing transitions from the right place."
           }
         }
       }
@@ -329,12 +359,32 @@
         }
       }
     },
+    "BUGÜNKÜ PLANIN" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "TODAY'S PLAN"
+          }
+        }
+      }
+    },
     "Balad" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ballad"
+          }
+        }
+      }
+    },
+    "Başla" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Start"
           }
         }
       }
@@ -431,6 +481,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "How did this round go?"
+          }
+        }
+      }
+    },
+    "Bugünkü planın tamam!" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Today's plan is done!"
+          }
+        }
+      }
+    },
+    "Daha fazla çalmak istersen diğer pratiklere göz at." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Want to keep playing? Browse the other exercises."
           }
         }
       }
@@ -627,6 +697,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Funk"
+          }
+        }
+      }
+    },
+    "Gitar çalmanı geliştirmek için ihtiyacın olan pratikler." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The exercises you need to improve your playing."
           }
         }
       }
@@ -963,6 +1043,16 @@
         }
       }
     },
+    "Parmak ısınması" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Finger warm-up"
+          }
+        }
+      }
+    },
     "Parmaklarını güçlendir, hızını artır ve klavyede daha rahat hareket et." : {
       "localizations" : {
         "en" : {
@@ -983,12 +1073,42 @@
         }
       }
     },
+    "Pratikler" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Exercises"
+          }
+        }
+      }
+    },
+    "Pratiklere Git" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Go to Exercises"
+          }
+        }
+      }
+    },
     "Pull-off 4-3-2-1" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Pull-off 4-3-2-1"
+          }
+        }
+      }
+    },
+    "Ritim" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rhythm"
           }
         }
       }
@@ -1281,6 +1401,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Completed"
+          }
+        }
+      }
+    },
+    "Bu seans nasıldı?" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "How was this session?"
+          }
+        }
+      }
+    },
+    "Tekrar et" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Play again"
           }
         }
       }
@@ -1681,22 +1821,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sonraki ay"
-          }
-        }
-      }
-    },
-    "TÜM ZAMANLAR" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ALL TIME"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "TÜM ZAMANLAR"
           }
         }
       }
@@ -3180,22 +3304,6 @@
         }
       }
     },
-    "İLERLEME" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "PROGRESS"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "İLERLEME"
-          }
-        }
-      }
-    },
     "Kalan süre" : {
       "localizations" : {
         "en" : {
@@ -3208,22 +3316,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Kalan süre"
-          }
-        }
-      }
-    },
-    "KALDIĞIN YERDEN DEVAM ET" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "CONTINUE WHERE YOU LEFT OFF"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "KALDIĞIN YERDEN DEVAM ET"
           }
         }
       }
@@ -3854,22 +3946,6 @@
         }
       }
     },
-    "SEVİYE SEÇ" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "SELECT LEVEL"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "SEVİYE SEÇ"
-          }
-        }
-      }
-    },
     "Sil" : {
       "localizations" : {
         "en" : {
@@ -3898,22 +3974,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sıradaki: %@"
-          }
-        }
-      }
-    },
-    "Son Pratik Seansı" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Last Practice Session"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Son Pratik Seansı"
           }
         }
       }
@@ -4434,6 +4494,96 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "You are here"
+          }
+        }
+      }
+    },
+    "Yeni akorlar" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New chords"
+          }
+        }
+      }
+    },
+    "Yeni egzersiz" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New exercise"
+          }
+        }
+      }
+    },
+    "Tempo %lld → %lld BPM" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tempo %1$lld → %2$lld BPM"
+          }
+        }
+      }
+    },
+    "Öğrenene kadar devam" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keep going until learned"
+          }
+        }
+      }
+    },
+    "Unutmamak için tekrar" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Review so you don't forget"
+          }
+        }
+      }
+    },
+    "Yeni: %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New: %@"
+          }
+        }
+      }
+    },
+    "Pekiştirme: %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reinforce: %@"
+          }
+        }
+      }
+    },
+    "Yeni ritim" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New rhythm"
+          }
+        }
+      }
+    },
+    "Hedef: %lld BPM" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Target: %lld BPM"
           }
         }
       }

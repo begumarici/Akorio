@@ -24,10 +24,11 @@ struct AppRouterTests {
         router.returnToRhythmExercises(openingPatternID: "basic-2")
 
         #expect(router.rhythmSession == nil)
-        #expect(router.path == [.rhythmExercises, .rhythmDetail(id: "basic-2")])
+        #expect(router.selectedTab == .practice)
+        #expect(router.practicePath == [.rhythmExercises, .rhythmDetail(id: "basic-2")])
 
         router.returnToRhythmExercises()
-        #expect(router.path == [.rhythmExercises])
+        #expect(router.practicePath == [.rhythmExercises])
     }
 
     @Test("Going back pops one screen at a time")
@@ -41,43 +42,55 @@ struct AppRouterTests {
         #expect(router.path == [.settings])
     }
 
-    @Test("Returning to the root fires the callback, however the path changed")
-    func returnedHomeCallback() {
-        let router = AppRouter()
-        var callCount = 0
-        router.onReturnedHome = { callCount += 1 }
-
-        router.goToSettings()
-        router.path = []          // what the swipe-back gesture does
-        router.goBack()           // already at root: nothing happens
-
-        #expect(callCount == 1)
-    }
-
-    @Test("Moving between pushed screens does not fire the callback")
-    func noCallbackWhileDeep() {
-        let router = AppRouter()
-        var callCount = 0
-        router.onReturnedHome = { callCount += 1 }
-
-        router.goToSettings()
-        router.goToSaved()
-        router.goBack()
-
-        #expect(callCount == 0)
-    }
-
     @Test("Only the practice plan screen is popped by popPracticePlan")
     func popsOnlyPracticePlan() {
         let router = AppRouter()
-        router.goToSettings()
+        router.goToChordLevels()
 
         router.popPracticePlan()
-        #expect(router.path == [.settings])
+        #expect(router.practicePath == [.chordLevels])
 
         router.goToPracticePlan()
         router.popPracticePlan()
-        #expect(router.path == [.settings])
+        #expect(router.practicePath == [.chordLevels])
+    }
+
+    @Test("showPractice opens the exercise on the Practice tab", arguments: [
+        (PracticeKind.finger, AppScreen.fingerExercises),
+        (.chord, .chordLevels),
+        (.rhythm, .rhythmExercises),
+    ])
+    func showPractice(kind: PracticeKind, screen: AppScreen) {
+        let router = AppRouter()
+        router.goToRhythmExercises()
+        router.goToRhythmExplore()
+
+        router.showPractice(kind)
+
+        #expect(router.selectedTab == .practice)
+        #expect(router.practicePath == [screen])
+    }
+
+    @Test("Opening a level drops the previous chord selection")
+    func openLevelStartsClean() {
+        let viewModel = AppViewModel()
+        viewModel.toggleChordLabel("Am")
+
+        viewModel.openLevel(.expert)
+
+        #expect(viewModel.chords.isEmpty)
+        #expect(viewModel.router.practicePath == [.levelDetail(.expert)])
+    }
+
+    @Test("showPracticeHub opens the Practice tab at its root")
+    func showPracticeHub() {
+        let router = AppRouter()
+        router.goToRhythmExercises()
+
+        router.showPracticeHub()
+
+        #expect(router.selectedTab == .practice)
+        #expect(router.practicePath.isEmpty)
     }
 
     @Test("goHome selects the Home tab and clears the stack")
@@ -86,11 +99,13 @@ struct AppRouterTests {
         router.selectedTab = .tools
         router.goToTuner()
         router.goToSettings()
+        router.goToFingerExercises()
 
         router.goHome()
 
         #expect(router.selectedTab == .home)
         #expect(router.path.isEmpty)
+        #expect(router.practicePath.isEmpty)
         #expect(router.toolsPath.isEmpty)
     }
 
@@ -105,6 +120,20 @@ struct AppRouterTests {
         router.goBack()
 
         #expect(router.toolsPath == [.tuner])
+        #expect(router.path == [.settings])
+    }
+
+    @Test("Back on the Practice tab pops the practice stack")
+    func backOnPracticeTab() {
+        let router = AppRouter()
+        router.selectedTab = .practice
+        router.goToRhythmExercises()
+        router.goToRhythmExplore()
+        router.goToSettings()
+
+        router.goBack()
+
+        #expect(router.practicePath == [.rhythmExercises])
         #expect(router.path == [.settings])
     }
 }

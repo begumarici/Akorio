@@ -123,7 +123,7 @@ struct RhythmSessionStep: Hashable {
     }
 }
 
-enum RhythmRating: CaseIterable, Hashable {
+enum RhythmRating: String, CaseIterable, Hashable {
     case hard
     case okay
     case easy
@@ -239,8 +239,19 @@ enum RhythmSessionPlanner {
         plan(focus: focus, records: records, chords: chords, lastBPM: lastBPMByPattern(records), catalog: catalog)
     }
 
-    static func nextBPM(_ bpm: Int, after rating: RhythmRating) -> Int {
-        clamp(bpm + rating.bpmChange)
+    /// How far above a pattern's suggested tempo the ladder may climb.
+    static let tempoHeadroom = 20
+
+    /// A tempo already above the ceiling stays where it is rather than being pulled down.
+    /// Two "okay" ratings in a row also step up, as in finger exercises.
+    static func nextBPM(
+        _ bpm: Int,
+        after rating: RhythmRating,
+        previous: RhythmRating? = nil,
+        for pattern: RhythmPattern
+    ) -> Int {
+        let change = rating == .okay && previous == .okay ? tempoStep : rating.bpmChange
+        return min(clamp(bpm + change), max(pattern.suggestedBPM + tempoHeadroom, bpm))
     }
 
     private static func plan(

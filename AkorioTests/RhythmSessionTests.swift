@@ -127,13 +127,24 @@ struct RhythmSessionTests {
         #expect(plan.totalSeconds == 60 + 3 * 90 + 60)
     }
 
-    @Test("The tempo ladder moves by one step and stays in range")
-    func tempoLadder() {
-        #expect(RhythmSessionPlanner.nextBPM(80, after: .easy) == 85)
-        #expect(RhythmSessionPlanner.nextBPM(80, after: .okay) == 80)
-        #expect(RhythmSessionPlanner.nextBPM(80, after: .hard) == 75)
-        #expect(RhythmSessionPlanner.nextBPM(40, after: .hard) == 40)
-        #expect(RhythmSessionPlanner.nextBPM(200, after: .easy) == 200)
+    @Test("The tempo ladder moves by one step, stays in range and stops 20 above the suggested tempo")
+    func tempoLadder() throws {
+        let pattern = try #require(RhythmCatalog.pattern(id: "basic-1"))
+        let ceiling = pattern.suggestedBPM + RhythmSessionPlanner.tempoHeadroom
+        #expect(RhythmSessionPlanner.nextBPM(pattern.suggestedBPM, after: .easy, for: pattern) == pattern.suggestedBPM + 5)
+        #expect(RhythmSessionPlanner.nextBPM(pattern.suggestedBPM, after: .okay, for: pattern) == pattern.suggestedBPM)
+        #expect(RhythmSessionPlanner.nextBPM(pattern.suggestedBPM, after: .hard, for: pattern) == pattern.suggestedBPM - 5)
+        #expect(RhythmSessionPlanner.nextBPM(40, after: .hard, for: pattern) == 40)
+        #expect(RhythmSessionPlanner.nextBPM(ceiling, after: .easy, for: pattern) == ceiling)
+        #expect(RhythmSessionPlanner.nextBPM(ceiling + 10, after: .hard, for: pattern) == ceiling + 5)
+    }
+
+    @Test("Two okay ratings in a row step the tempo up")
+    func twoOkayRatingsStepUp() throws {
+        let pattern = try #require(RhythmCatalog.pattern(id: "basic-1"))
+        #expect(RhythmSessionPlanner.nextBPM(60, after: .okay, previous: .okay, for: pattern) == 65)
+        #expect(RhythmSessionPlanner.nextBPM(60, after: .okay, previous: .easy, for: pattern) == 60)
+        #expect(RhythmSessionPlanner.nextBPM(60, after: .hard, previous: .okay, for: pattern) == 55)
     }
 
     @Test("Once every pattern is mastered, the longest-unpractised one comes back")

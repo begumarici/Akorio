@@ -14,6 +14,9 @@ struct FingerSessionView: View {
     /// The tempo the session began at, for the summary.
     @State private var startBPM: Int
     @State private var playback = FingerPlaybackEngine()
+    @State private var recordedSession: PracticeSession?
+    @Query(PracticeSession.fingerHistory) private var history: [PracticeSession]
+    @State private var rating: RhythmRating?
     @Environment(AppDialogCenter.self) private var dialogs
     @Environment(\.modelContext) private var modelContext
     @Environment(\.scenePhase) private var scenePhase
@@ -26,6 +29,15 @@ struct FingerSessionView: View {
     }
 
     private var settings: SettingsStore { viewModel.settings }
+
+    /// The exercise's session before the one just played.
+    private var previousSession: PracticeSession? {
+        history.first { $0.fingerExerciseID == exercise.id && $0.id != recordedSession?.id }
+    }
+
+    private func nextBPM(after rating: RhythmRating?) -> Int {
+        exercise.nextBPM(bpm, after: rating, previous: previousSession)
+    }
 
     var body: some View {
         Group {
@@ -131,12 +143,13 @@ struct FingerSessionView: View {
                 AppStat(icon: "metronome", value: bpmText, title: String(localized: "BPM")),
             ])
 
+            ratingSection
+
             Spacer(minLength: 0)
 
             VStack(spacing: 1) {
                 Button {
-                    startBPM = bpm
-                    playback.start(exercise, bpm: bpm)
+                    restart()
                 } label: {
                     HStack(spacing: 8) {
                         Image(systemName: "arrow.counterclockwise")
@@ -148,7 +161,7 @@ struct FingerSessionView: View {
                 Button {
                     viewModel.router.closeFingerSession()
                 } label: {
-                    Text("Parmak Egzersizlerine dön")
+                    Text(viewModel.router.sessionReturnsHome ? "Ana Sayfaya Dön" : "Parmak Egzersizlerine dön")
                         .font(.akorio(14, .semibold))
                         .foregroundColor(AppColor.accentText)
                         .frame(maxWidth: .infinity, minHeight: 40)
@@ -156,10 +169,53 @@ struct FingerSessionView: View {
                 }
                 .buttonStyle(.plain)
             }
+            // The rating sets the next tempo, so the session can't be left without one.
+            .disabled(rating == nil)
+            .opacity(rating == nil ? 0.4 : 1)
+            .animation(.easeInOut(duration: 0.2), value: rating)
         }
         .padding(.horizontal, AppSpacing.screenMargin)
         .padding(.vertical, AppSpacing.sm)
         .akorioContentWidth()
+    }
+
+    /// How the session felt sets the tempo the next one starts at. Pressing the chosen one again takes it back.
+    private var ratingSection: some View {
+        VStack(spacing: AppSpacing.sm) {
+            Text("Bu seans nasıldı?")
+                .font(.akorio(17, .bold))
+                .foregroundColor(AppColor.textPrimary)
+                .accessibilityAddTraits(.isHeader)
+
+            HStack(spacing: AppSpacing.xs) {
+                ForEach(RhythmRating.allCases, id: \.self) { option in
+                    FingerRatingButton(
+                        rating: option,
+                        resultBPM: nextBPM(after: option),
+                        isSelected: rating == option
+                    ) {
+                        rate(option)
+                    }
+                }
+            }
+        }
+        .frame(maxWidth: .infinity)
+    }
+
+    private func rate(_ newRating: RhythmRating) {
+        AkorioHaptics.selection(enabled: settings.hapticEnabled)
+        rating = rating == newRating ? nil : newRating
+        recordedSession?.fingerRating = rating
+        try? modelContext.save()
+    }
+
+    /// Plays again at the tempo the rating called for.
+    private func restart() {
+        bpm = nextBPM(after: rating)
+        startBPM = bpm
+        rating = nil
+        recordedSession = nil
+        playback.start(exercise, bpm: bpm)
     }
 
     /// The whole session before starting, then a wall-clock countdown.
@@ -197,14 +253,16 @@ struct FingerSessionView: View {
     private func record() {
         let seconds = Int(playback.playedTime.rounded())
         guard seconds > 0 else { return }
-        modelContext.insert(PracticeSession(
+        let session = PracticeSession(
             durationSeconds: seconds,
             chordTransitionCount: 0,
             bpm: bpm,
             beatsPerChord: 0,
             chordLabels: [],
             fingerExerciseID: exercise.id
-        ))
+        )
+        modelContext.insert(session)
+        recordedSession = session
         try? modelContext.save()
     }
 
@@ -245,6 +303,53 @@ struct FingerSessionView: View {
             Text(bpm == exercise.suggestedBPM ? LocalizedStringKey("BPM · Önerilen") : LocalizedStringKey("BPM"))
                 .font(.akorio(14, .semibold))
                 .foregroundColor(AppColor.accentText)
+        }
+    }
+}
+
+private struct FingerRatingButton: View {
+    let rating: RhythmRating
+    let resultBPM: Int
+    let isSelected: Bool
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            card
+        }
+        .buttonStyle(AppPressableCardStyle())
+        .accessibilityAddTraits(isSelected ? .isSelected : [])
+    }
+
+    @ViewBuilder
+    private var card: some View {
+        let content = VStack(spacing: AppSpacing.xxs) {
+            Image(systemName: rating.icon)
+                .font(.akorio(18, .semibold))
+                .foregroundColor(isSelected ? AppColor.textOnAccent : AppColor.accent)
+                .frame(width: 40, height: 40)
+                .background(Circle().fill(isSelected ? Color.white.opacity(0.25) : AppColor.accentSoft))
+                .accessibilityHidden(true)
+
+            Text(rating.title)
+                .font(.akorio(14, .bold))
+                .foregroundColor(isSelected ? AppColor.textOnAccent : AppColor.textPrimary)
+                .lineLimit(1)
+                .minimumScaleFactor(0.8)
+
+            Text(String(format: String(localized: "%lld BPM"), resultBPM))
+                .font(.akorio(12, .semibold))
+                .foregroundColor(isSelected ? AppColor.textOnAccent.opacity(0.85) : AppColor.textSecondary)
+                .monospacedDigit()
+        }
+        .frame(maxWidth: .infinity)
+
+        if isSelected {
+            content
+                .padding(AppSpacing.sm)
+                .background(RoundedRectangle(cornerRadius: AppRadius.medium).fill(AppGradient.accent))
+        } else {
+            content.appCard(padding: AppSpacing.sm)
         }
     }
 }

@@ -10,6 +10,7 @@ enum AppScreen: Hashable {
     case saved
     case practiceHistory
     case settings
+    case chordLevels
     case levelDetail(ChordLevel)
     case practicePlan
     case tuner
@@ -23,29 +24,22 @@ enum AppScreen: Hashable {
 
 enum AppTab: Hashable {
     case home
+    case practice
     case library
     case tools
 }
 
-/// Which tab is selected and which screens are pushed on the Home and Tools stacks.
+/// Which tab is selected and which screens are pushed on each tab's stack.
 @Observable
 final class AppRouter {
     var selectedTab: AppTab = .home
 
     /// Bound directly to a `NavigationStack(path:)`, so pop (including the
     /// edge-swipe-back gesture) is handled natively.
-    ///
-    /// The "returned home" callback fires from here (not from a navigation
-    /// function) because the native swipe-back gesture mutates `path`
-    /// directly — it never calls our methods, so any cleanup has to react
-    /// to `path` itself, not to how it changed.
-    var path: [AppScreen] = [] {
-        didSet {
-            if path.isEmpty && !oldValue.isEmpty {
-                onReturnedHome?()
-            }
-        }
-    }
+    var path: [AppScreen] = []
+
+    /// The Practice tab's own stack (finger, chord and rhythm exercises).
+    var practicePath: [AppScreen] = []
 
     /// The Tools tab's own stack (tuner, metronome).
     var toolsPath: [AppScreen] = []
@@ -54,18 +48,19 @@ final class AppRouter {
     var rhythmSession: RhythmSessionPlan?
     var fingerSession: FingerSessionPlan?
 
-    @ObservationIgnored var onReturnedHome: (() -> Void)?
-
     func goToSettings() { path.append(.settings) }
     func goToSaved() { path.append(.saved) }
     func goToPracticeHistory() { path.append(.practiceHistory) }
-    func goToLevelDetail(_ level: ChordLevel) { path.append(.levelDetail(level)) }
-    func goToPracticePlan() { path.append(.practicePlan) }
-    func goToRhythmExercises() { path.append(.rhythmExercises) }
-    func goToRhythmExplore(favoritesOnly: Bool = false) { path.append(.rhythmExplore(favoritesOnly: favoritesOnly)) }
-    func goToRhythmDetail(id: String) { path.append(.rhythmDetail(id: id)) }
-    func goToFingerExercises() { path.append(.fingerExercises) }
+    func goToChordLevels() { practicePath.append(.chordLevels) }
+    func goToLevelDetail(_ level: ChordLevel) { practicePath.append(.levelDetail(level)) }
+    func goToPracticePlan() { practicePath.append(.practicePlan) }
+    func goToRhythmExercises() { practicePath.append(.rhythmExercises) }
+    func goToRhythmExplore(favoritesOnly: Bool = false) { practicePath.append(.rhythmExplore(favoritesOnly: favoritesOnly)) }
+    func goToRhythmDetail(id: String) { practicePath.append(.rhythmDetail(id: id)) }
+    func goToFingerExercises() { practicePath.append(.fingerExercises) }
     func goToFingerSession(_ plan: FingerSessionPlan) { fingerSession = plan }
+    /// A session started from the daily plan goes back to it when it ends.
+    var sessionReturnsHome: Bool { selectedTab == .home }
     func closeFingerSession() { fingerSession = nil }
     func goToRhythmSession(_ plan: RhythmSessionPlan) { rhythmSession = plan }
     func closeRhythmSession() { rhythmSession = nil }
@@ -73,14 +68,14 @@ final class AppRouter {
     /// Ends a session back on the rhythm hub, optionally with a pattern's prep screen on top.
     func returnToRhythmExercises(openingPatternID patternID: String? = nil) {
         rhythmSession = nil
-        selectedTab = .home
-        if let hub = path.lastIndex(of: .rhythmExercises) {
-            path.removeSubrange(path.index(after: hub)...)
+        selectedTab = .practice
+        if let hub = practicePath.lastIndex(of: .rhythmExercises) {
+            practicePath.removeSubrange(practicePath.index(after: hub)...)
         } else {
-            path = [.rhythmExercises]
+            practicePath = [.rhythmExercises]
         }
         if let patternID {
-            path.append(.rhythmDetail(id: patternID))
+            practicePath.append(.rhythmDetail(id: patternID))
         }
     }
     /// Opens in whichever tab asked, so back returns to where the user came from.
@@ -88,7 +83,7 @@ final class AppRouter {
         if selectedTab == .tools {
             toolsPath.append(.rhythmPlayer(patternID: patternID))
         } else {
-            path.append(.rhythmPlayer(patternID: patternID))
+            practicePath.append(.rhythmPlayer(patternID: patternID))
         }
     }
     func goToTuner() { toolsPath.append(.tuner) }
@@ -97,19 +92,37 @@ final class AppRouter {
     /// Pops one screen — used by every back button. Mirrors the swipe-back
     /// gesture (one step at a time) instead of jumping straight to Home.
     func goBack() {
-        if selectedTab == .tools {
-            guard !toolsPath.isEmpty else { return }
-            toolsPath.removeLast()
-        } else {
-            guard !path.isEmpty else { return }
-            path.removeLast()
+        switch selectedTab {
+        case .home:
+            _ = path.popLast()
+        case .practice:
+            _ = practicePath.popLast()
+        case .library:
+            break
+        case .tools:
+            _ = toolsPath.popLast()
         }
     }
 
     func popPracticePlan() {
-        if path.last == .practicePlan {
-            path.removeLast()
+        if practicePath.last == .practicePlan {
+            practicePath.removeLast()
         }
+    }
+
+    /// Switches to the Practice tab with the given exercise's screen open.
+    func showPractice(_ kind: PracticeKind) {
+        selectedTab = .practice
+        practicePath = switch kind {
+        case .finger: [.fingerExercises]
+        case .chord: [.chordLevels]
+        case .rhythm: [.rhythmExercises]
+        }
+    }
+
+    func showPracticeHub() {
+        selectedTab = .practice
+        practicePath = []
     }
 
     func goHome() {
@@ -117,6 +130,7 @@ final class AppRouter {
         rhythmSession = nil
         fingerSession = nil
         path = []
+        practicePath = []
         toolsPath = []
     }
 }

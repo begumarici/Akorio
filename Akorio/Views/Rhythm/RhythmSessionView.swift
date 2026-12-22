@@ -263,7 +263,7 @@ struct RhythmSessionView: View {
             ForEach(RhythmRating.allCases, id: \.self) { rating in
                 RhythmRatingButton(
                     rating: rating,
-                    resultBPM: RhythmSessionPlanner.nextBPM(session.focusBPM, after: rating)
+                    resultBPM: session.nextBPM(after: rating)
                 ) {
                     AkorioHaptics.selection(enabled: viewModel.settings.hapticEnabled)
                     session.rate(rating)
@@ -327,7 +327,12 @@ struct RhythmSessionView: View {
 
             Spacer(minLength: 0)
 
-            summaryActions
+            if viewModel.router.sessionReturnsHome {
+                Button("Ana Sayfaya Dön") { viewModel.router.closeRhythmSession() }
+                    .buttonStyle(AppPrimaryButtonStyle())
+            } else {
+                summaryActions
+            }
         }
         .padding(.horizontal, AppSpacing.screenMargin)
         .padding(.vertical, AppSpacing.sm)

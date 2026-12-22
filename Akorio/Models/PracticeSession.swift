@@ -24,6 +24,8 @@ final class PracticeSession {
     var rhythmTargetReached: Bool = false
     /// Set for finished finger exercise sessions.
     var fingerExerciseID: String? = nil
+    /// How the finger exercise felt; `RhythmRating.rawValue`. Unset when the summary was left unrated.
+    var fingerRatingRaw: String? = nil
 
     init(
         completedAt: Date = Date(),
@@ -36,7 +38,8 @@ final class PracticeSession {
         goalCompleted: Bool = false,
         rhythmPatternID: String? = nil,
         rhythmTargetReached: Bool = false,
-        fingerExerciseID: String? = nil
+        fingerExerciseID: String? = nil,
+        fingerRating: RhythmRating? = nil
     ) {
         self.id = UUID()
         self.completedAt = completedAt
@@ -50,6 +53,17 @@ final class PracticeSession {
         self.rhythmPatternID = rhythmPatternID
         self.rhythmTargetReached = rhythmTargetReached
         self.fingerExerciseID = fingerExerciseID
+        self.fingerRatingRaw = fingerRating?.rawValue
+    }
+
+    var fingerRating: RhythmRating? {
+        get { fingerRatingRaw.flatMap(RhythmRating.init(rawValue:)) }
+        set { fingerRatingRaw = newValue?.rawValue }
+    }
+
+    var kind: PracticeKind {
+        if fingerExerciseID != nil { return .finger }
+        return rhythmPatternID != nil ? .rhythm : .chord
     }
 
     static var rhythmHistory: FetchDescriptor<PracticeSession> {

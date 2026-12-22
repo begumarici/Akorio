@@ -17,7 +17,7 @@ final class AppViewModel {
 
     // MARK: - Practice settings (live, editable; seeded from AppSettings defaults)
     /// Changed only through `updatePractice(_:)`, which also remembers the
-    /// session for the "continue" card.
+    /// session for the daily plan and the tuner.
     private(set) var practice = PracticeConfiguration.standard
 
     // MARK: - Stores
@@ -25,9 +25,8 @@ final class AppViewModel {
     let savedSets = SavedSetsStore()
     let session = PracticeSessionController()
 
-    // MARK: - Last practice session (for the "continue" card on Home)
+    // MARK: - Last practice session (for the daily plan and the tuner)
     var lastPracticeChordLabels: [String] = []
-    var lastPracticeBpm = PracticeConfiguration.standard.bpm
 
     private var modelContext: ModelContext?
     private var settingsRecord: AppSettings?
@@ -49,11 +48,6 @@ final class AppViewModel {
         session.willClose = { [weak self] in
             self?.persistLastPracticeSession()
         }
-        router.onReturnedHome = { [weak self] in
-            guard let self else { return }
-            session.reset()
-            resetPracticeForNewSession()
-        }
     }
 
     // MARK: - Setup
@@ -70,7 +64,6 @@ final class AppViewModel {
         practice.bpm = settings.defaultBpm
         practice.beatsPerChord = settings.defaultBeatsPerChord
         lastPracticeChordLabels = record.lastPracticeChordLabels
-        lastPracticeBpm = record.lastPracticeBpm
     }
 
     func persistLastPracticeSession() {
@@ -78,10 +71,15 @@ final class AppViewModel {
         settingsRecord.lastPracticeChordLabels = chords.map(\.label)
         settingsRecord.lastPracticeConfiguration = practice
         lastPracticeChordLabels = chords.map(\.label)
-        lastPracticeBpm = practice.bpm
     }
 
     // MARK: - Practice flow
+    /// Every visit to a level starts with nothing selected.
+    func openLevel(_ level: ChordLevel) {
+        resetPracticeForNewSession()
+        router.goToLevelDetail(level)
+    }
+
     func goToPractice() {
         session.reset()
         persistLastPracticeSession()
@@ -156,8 +154,15 @@ final class AppViewModel {
 
     var hasLastPracticeSession: Bool { !lastPracticeChordLabels.isEmpty }
 
-    var lastPracticeSubtitle: String {
-        "\(lastPracticeChordLabels.joined(separator: ", ")) · \(lastPracticeBpm) BPM"
+    func startPlannedChordPractice(minutes: Int, chordLabels: [String]) {
+        if hasLastPracticeSession, let settingsRecord {
+            practice = settingsRecord.lastPracticeConfiguration
+        } else {
+            resetPracticeForNewSession()
+        }
+        chords = chordLabels.map { ChordItem(label: $0) }
+        practice.durationGoal = PracticeDurationGoal(minutes: minutes)
+        session.start()
     }
 
     func continueLastPractice() {

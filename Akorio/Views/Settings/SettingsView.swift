@@ -22,6 +22,9 @@ struct SettingsView: View {
                 metronomeSection
                 defaultPracticeSection
                 aboutSection
+                #if DEBUG
+                DemoDataSection()
+                #endif
             }
             .padding(20)
             .akorioContentWidth()

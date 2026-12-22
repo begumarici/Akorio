@@ -24,6 +24,10 @@ struct ContentView: View {
                     .tabItem { Label("Ana Sayfa", systemImage: "house.fill") }
                     .tag(AppTab.home)
 
+                practiceTab
+                    .tabItem { Label("Pratik", systemImage: "play.circle.fill") }
+                    .tag(AppTab.practice)
+
                 libraryTab
                     .tabItem { Label("Kütüphane", systemImage: "books.vertical.fill") }
                     .tag(AppTab.library)
@@ -107,7 +111,20 @@ struct ContentView: View {
         return NavigationStack(path: $router.path) {
             ZStack {
                 AppBackground()
-                SelectorView(viewModel: viewModel)
+                HomeView(viewModel: viewModel)
+            }
+            .toolbar(.hidden, for: .navigationBar)
+            .enableSwipeBack()
+            .navigationDestination(for: AppScreen.self) { screenView($0) }
+        }
+    }
+
+    private var practiceTab: some View {
+        @Bindable var router = viewModel.router
+        return NavigationStack(path: $router.practicePath) {
+            ZStack {
+                AppBackground()
+                PracticeHubView(viewModel: viewModel)
             }
             .toolbar(.hidden, for: .navigationBar)
             .enableSwipeBack()
@@ -149,6 +166,8 @@ struct ContentView: View {
                 PracticeHistoryView(viewModel: viewModel)
             case .settings:
                 SettingsView(viewModel: viewModel)
+            case .chordLevels:
+                ChordLevelsView(viewModel: viewModel)
             case .levelDetail(let level):
                 LevelDetailView(viewModel: viewModel, level: level)
             case .practicePlan:
