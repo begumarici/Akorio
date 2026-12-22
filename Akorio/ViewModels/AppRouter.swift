@@ -20,6 +20,9 @@ enum AppScreen: Hashable {
     case rhythmDetail(id: String)
     case rhythmPlayer(patternID: String?)
     case fingerExercises
+    case chordLibrary
+    case rhythmLibrary
+    case rhythmLibraryDetail(id: String)
 }
 
 enum AppTab: Hashable {
@@ -40,6 +43,7 @@ final class AppRouter {
 
     /// The Practice tab's own stack (finger, chord and rhythm exercises).
     var practicePath: [AppScreen] = []
+    var libraryPath: [AppScreen] = []
 
     /// The Tools tab's own stack (tuner, metronome).
     var toolsPath: [AppScreen] = []
@@ -86,6 +90,10 @@ final class AppRouter {
             practicePath.append(.rhythmPlayer(patternID: patternID))
         }
     }
+
+    func goToChordLibrary() { libraryPath.append(.chordLibrary) }
+    func goToRhythmLibrary() { libraryPath.append(.rhythmLibrary) }
+    func goToRhythmLibraryDetail(id: String) { libraryPath.append(.rhythmLibraryDetail(id: id)) }
     func goToTuner() { toolsPath.append(.tuner) }
     func goToMetronome() { toolsPath.append(.metronome) }
 
@@ -98,7 +106,7 @@ final class AppRouter {
         case .practice:
             _ = practicePath.popLast()
         case .library:
-            break
+            _ = libraryPath.popLast()
         case .tools:
             _ = toolsPath.popLast()
         }
@@ -131,6 +139,7 @@ final class AppRouter {
         fingerSession = nil
         path = []
         practicePath = []
+        libraryPath = []
         toolsPath = []
     }
 }

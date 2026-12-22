@@ -2121,22 +2121,6 @@
         }
       }
     },
-    "Akor Kütüphanesi" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Chord Library"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Akor Kütüphanesi"
-          }
-        }
-      }
-    },
     "AKOR POZİSYONU" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -2315,22 +2299,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Akorlara göz at, pozisyonlarını incele"
-          }
-        }
-      }
-    },
-    "Akorları keşfet, pozisyonlarını gör." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Explore chords, view their positions."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Akorları keşfet, pozisyonlarını gör."
           }
         }
       }
@@ -4584,6 +4552,116 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Target: %lld BPM"
+          }
+        }
+      }
+    },
+    "Akor & Ritim Kütüphanesi" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chord & Rhythm Library"
+          }
+        }
+      }
+    },
+    "Akorların basışlarını ve parmak pozisyonlarını incele." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Explore chord shapes and finger positions."
+          }
+        }
+      }
+    },
+    "Akorların basışlarını ve ritim kalıplarını incele, öğren ve pratiğine dahil et." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Explore chord shapes and rhythm patterns, learn them and add them to your practice."
+          }
+        }
+      }
+    },
+    "Ritimler" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rhythms"
+          }
+        }
+      }
+    },
+    "Ritim kalıplarını dinle, vuruş yönlerini incele." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Listen to rhythm patterns and study their stroke directions."
+          }
+        }
+      }
+    },
+    "Favori" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Favorite"
+          }
+        }
+      }
+    },
+    "Nasıl okunur?" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "How to read it"
+          }
+        }
+      }
+    },
+    "Aşağı vuruş" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Down stroke"
+          }
+        }
+      }
+    },
+    "Yukarı vuruş" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Up stroke"
+          }
+        }
+      }
+    },
+    "Susturulmuş vuruş" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Muted stroke"
+          }
+        }
+      }
+    },
+    "Soluk ok: elini salla, tellere dokunma" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Faint arrow: move your hand, don't touch the strings"
           }
         }
       }

@@ -133,12 +133,15 @@ struct ContentView: View {
     }
 
     private var libraryTab: some View {
-        NavigationStack {
+        @Bindable var router = viewModel.router
+        return NavigationStack(path: $router.libraryPath) {
             ZStack {
                 AppBackground()
                 LibraryView(viewModel: viewModel)
             }
             .toolbar(.hidden, for: .navigationBar)
+            .enableSwipeBack()
+            .navigationDestination(for: AppScreen.self) { screenView($0) }
         }
     }
 
@@ -192,6 +195,14 @@ struct ContentView: View {
                 RhythmPlayerView(viewModel: viewModel, patternID: patternID)
             case .fingerExercises:
                 FingerExercisesView(viewModel: viewModel)
+            case .chordLibrary:
+                ChordLibraryView(viewModel: viewModel)
+            case .rhythmLibrary:
+                RhythmLibraryView(viewModel: viewModel)
+            case .rhythmLibraryDetail(let id):
+                if let pattern = RhythmCatalog.pattern(id: id) {
+                    RhythmLibraryDetailView(viewModel: viewModel, pattern: pattern)
+                }
             }
         }
         .toolbar(.hidden, for: .navigationBar)
