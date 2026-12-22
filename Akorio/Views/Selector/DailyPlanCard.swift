@@ -10,6 +10,7 @@ struct DailyPlanContent {
     let fingerExercise: FingerExercise
     let chordLabels: [String]
     let rhythmPattern: RhythmPattern
+    let reasons: [PracticeKind: DailyPlanReason]
 
     func title(for kind: PracticeKind) -> String {
         switch kind {
@@ -36,7 +37,11 @@ struct DailyPlanCard: View {
                     if item == plan.nextItem {
                         DailyPlanNextItem(item: item, content: content)
                     } else {
-                        DailyPlanRow(item: item, detail: content.title(for: item.kind))
+                        DailyPlanRow(
+                            item: item,
+                            detail: content.title(for: item.kind),
+                            reason: content.reasons[item.kind]?.text
+                        )
                     }
                 }
                 .buttonStyle(AppPressableCardStyle())
@@ -68,6 +73,12 @@ private struct DailyPlanNextItem: View {
                     .font(.akorio(14))
                     .foregroundColor(AppColor.textSecondary)
                     .multilineTextAlignment(.leading)
+                if let reason = content.reasons[item.kind]?.text {
+                    Text(verbatim: reason)
+                        .font(.akorio(13, .semibold))
+                        .foregroundColor(AppColor.accentText)
+                        .multilineTextAlignment(.leading)
+                }
             }
 
             drawing
@@ -178,6 +189,7 @@ private struct DailyPlanFinishedPanel: View {
 private struct DailyPlanRow: View {
     let item: DailyPlanItem
     let detail: String
+    let reason: String?
 
     var body: some View {
         HStack(spacing: AppSpacing.sm) {
@@ -199,15 +211,27 @@ private struct DailyPlanRow: View {
                     .font(.akorio(13))
                     .foregroundColor(AppColor.textSecondary)
                     .lineLimit(1)
+                if !item.isDone, let reason {
+                    Text(verbatim: reason)
+                        .font(.akorio(12, .semibold))
+                        .foregroundColor(AppColor.accentText)
+                        .lineLimit(1)
+                }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
 
             if item.isDone {
-                Image(systemName: "checkmark.circle.fill")
-                    .font(.akorio(22, .semibold))
-                    .foregroundColor(AppColor.accent)
-                    .padding(.trailing, AppSpacing.xxs)
-                    .accessibilityLabel(Text("Tamamlandı"))
+                HStack(spacing: AppSpacing.xs) {
+                    Image(systemName: "arrow.counterclockwise")
+                        .font(.akorio(14, .semibold))
+                        .foregroundColor(AppColor.textTertiary)
+                        .accessibilityLabel(Text("Tekrar et"))
+                    Image(systemName: "checkmark.circle.fill")
+                        .font(.akorio(22, .semibold))
+                        .foregroundColor(AppColor.accent)
+                        .accessibilityLabel(Text("Tamamlandı"))
+                }
+                .padding(.trailing, AppSpacing.xxs)
             } else {
                 Image(systemName: "chevron.right")
                     .font(.akorio(14, .semibold))
@@ -261,7 +285,8 @@ private extension PracticeKind {
             content: DailyPlanContent(
                 fingerExercise: FingerExerciseCatalog.exercises[0],
                 chordLabels: ["Am", "Em", "G", "C", "D"],
-                rhythmPattern: RhythmCatalog.patterns[1]
+                rhythmPattern: RhythmCatalog.patterns[1],
+                reasons: [.finger: .newExercise, .chord: .allNewChords, .rhythm: .targetTempo(70)]
             ),
             onSelect: { _ in doneCount = (doneCount + 1) % 4 },
             onBrowse: { doneCount = 0 }

@@ -154,18 +154,13 @@ final class AppViewModel {
 
     var hasLastPracticeSession: Bool { !lastPracticeChordLabels.isEmpty }
 
-    /// What the daily plan practices: the last chords, or the first level's for a new user.
-    var planChordLabels: [String] {
-        hasLastPracticeSession ? lastPracticeChordLabels : ChordLevel.beginner.chordLabels
-    }
-
-    func startPlannedChordPractice(minutes: Int) {
+    func startPlannedChordPractice(minutes: Int, chordLabels: [String]) {
         if hasLastPracticeSession, let settingsRecord {
             practice = settingsRecord.lastPracticeConfiguration
         } else {
             resetPracticeForNewSession()
         }
-        chords = planChordLabels.map { ChordItem(label: $0) }
+        chords = chordLabels.map { ChordItem(label: $0) }
         practice.durationGoal = PracticeDurationGoal(minutes: minutes)
         session.start()
     }

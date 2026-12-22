@@ -8,15 +8,69 @@ import Foundation
 /// Built-in exercises, easiest first. Most sit around the 5th fret, where the frets
 /// are close enough for one finger per fret.
 enum FingerExerciseCatalog {
-    /// The exercise after the last practiced one, staying on its level.
-    /// `sessions` is newest first.
-    static func nextWarmUp(after sessions: [PracticeSession]) -> FingerExercise {
-        guard let lastID = sessions.lazy.compactMap(\.fingerExerciseID).first,
-              let last = exercise(id: lastID) else { return exercises[0] }
+    /// A single run doesn't teach an exercise: it needs this many finished sessions that
+    /// weren't rated hard, spread over at least `learnedMinimumDays` days, and one of them
+    /// must have reached the suggested tempo.
+    static let learnedMinimumSessions = 3
+    static let learnedMinimumDays = 2
 
-        let sameLevel = exercises.filter { $0.level == last.level }
-        let index = sameLevel.firstIndex(of: last) ?? 0
-        return sameLevel[(index + 1) % sameLevel.count]
+    /// The first exercise on the path that isn't learned yet, so the same one comes back
+    /// until it sticks. Once all are learned, the one practiced longest ago.
+    /// `sessions` is newest first.
+    static func nextWarmUp(
+        after sessions: [PracticeSession],
+        calendar: Calendar = .autoupdatingCurrent
+    ) -> FingerExercise {
+        if let next = exercises.first(where: { !isLearned($0, in: sessions, calendar: calendar) }) {
+            return next
+        }
+
+        let lastPracticed = exercises.reduce(into: [String: Date]()) { result, exercise in
+            result[exercise.id] = sessions.first { $0.fingerExerciseID == exercise.id }?.completedAt
+        }
+        return exercises.min { (lastPracticed[$0.id] ?? .distantPast) < (lastPracticed[$1.id] ?? .distantPast) } ?? exercises[0]
+    }
+
+    /// Today's warm-ups: the exercise being learned, then a learned one for review. Only a
+    /// learned exercise can be reviewed, so a new user gets one. Chosen from sessions before
+    /// today, so the list holds still while the day's sessions come in.
+    static func dailyWarmUps(
+        after earlierSessions: [PracticeSession],
+        calendar: Calendar = .autoupdatingCurrent
+    ) -> [FingerExercise] {
+        let current = nextWarmUp(after: earlierSessions, calendar: calendar)
+        let lastPracticed = exercises.reduce(into: [String: Date]()) { result, exercise in
+            result[exercise.id] = earlierSessions.first { $0.fingerExerciseID == exercise.id }?.completedAt
+        }
+        let review = exercises
+            .filter { $0.id != current.id && isLearned($0, in: earlierSessions, calendar: calendar) }
+            .min { (lastPracticed[$0.id] ?? .distantPast) < (lastPracticed[$1.id] ?? .distantPast) }
+        return [current] + (review.map { [$0] } ?? [])
+    }
+
+    /// The exercise for the next warm-up session today, by how many are already done.
+    /// `sessions` is newest first.
+    static func todaysWarmUp(
+        after sessions: [PracticeSession],
+        now: Date = Date(),
+        calendar: Calendar = .autoupdatingCurrent
+    ) -> FingerExercise {
+        let startOfToday = calendar.startOfDay(for: now)
+        let earlier = sessions.filter { $0.completedAt < startOfToday }
+        let doneToday = sessions.count { $0.kind == .finger && calendar.isDate($0.completedAt, inSameDayAs: now) }
+        let warmUps = dailyWarmUps(after: earlier, calendar: calendar)
+        return warmUps[min(doneToday, warmUps.count - 1)]
+    }
+
+    static func isLearned(
+        _ exercise: FingerExercise,
+        in sessions: [PracticeSession],
+        calendar: Calendar = .autoupdatingCurrent
+    ) -> Bool {
+        let comfortable = sessions.filter { $0.fingerExerciseID == exercise.id && $0.fingerRating != .hard }
+        let days = Set(comfortable.map { calendar.startOfDay(for: $0.completedAt) })
+        let reachedTempo = comfortable.contains { $0.bpm >= exercise.suggestedBPM }
+        return reachedTempo && comfortable.count >= learnedMinimumSessions && days.count >= learnedMinimumDays
     }
 
     static let exercises: [FingerExercise] = [

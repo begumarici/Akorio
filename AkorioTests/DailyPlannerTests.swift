@@ -10,14 +10,16 @@ struct DailyPlannerTests {
         return calendar
     }
 
-    @Test("The goal is split into finger, chord and rhythm minutes", arguments: [
-        (10, [1, 3, 6]),
-        (15, [1, 8, 6]),
-        (20, [2, 12, 6]),
-        (30, [2, 16, 12]),
+    @Test("The goal is split into finger, chord and rhythm minutes; a learned exercise adds a review warm-up", arguments: [
+        (10, false, [1, 3, 6]),
+        (15, false, [1, 8, 6]),
+        (20, false, [1, 13, 6]),
+        (10, true, [2, 2, 6]),
+        (20, true, [2, 12, 6]),
+        (30, true, [2, 16, 12]),
     ])
-    func split(goal: Int, minutes: [Int]) {
-        let plan = plan(goal: goal, sessions: [])
+    func split(goal: Int, hasLearnedExercise: Bool, minutes: [Int]) {
+        let plan = plan(goal: goal, sessions: hasLearnedExercise ? learnedExercise : [])
 
         #expect(plan.items.map(\.kind) == [.finger, .chord, .rhythm])
         #expect(plan.items.map(\.minutes) == minutes)
@@ -57,7 +59,7 @@ struct DailyPlannerTests {
         let sessions = [session(.chord, day: 17, seconds: 100), session(.rhythm, day: 17)]
 
         #expect(plan(goal: 10, sessions: sessions).items.map(\.remainingMinutes) == [1, 2, 0])
-        #expect(plan(goal: 30, sessions: sessions).items.map(\.remainingMinutes) == [2, 15, 6])
+        #expect(plan(goal: 30, sessions: sessions + learnedExercise).items.map(\.remainingMinutes) == [2, 15, 6])
     }
 
     @Test("Finger and rhythm are done by finished sessions, not by minutes")
@@ -66,8 +68,9 @@ struct DailyPlannerTests {
 
         #expect(isDone(.finger, in: plan(goal: 10, sessions: one)) == true)
         #expect(isDone(.rhythm, in: plan(goal: 10, sessions: one)) == true)
-        #expect(isDone(.finger, in: plan(goal: 30, sessions: one)) == false)
-        #expect(isDone(.rhythm, in: plan(goal: 30, sessions: one)) == false)
+        // A learned exercise adds a second warm-up, and 30 minutes a second rhythm.
+        #expect(isDone(.finger, in: plan(goal: 30, sessions: one + learnedExercise)) == false)
+        #expect(isDone(.rhythm, in: plan(goal: 30, sessions: one + learnedExercise)) == false)
     }
 
     @Test("Yesterday's practice does not count today")
@@ -86,6 +89,16 @@ struct DailyPlannerTests {
         #expect(plan(goal: 10, sessions: [chord]).nextItem?.kind == .finger)
         #expect(plan(goal: 10, sessions: [finger, chord]).nextItem?.kind == .rhythm)
         #expect(plan(goal: 10, sessions: [finger, chord, rhythm]).nextItem == nil)
+    }
+
+    /// Three sessions of the first exercise on earlier days, so it counts as learned.
+    private var learnedExercise: [PracticeSession] {
+        [12, 11, 10].map { day in
+            PracticeSession(
+                completedAt: date(day: day, hour: 12), durationSeconds: 60, chordTransitionCount: 0,
+                bpm: 60, beatsPerChord: 0, chordLabels: [], fingerExerciseID: "chromatic-single"
+            )
+        }
     }
 
     private func plan(goal: Int, sessions: [PracticeSession]) -> DailyPlan {

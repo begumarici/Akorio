@@ -51,11 +51,31 @@ struct FingerExercise: Identifiable, Hashable, Sendable {
 
     static let bpmRange = 30...200
 
-    /// Picks up at the tempo of the latest saved session, else the suggested one.
+    /// How far above the suggested tempo the ladder may climb.
+    static let tempoHeadroom = 20
+
+    var maxBPM: Int { suggestedBPM + Self.tempoHeadroom }
+
+    /// The tempo after a session: a comfortable one steps up, a hard one steps down.
+    /// Two "okay" sessions in a row at the same tempo also step up, so it never stalls.
+    /// `previous` is the exercise's session before the one just rated.
+    func nextBPM(_ bpm: Int, after rating: RhythmRating?, previous: PracticeSession? = nil) -> Int {
+        var change = rating?.bpmChange ?? 0
+        if rating == .okay, previous?.fingerRating == .okay, previous?.bpm == bpm {
+            change = RhythmRating.easy.bpmChange
+        }
+        // A tempo the user set above the ceiling stays where it is rather than being pulled down.
+        return min(max(bpm + change, Self.bpmRange.lowerBound), max(maxBPM, bpm))
+    }
+
+    /// Picks up from the latest saved session's tempo and rating, else starts at the suggested tempo.
     /// `sessions` is newest first.
     func startingBPM(from sessions: [PracticeSession]) -> Int {
-        let last = sessions.first { $0.fingerExerciseID == id }?.bpm ?? suggestedBPM
-        return min(max(last, Self.bpmRange.lowerBound), Self.bpmRange.upperBound)
+        let own = sessions.filter { $0.fingerExerciseID == id }
+        guard let last = own.first else {
+            return suggestedBPM
+        }
+        return nextBPM(last.bpm, after: last.fingerRating, previous: own.dropFirst().first)
     }
 }
 

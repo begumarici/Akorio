@@ -1405,6 +1405,26 @@
         }
       }
     },
+    "Bu seans nasıldı?" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "How was this session?"
+          }
+        }
+      }
+    },
+    "Tekrar et" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Play again"
+          }
+        }
+      }
+    },
     "Tarz" : {
       "localizations" : {
         "en" : {
@@ -4474,6 +4494,96 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "You are here"
+          }
+        }
+      }
+    },
+    "Yeni akorlar" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New chords"
+          }
+        }
+      }
+    },
+    "Yeni egzersiz" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New exercise"
+          }
+        }
+      }
+    },
+    "Tempo %lld → %lld BPM" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tempo %1$lld → %2$lld BPM"
+          }
+        }
+      }
+    },
+    "Öğrenene kadar devam" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keep going until learned"
+          }
+        }
+      }
+    },
+    "Unutmamak için tekrar" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Review so you don't forget"
+          }
+        }
+      }
+    },
+    "Yeni: %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New: %@"
+          }
+        }
+      }
+    },
+    "Pekiştirme: %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reinforce: %@"
+          }
+        }
+      }
+    },
+    "Yeni ritim" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New rhythm"
+          }
+        }
+      }
+    },
+    "Hedef: %lld BPM" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Target: %lld BPM"
           }
         }
       }

@@ -28,6 +28,9 @@ final class RhythmSessionController {
     private(set) var completedSeconds = 0
     private(set) var targetReached = false
 
+    /// The last rating given at the current tempo.
+    private var previousRating: RhythmRating?
+
     @ObservationIgnored private var context: ModelContext?
     @ObservationIgnored private var playStartDate: Date?
     @ObservationIgnored private var elapsedBeforePlay: TimeInterval = 0
@@ -81,14 +84,21 @@ final class RhythmSessionController {
     /// Ends the step early. The time played still counts, but a skipped round isn't rated, so it can't move the tempo or complete the pattern.
     func skip() {
         guard phase != .rating, phase != .finished else { return }
+        previousRating = nil
         completeStep(skipped: true)
     }
 
     func rate(_ rating: RhythmRating) {
         guard phase == .rating else { return }
         if isTargetRound, rating != .hard { targetReached = true }
-        focusBPM = RhythmSessionPlanner.nextBPM(focusBPM, after: rating)
+        let next = nextBPM(after: rating)
+        previousRating = next == focusBPM ? rating : nil
+        focusBPM = next
         advance()
+    }
+
+    func nextBPM(after rating: RhythmRating) -> Int {
+        RhythmSessionPlanner.nextBPM(focusBPM, after: rating, previous: previousRating, for: plan.focus)
     }
 
     /// Leaving before the end saves nothing, so an unfinished session never counts towards the streak.

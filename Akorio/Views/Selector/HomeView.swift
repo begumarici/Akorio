@@ -179,31 +179,68 @@ struct HomeView: View {
     }
 
     private var planContent: DailyPlanContent {
-        DailyPlanContent(
-            fingerExercise: FingerExerciseCatalog.nextWarmUp(after: practiceSessions),
-            chordLabels: viewModel.planChordLabels,
-            rhythmPattern: nextRhythmSession.focus
+        let exercise = FingerExerciseCatalog.todaysWarmUp(after: practiceSessions)
+        let chords = ChordPlanner.dailyChords(after: practiceSessions)
+        let rhythm = nextRhythmSession
+
+        return DailyPlanContent(
+            fingerExercise: exercise,
+            chordLabels: chords,
+            rhythmPattern: rhythm.focus,
+            reasons: [
+                .finger: .finger(exercise, sessions: practiceSessions),
+                .chord: .chords(chords, sessions: practiceSessions),
+                .rhythm: .rhythm(rhythm, records: practiceSessions.compactMap(\.rhythmRecord))
+            ]
         )
     }
 
-    /// Starts the exercise right away; a finished one opens its screen to practice more.
+    /// Starts the exercise right away; a finished one is played again.
     private func openPlanItem(_ item: DailyPlanItem) {
         guard !item.isDone else {
-            viewModel.router.showPractice(item.kind)
+            repeatPlanItem(item)
             return
         }
 
         switch item.kind {
         case .finger:
-            let exercise = FingerExerciseCatalog.nextWarmUp(after: practiceSessions)
+            let exercise = FingerExerciseCatalog.todaysWarmUp(after: practiceSessions)
             viewModel.router.goToFingerSession(FingerSessionPlan(
                 exercise: exercise,
                 startBPM: exercise.startingBPM(from: practiceSessions)
             ))
         case .chord:
-            viewModel.startPlannedChordPractice(minutes: item.remainingMinutes)
+            viewModel.startPlannedChordPractice(
+                minutes: item.remainingMinutes,
+                chordLabels: ChordPlanner.dailyChords(after: practiceSessions)
+            )
         case .rhythm:
             viewModel.router.goToRhythmSession(nextRhythmSession)
+        }
+    }
+
+    /// Plays the latest finished session of this kind again, instead of moving on to the next one.
+    private func repeatPlanItem(_ item: DailyPlanItem) {
+        switch item.kind {
+        case .finger:
+            guard let exercise = practiceSessions.lazy.compactMap(\.fingerExerciseID).first.flatMap(FingerExerciseCatalog.exercise(id:)) else { return }
+            viewModel.router.goToFingerSession(FingerSessionPlan(
+                exercise: exercise,
+                startBPM: exercise.startingBPM(from: practiceSessions)
+            ))
+        case .chord:
+            guard let last = practiceSessions.first(where: { $0.kind == .chord }) else { return }
+            viewModel.startPlannedChordPractice(minutes: item.minutes, chordLabels: last.chordLabels)
+        case .rhythm:
+            let records = practiceSessions.compactMap(\.rhythmRecord)
+            // Records hold the tempo the next session starts from, so without the latest one the plan starts as that session did.
+            guard let last = records.first,
+                  let pattern = RhythmCatalog.patterns.first(where: { $0.id == last.patternID }) else { return }
+            viewModel.router.goToRhythmSession(RhythmSessionPlanner.plan(
+                focus: pattern,
+                records: Array(records.dropFirst()),
+                chords: viewModel.settings.rhythmSessionChords
+            ))
         }
     }
 

@@ -263,7 +263,7 @@ struct RhythmSessionView: View {
             ForEach(RhythmRating.allCases, id: \.self) { rating in
                 RhythmRatingButton(
                     rating: rating,
-                    resultBPM: RhythmSessionPlanner.nextBPM(session.focusBPM, after: rating)
+                    resultBPM: session.nextBPM(after: rating)
                 ) {
                     AkorioHaptics.selection(enabled: viewModel.settings.hapticEnabled)
                     session.rate(rating)

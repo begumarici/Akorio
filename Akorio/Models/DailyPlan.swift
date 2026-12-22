@@ -40,7 +40,7 @@ enum DailyPlanner {
         let startOfToday = calendar.startOfDay(for: now)
         let today = sessions.filter { calendar.isDate($0.completedAt, inSameDayAs: now) }
         let earlier = sessions.filter { $0.completedAt < startOfToday }
-        let amounts = amounts(goalMinutes: goalMinutes, earlierSessions: earlier)
+        let amounts = amounts(goalMinutes: goalMinutes, earlierSessions: earlier, calendar: calendar)
 
         var items = [sessionItem(.finger, count: amounts.fingerSessions, sessionMinutes: fingerSessionMinutes, today: today)]
 
@@ -82,8 +82,11 @@ enum DailyPlanner {
         let rhythmSessions: Int
     }
 
-    private static func amounts(goalMinutes: Int, earlierSessions: [PracticeSession]) -> Amounts {
-        let fingerSessions = goalMinutes >= 20 ? 2 : 1
+    private static func amounts(goalMinutes: Int, earlierSessions: [PracticeSession], calendar: Calendar) -> Amounts {
+        // A second warm-up reviews a learned exercise, so it only exists once one is learned.
+        let fingerSessions = goalMinutes >= 10
+            ? FingerExerciseCatalog.dailyWarmUps(after: earlierSessions, calendar: calendar).count
+            : 1
         let rhythmSessions: Int
 
         if goalMinutes >= 30 {
