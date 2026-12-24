@@ -34,6 +34,8 @@ final class AppSettings {
     var favoriteRhythmIDs: [String] = []
     var rhythmSessionChords: [String] = []
     var seenTipIDs: [String] = []
+    var profileName: String = ""
+    var profilePhoto: Data? = nil
 
     init(
         metronomeSound: MetronomeSound = .click,

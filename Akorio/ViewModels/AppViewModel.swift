@@ -159,7 +159,7 @@ final class AppViewModel {
             practice = settingsRecord.lastPracticeConfiguration
         } else {
             resetPracticeForNewSession()
-        }
+        } 
         chords = chordLabels.map { ChordItem(label: $0) }
         practice.durationGoal = PracticeDurationGoal(minutes: minutes)
         session.start()

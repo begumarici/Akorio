@@ -35,6 +35,10 @@ struct ContentView: View {
                 toolsTab
                     .tabItem { Label("Araçlar", systemImage: "wrench.and.screwdriver.fill") }
                     .tag(AppTab.tools)
+
+                profileTab
+                    .tabItem { Label("Profil", systemImage: "person.fill") }
+                    .tag(AppTab.profile)
             }
             .tint(AppColor.accent)
             .toolbarBackground(AppColor.surface, for: .tabBar)
@@ -151,6 +155,19 @@ struct ContentView: View {
             ZStack {
                 AppBackground()
                 ToolsView(viewModel: viewModel)
+            }
+            .toolbar(.hidden, for: .navigationBar)
+            .enableSwipeBack()
+            .navigationDestination(for: AppScreen.self) { screenView($0) }
+        }
+    }
+
+    private var profileTab: some View {
+        @Bindable var router = viewModel.router
+        return NavigationStack(path: $router.profilePath) {
+            ZStack {
+                AppBackground()
+                ProfileView(viewModel: viewModel)
             }
             .toolbar(.hidden, for: .navigationBar)
             .enableSwipeBack()

@@ -90,7 +90,7 @@ struct PracticeHistoryView: View {
             ),
             AppStat(
                 icon: "clock.fill",
-                value: formattedTotalDuration,
+                value: statistics.totalDurationText,
                 title: String(localized: "Toplam süre")
             ),
             AppStat(
@@ -219,18 +219,6 @@ struct PracticeHistoryView: View {
         }
         .frame(maxWidth: .infinity)
         .padding(.vertical, 60)
-    }
-
-    private var formattedTotalDuration: String {
-        let totalMinutes = statistics.totalDurationSeconds / 60
-        let hours = totalMinutes / 60
-        let minutes = totalMinutes % 60
-
-        if hours > 0 {
-            return String(format: String(localized: "%lld sa %lld dk"), hours, minutes)
-        }
-
-        return String(format: String(localized: "%lld dk"), totalMinutes)
     }
 
     private func formattedDuration(_ seconds: Int) -> String {

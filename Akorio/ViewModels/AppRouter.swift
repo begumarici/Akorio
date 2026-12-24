@@ -30,6 +30,7 @@ enum AppTab: Hashable {
     case practice
     case library
     case tools
+    case profile
 }
 
 /// Which tab is selected and which screens are pushed on each tab's stack.
@@ -44,6 +45,7 @@ final class AppRouter {
     /// The Practice tab's own stack (finger, chord and rhythm exercises).
     var practicePath: [AppScreen] = []
     var libraryPath: [AppScreen] = []
+    var profilePath: [AppScreen] = []
 
     /// The Tools tab's own stack (tuner, metronome).
     var toolsPath: [AppScreen] = []
@@ -52,9 +54,9 @@ final class AppRouter {
     var rhythmSession: RhythmSessionPlan?
     var fingerSession: FingerSessionPlan?
 
-    func goToSettings() { path.append(.settings) }
+    func goToSettings() { pushHomeOrProfile(.settings) }
     func goToSaved() { path.append(.saved) }
-    func goToPracticeHistory() { path.append(.practiceHistory) }
+    func goToPracticeHistory() { pushHomeOrProfile(.practiceHistory) }
     func goToChordLevels() { practicePath.append(.chordLevels) }
     func goToLevelDetail(_ level: ChordLevel) { practicePath.append(.levelDetail(level)) }
     func goToPracticePlan() { practicePath.append(.practicePlan) }
@@ -97,6 +99,15 @@ final class AppRouter {
     func goToTuner() { toolsPath.append(.tuner) }
     func goToMetronome() { toolsPath.append(.metronome) }
 
+    /// Settings and history are reached from both Home and Profile.
+    private func pushHomeOrProfile(_ screen: AppScreen) {
+        if selectedTab == .profile {
+            profilePath.append(screen)
+        } else {
+            path.append(screen)
+        }
+    }
+
     /// Pops one screen — used by every back button. Mirrors the swipe-back
     /// gesture (one step at a time) instead of jumping straight to Home.
     func goBack() {
@@ -105,6 +116,8 @@ final class AppRouter {
             _ = path.popLast()
         case .practice:
             _ = practicePath.popLast()
+        case .profile:
+            _ = profilePath.popLast()
         case .library:
             _ = libraryPath.popLast()
         case .tools:
@@ -140,6 +153,7 @@ final class AppRouter {
         path = []
         practicePath = []
         libraryPath = []
+        profilePath = []
         toolsPath = []
     }
 }
