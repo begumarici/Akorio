@@ -27,6 +27,8 @@ final class SettingsStore {
     /// `nil` until the user picks their own; sessions then use each level's defaults.
     private(set) var rhythmSessionChords: RhythmSessionChords?
     private(set) var seenTips: Set<AppTip> = []
+    private(set) var profileName = ""
+    private(set) var profilePhoto: Data?
 
     @ObservationIgnored private var record: AppSettings?
 
@@ -41,6 +43,18 @@ final class SettingsStore {
         favoriteRhythmIDs = Set(record.favoriteRhythmIDs)
         rhythmSessionChords = RhythmSessionChords(stored: record.rhythmSessionChords)
         seenTips = Set(record.seenTipIDs.compactMap { AppTip(rawValue: $0) })
+        profileName = record.profileName
+        profilePhoto = record.profilePhoto
+    }
+
+    func selectProfileName(_ name: String) {
+        profileName = name.trimmingCharacters(in: .whitespacesAndNewlines)
+        record?.profileName = profileName
+    }
+
+    func selectProfilePhoto(_ photo: Data?) {
+        profilePhoto = photo
+        record?.profilePhoto = photo
     }
 
     func markTipSeen(_ tip: AppTip) {

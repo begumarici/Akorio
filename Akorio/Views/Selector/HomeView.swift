@@ -270,14 +270,6 @@ struct HomeView: View {
                         .offset(x: 6, y: -6)
                 }
             }
-
-            Button {
-                viewModel.router.goToSettings()
-            } label: {
-                Image(systemName: "gearshape")
-            }
-            .buttonStyle(AppIconButtonStyle())
-            .accessibilityLabel("Ayarlar")
         }
         .zIndex(1)
     }

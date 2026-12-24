@@ -89,6 +89,13 @@ struct PracticeStatistics {
     let currentStreak: Int
     let totalDurationSeconds: Int
     let completedSessionCount: Int
+
+    var totalDurationText: String {
+        let totalMinutes = totalDurationSeconds / 60
+        let hours = totalMinutes / 60
+        guard hours > 0 else { return String(format: String(localized: "%lld dk"), totalMinutes) }
+        return String(format: String(localized: "%lld sa %lld dk"), hours, totalMinutes % 60)
+    }
 }
 
 enum ReviewRequestPolicy {
