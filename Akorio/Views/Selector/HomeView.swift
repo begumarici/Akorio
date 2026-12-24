@@ -11,9 +11,6 @@ import SwiftData
 struct HomeView: View {
     let viewModel: AppViewModel
 
-    @Query(sort: \SavedChordSet.createdAt, order: .reverse)
-    private var savedSets: [SavedChordSet]
-
     @Query(sort: \PracticeSession.completedAt, order: .reverse)
     private var practiceSessions: [PracticeSession]
 
@@ -250,26 +247,6 @@ struct HomeView: View {
             Text("Akorio")
                 .font(.akorio(30, .bold))
                 .foregroundColor(AppColor.textPrimary)
-
-            Spacer()
-
-            Button {
-                viewModel.router.goToSaved()
-            } label: {
-                Image(systemName: "music.note.list")
-            }
-            .buttonStyle(AppIconButtonStyle())
-            .accessibilityLabel("Kayıtlı Setler")
-            .overlay(alignment: .topTrailing) {
-                if !savedSets.isEmpty {
-                    Text("\(savedSets.count)")
-                        .font(.akorio(10, .bold))
-                        .foregroundColor(AppColor.textOnAccent)
-                        .padding(5)
-                        .background(Circle().fill(AppColor.accent))
-                        .offset(x: 6, y: -6)
-                }
-            }
         }
         .zIndex(1)
     }

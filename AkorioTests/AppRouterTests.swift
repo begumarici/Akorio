@@ -136,4 +136,15 @@ struct AppRouterTests {
         #expect(router.practicePath == [.rhythmExercises])
         #expect(router.path == [.settings])
     }
+
+    @Test("Saved sets opened from chord practice stay in the Practice tab")
+    func savedSetsStayInPractice() {
+        let router = AppRouter()
+        router.selectedTab = .practice
+        router.goToChordLevels()
+        router.goToSaved()
+
+        #expect(router.practicePath == [.chordLevels, .saved])
+        #expect(router.path.isEmpty)
+    }
 }

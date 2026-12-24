@@ -55,7 +55,13 @@ final class AppRouter {
     var fingerSession: FingerSessionPlan?
 
     func goToSettings() { pushHomeOrProfile(.settings) }
-    func goToSaved() { path.append(.saved) }
+    func goToSaved() {
+        if selectedTab == .practice {
+            practicePath.append(.saved)
+        } else {
+            path.append(.saved)
+        }
+    }
     func goToPracticeHistory() { pushHomeOrProfile(.practiceHistory) }
     func goToChordLevels() { practicePath.append(.chordLevels) }
     func goToLevelDetail(_ level: ChordLevel) { practicePath.append(.levelDetail(level)) }

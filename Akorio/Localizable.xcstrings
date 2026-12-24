@@ -4805,6 +4805,26 @@
           }
         }
       }
+    },
+    "Seviyeler" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Levels"
+          }
+        }
+      }
+    },
+    "Kayıtlı setlerin" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your saved sets"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"
